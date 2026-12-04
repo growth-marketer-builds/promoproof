@@ -1,0 +1,156 @@
+/**
+ * Puts copy into the plain form the rules are written for, and keeps a map back to the original so
+ * every quote and highlight still lands on the words as the person wrote them.
+ *
+ * - Unicode compatibility forms are folded (NFKC), so fullwidth "ＧＵＡＲＡＮＴＥＥＤ" reads as
+ *   "GUARANTEED" and a non-breaking space as a space.
+ * - Zero-width characters and soft hyphens are dropped, so "guaran", a zero-width space and "teed" read as one word.
+ * - Hyphen look-alikes (U+2010, U+2011, U+2012, U+2043, U+2212, U+FE63) become "-".
+ * - Letters spaced out one by one ("G U A R A N T E E D") are joined.
+ * - Common misspellings of "guarantee" ("guarenteed", "garanteed", "garunteed") are read as the word.
+ * - Percentages in words ("twenty-two percent", "nineteen point nine per cent") become figures.
+ * - HTML tags are dropped and entities decoded, when the copy is HTML.
+ *
+ * Line breaks are never added or removed, so line numbers stay the same.
+ */
+
+export interface Normalised {
+  text: string;
+  /** For each line and each character of the normalised line, where its source starts in the original line. */
+  starts: number[][];
+  /** And where that source ends. */
+  ends: number[][];
+  /** The original lines. */
+  original: string[];
+}
+
+const ZERO_WIDTH = /[\u200B\u200C\u200D\u2060\uFEFF\u00AD\u180E]/;
+const HYPHENS = /[\u2010\u2011\u2012\u2043\u2212\uFE63]/;
+
+const UNITS: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const UNIT = Object.keys(UNITS).sort((a, b) => b.length - a.length).join('|');
+const TEN = Object.keys(TENS).join('|');
+const UNDER_100 = String.raw`(?:(?:${TEN})(?:[- ](?:${UNIT}))?|(?:${UNIT}))`;
+const NUMBER_WORDS = String.raw`(?:(?:${UNIT}|a|one)\s+hundred(?:\s+and)?(?:\s+${UNDER_100})?|${UNDER_100})(?:\s+point(?:\s+(?:${UNIT}))+)?`;
+const PERCENT_IN_WORDS = new RegExp(String.raw`\b(${NUMBER_WORDS})(?=\s*(?:per\s?cent\b|percent\b|%))`, 'gi');
+
+function wordsToNumber(words: string): string | undefined {
+  const [whole, frac] = words.toLowerCase().split(/\s+point\s+/);
+  let total = 0;
+  let current = 0;
+  for (const w of (whole ?? '').split(/[\s-]+/).filter((x) => x && x !== 'and')) {
+    if (w in UNITS) current += UNITS[w]!;
+    else if (w in TENS) current += TENS[w]!;
+    else if (w === 'a') current += 1;
+    else if (w === 'hundred') current = (current || 1) * 100;
+    else return undefined;
+  }
+  total += current;
+  if (!frac) return String(total);
+  const digits = frac.split(/\s+/).map((w) => UNITS[w]);
+  if (digits.some((d) => d === undefined || d > 9)) return undefined;
+  return `${total}.${digits.join('')}`;
+}
+
+const MISSPELT_GUARANTEE = /\bg(?:ua|au|a|u)r(?:a|e|u|)n(?:t|tt)e{1,4}(d|s|ing)?\b/gi;
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '\u2013', mdash: '\u2014', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', pound: '£', euro: '€', copy: '©', reg: '®', trade: '™' };
+const looksLikeHtml = (text: string) => /<\/?(?:p|div|span|b|i|em|strong|h[1-6]|a|br|ul|ol|li|img|script|style|table|tr|td|section|article|header|footer|body|html)\b[^>]*>/i.test(text);
+
+/** A line being normalised: for each character, where its source starts and ends in the original line. */
+type Track = { line: string; starts: number[]; ends: number[] };
+
+/** Replaces each match of a pattern; every new character points at the whole source it replaced. */
+function rewrite(cur: Track, pattern: RegExp, replace: (m: RegExpExecArray) => string | undefined): Track {
+  const { line, starts, ends } = cur;
+  const out: Track = { line: '', starts: [], ends: [] };
+  const chars: string[] = [];
+  let last = 0;
+  pattern.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  const keep = (i: number) => (chars.push(line[i]!), out.starts.push(starts[i]!), out.ends.push(ends[i]!));
+  while ((m = pattern.exec(line))) {
+    if (m[0].length === 0) {
+      pattern.lastIndex++;
+      continue;
+    }
+    const r = replace(m);
+    if (r === undefined || r === m[0]) continue;
+    for (let i = last; i < m.index; i++) keep(i);
+    const from = starts[m.index]!;
+    const to = ends[m.index + m[0].length - 1]!;
+    for (let k = 0; k < r.length; k++) chars.push(r[k]!), out.starts.push(from), out.ends.push(to);
+    last = m.index + m[0].length;
+  }
+  for (let i = last; i < line.length; i++) keep(i);
+  out.line = chars.join('');
+  return out;
+}
+
+function normaliseLine(original: string, html: boolean): Track {
+  // Character by character: fold, drop and map hyphens.
+  let cur: Track = { line: '', starts: [], ends: [] };
+  const chars: string[] = [];
+  let i = 0;
+  for (const cp of original) {
+    const at = i;
+    i += cp.length;
+    if (ZERO_WIDTH.test(cp)) continue;
+    const folded = HYPHENS.test(cp) ? '-' : cp.normalize('NFKC');
+    // By UTF-16 unit, as strings index, so an emoji or other two-unit character keeps the map in step.
+    for (let k = 0; k < folded.length; k++) chars.push(folded[k]!), cur.starts.push(at), cur.ends.push(i);
+  }
+  cur.line = chars.join('');
+  if (html) {
+    cur = rewrite(cur, /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->|<\/?[A-Za-z][^>]*>/g, (m) =>
+      /^<\/?(?:p|div|h[1-6]|li|br|tr|td|section|article|header|footer)\b/i.test(m[0]) ? ' ' : '',
+    );
+    cur = rewrite(cur, /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m) => {
+      const e = m[1]!;
+      const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : /^#/.test(e) ? parseInt(e.slice(1), 10) : undefined;
+      const ch = code !== undefined && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : ENTITIES[e.toLowerCase()];
+      if (ch === undefined) return undefined;
+      return HYPHENS.test(ch) ? '-' : ZERO_WIDTH.test(ch) ? '' : ch.normalize('NFKC');
+    });
+  }
+  // Letters spaced out one by one, five or more: "G U A R A N T E E D".
+  cur = rewrite(cur, /\b(?:[A-Za-z] ){4,}[A-Za-z]\b/g, (m) => m[0].replace(/ /g, ''));
+  cur = rewrite(cur, MISSPELT_GUARANTEE, (m) => {
+    const word = `guarantee${(m[1] ?? '').toLowerCase()}`;
+    return m[0] === m[0].toUpperCase() ? word.toUpperCase() : /^[A-Z]/.test(m[0]) ? `G${word.slice(1)}` : word;
+  });
+  cur = rewrite(cur, PERCENT_IN_WORDS, (m) => wordsToNumber(m[1]!));
+  // "12 percent" and "12 per cent" read as "12%", the form the rules are written for.
+  cur = rewrite(cur, /(\d)\s*(?:per\s?cent|percent)\b/gi, (m) => `${m[1]}%`);
+  return cur;
+}
+
+export function normalise(text: string): Normalised {
+  const original = text.replace(/\r\n?/g, '\n').split('\n');
+  const html = looksLikeHtml(text);
+  const lines: string[] = [];
+  const starts: number[][] = [];
+  const ends: number[][] = [];
+  for (const l of original) {
+    const n = normaliseLine(l, html);
+    lines.push(n.line);
+    starts.push(n.starts);
+    ends.push(n.ends);
+  }
+  return { text: lines.join('\n'), starts, ends, original };
+}
+
+/** Maps a span on a normalised line back to the original line. */
+export function toOriginal(n: Normalised, line: number, start: number, end: number): { start: number; end: number; match: string } {
+  const orig = n.original[line] ?? '';
+  const st = n.starts[line];
+  const en = n.ends[line];
+  if (!st || !en || !st.length) return { start, end, match: orig.slice(start, end) };
+  const s = start < st.length ? st[start]! : orig.length;
+  const e = end > start ? en[Math.min(end, en.length) - 1]! : s;
+  return { start: s, end: Math.max(s, e), match: orig.slice(s, Math.max(s, e)) };
+}

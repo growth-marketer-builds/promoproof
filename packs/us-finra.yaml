@@ -160,12 +160,14 @@ rules:
       - '\bto\s+the\s+moon\b'
       - '\b(?:once\s+in\s+a\s+lifetime|life[- ]changing)\s+(?:opportunity|returns?|wealth)\b'
       # Added after the 2026-12-04 final review: easy-profit claims, star ratings and awards with no source.
-      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\bno[- ]brainer\b(?:\s+for\s+(?:anyone|anybody|everyone)(?:\s+with\s+a\s+pulse)?)?|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
+      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
       - '\b(?:gave|given|giving|awarded|earned|earns|holds?|has|won|got|carries|carrying|boasts?)\s+(?:[\w-]+\s+){0,3}?(?:a\s+)?(?:five|5|four|4|top)[- ]stars?\b(?!\s+(?:for\s+)?(?:customer\s+)?(?:service|support|reviews?|on\s+(?:Trustpilot|the\s+App\s+Store|Google)))|\b(?:five|5|four|4)[- ]star\s+(?:rated\s+)?(?:fund|rating|Morningstar|portfolio|ETF)\b|\b(?:Morningstar|Lipper|Citywire|FE\s+fundinfo|Square\s+Mile|Zacks)\s+(?:rated|rating|gave|awarded|stars?|medal(?:ist)?|Gold|Silver|Bronze)\b(?:\s+(?:it|us|the\s+fund|our\s+fund))?(?:\s+(?:a\s+)?(?:five|5|four|4|top)[- ]stars?\b)?'
       - '\baward[- ]winning\b|\bmulti[- ]award\b|\b(?:won|winner\s+of|scooped|took\s+home|picked\s+up|bagged)\s+(?:the\s+|an?\s+)?(?:\w+\s+){0,4}?awards?\b|\bawards?[- ]winners?\b|\b(?:Fund|Manager|Platform|Broker|Adviser|Advisor|Provider|Exchange|App)\s+of\s+the\s+Year\b'
       - '@family:award-ranking'
       - '@family:ease'
+      - '@family:forever-free'
     unless:
+      - '@family:award-sourced'
       - '\b(?:source|according\s+to|rated\s+by|ranked\s+by|awarded\s+by)\b'
       - '\b(?:rated|ranked|awarded|given|named)\b[^.\n]{0,40}\bby\s+\w[^.\n]{0,60}\b(?:19|20)\d\d\b'
     fix: >-
@@ -339,7 +341,7 @@ rules:
         A retail communication or correspondence may not refer, directly or indirectly, to past specific
         recommendations of the member that were or would have been profitable to any person.
     patterns:
-      - '\b(?:our|we|my)\s+(?:last\s+\w+\s+|recent\s+|past\s+|top\s+|best\s+)?(?:stock\s+|trade\s+)?(?:picks?|calls?|recommendations?|ideas?|alerts?|signals?)\b[^.\n]{0,60}\b(?:returned|gained|rose|soared|jumped|surged|made|delivered|doubled|tripled|up\s+\d)\b'
+      - '\b(?:our|we|my)\s+(?:last\s+\w+\s+|recent\s+|past\s+|top\s+|best\s+)?(?:stock\s+|trade\s+)?(?:picks?|calls?|recommendations?|ideas?|alerts?|signals?)\b[^.\n]{0,60}\b(?:returned|gained|rose|soared|jumped|surged|made|delivered|doubled|tripled|up\s+\d+)\b'
       - '\bwe\s+(?:called|recommended|flagged|picked|spotted|told\s+(?:you|members|subscribers|clients)\s+to\s+buy)\s+\$?[A-Z][\w$.]*\b[^.\n]{0,60}\b(?:at\s+\$\d|before\s+it|rose|gained|soared|jumped|doubled|tripled|up\s+\d)'
       - '\b(?:if\s+you(?:''|’)d|had\s+you)\s+(?:followed|bought|taken)\s+(?:our|my)\s+(?:picks?|calls?|recommendations?|advice)\b'
     unlessAnywhere:

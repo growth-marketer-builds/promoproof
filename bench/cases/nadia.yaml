@@ -51,3 +51,15 @@ cases:
       Representative example: borrowing £7,500 over 48 months at a fixed rate of 6.7% a year, no fees. Representative 6.9% APR. Total amount payable £8,584.32. 48 monthly repayments of £178.84.
       Rates depend on your circumstances. Credit is subject to status.
     expect: []
+
+  - id: nadia-us-loan-ad
+    settings: { contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website] }
+    text: |
+      Personal loans from Tallowbrook Lending
+      Borrow up to $5,000 and pay just $150 a month.
+      Everyone is approved, whatever your credit history.
+    expect:
+      - { rule: us-credit/trigger-terms, line: 2 }
+      - { rule: us-credit/trigger-repayment, line: 2 }
+      - { rule: us-credit/everyone-qualifies, line: 3 }
+      - { rule: us-credit/everyone-qualifies, line: 3 }

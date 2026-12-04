@@ -24,7 +24,8 @@ export interface ApprovalEntry extends ApprovalInput {
   /** SHA-256 of the exact text that was reviewed. */
   documentHash: string;
   settings: CheckSettings;
-  findings: { high: number; medium: number; low: number };
+  /** Open findings at review. dismissed is how many the writer dismissed with a reason; older entries leave it out. */
+  findings: { high: number; medium: number; low: number; dismissed?: number };
   /** entryHash of the entry before this one, or 64 zeros for the first. */
   previousHash: string;
   /** SHA-256 of every field above. */
@@ -88,7 +89,7 @@ export async function addApproval(
     documentVersion,
     documentHash,
     settings: report.settings,
-    findings: { ...report.counts },
+    findings: { ...report.counts, ...(report.dismissed ? { dismissed: report.dismissed } : {}) },
     previousHash: last?.entryHash ?? GENESIS,
   };
   return [...log, { ...base, entryHash: await hashEntry(base) }];
@@ -140,7 +141,7 @@ export function nextStage(log: ApprovalEntry[], documentHash: string): Stage | '
 const CSV_COLUMNS = [
   'Entry', 'Time (UTC)', 'Stage', 'Reviewer', 'Role', 'Decision', 'Comments', 'Document version',
   'Document fingerprint', 'Audience', 'Countries', 'Must not reach', 'Channels', 'Content type', 'Must fix',
-  'Should fix', 'To check', 'First use', 'Last use', 'Previous entry fingerprint', 'Entry fingerprint',
+  'Should fix', 'To check', 'Dismissed', 'First use', 'Last use', 'Previous entry fingerprint', 'Entry fingerprint',
 ] as const;
 const CSV_STAGE = { marketing: 'Marketing', compliance: 'Compliance', legal: 'Legal' } as const;
 const CSV_DECISION = { approve: 'Approved', reject: 'Rejected', 'request-changes': 'Asked for changes' } as const;
@@ -172,6 +173,7 @@ export function logToCsv(log: ApprovalEntry[]): string {
       e.findings.high,
       e.findings.medium,
       e.findings.low,
+      e.findings.dismissed ?? 0,
       e.firstUse,
       e.lastUse,
       e.previousHash,

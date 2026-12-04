@@ -3,33 +3,40 @@
 How FairPromo is tested, what the tests show today, and what they changed. Every number here comes
 from the rules engine alone, with the optional AI second read turned off.
 
+Every set on this page is a regression set: the rules were built and tuned against it. The scores
+show that the rules still catch what they were tuned to catch, and still leave the clean lines alone.
+They are not a blind measure of accuracy on copy nobody has seen.
+
 ## How it is tested
 
-Two kinds of test run on every change.
+Two kinds of regression set run on every change.
 
-1. **Fresh sets, one for every market.** Each set is about 20 ads, posts, emails and scripts written
-   by an AI reviewer who never saw the rules, in the way marketers really write: paraphrase, slang,
+1. **Market sets, one for every market.** Each set is about 20 ads, posts, emails and scripts originally
+   written by an AI reviewer who had not seen the rules, in the way marketers really write: paraphrase, slang,
    numbers written in words, emojis, claims split across sentences, and lines that look risky but
    are fine. Each set has problems planted in it, with the exact words and the rule behind each, and
    about six clean ads that must not get a must-fix or should-fix flag. The sets are in
    [bench/blind](../bench/blind).
-2. **The regression set.** 56 documents written for the personas in [personas.md](personas.md), with
-   an answer key for every planted problem, in [bench/cases](../bench/cases). `npm run bench` runs it.
+2. **The persona set.** 57 documents written for the personas in [personas.md](personas.md), with
+   an answer key for every planted problem, and 49 clean lines that look risky but are fine
+   (denials, disclaimers, defined terms such as the guaranteed minimum pension, and sourced awards),
+   each in its own market. All are in [bench/cases](../bench/cases). `npm run bench` runs them.
 
-Each set was run once with the rules frozen. Every gap it found was fixed at its root, so the fix
+Each market set was run once before the rules were changed for it. Every gap it found was fixed at its root, so the fix
 catches the whole family of wording and not one sentence, and each fix got its own tests with new
 wording and a close line that must stay clean. The sets then became permanent tests, so a later
-change cannot lose what the rules catch today. Because the rules were fixed against them, these sets
-are no longer blind. The next fresh set is the honest test of copy nobody has seen yet.
+change cannot lose what the rules catch today. Because the rules were tuned against them, these sets
+are not blind. Only a set written after the rules are frozen, and never used to change them, would
+measure accuracy on new wording.
 
 ## Current results, 4 December 2026
 
-### Fresh sets
+### Market sets, after tuning
 
-| Market | Rules | Documents | Planted problems | Caught | Clean ads with a must-fix or should-fix flag |
+| Market | Rules | Documents | Planted problems | Caught after tuning | Clean ads with a must-fix or should-fix flag, after tuning |
 | --- | --- | --- | --- | --- | --- |
 | UK investments and crypto (FCA) | 36 | 20 | 35 | 35 | 0 of 5 |
-| UK and US credit, four sets | 18 UK, 6 US | 76 | 140 | 140 | 0 of 23 |
+| UK and US credit, four sets | 19 UK, 6 US | 76 | 140 | 140 | 0 of 23 |
 | US investments and crypto (SEC, FINRA) | 25 | 20 | 37 | 37 | 0 of 6 |
 | EU crypto (MiCA) | 26 | 20 | 37 | 37 | 0 of 6 |
 | UAE (VARA, DFSA, FSRA) | 28 | 20 | 36 | 36 | 0 of 6 |
@@ -42,29 +49,30 @@ are no longer blind. The next fresh set is the honest test of copy nobody has se
 Low "check" flags can still appear on clean ads. They are reminders, such as a reminder to confirm a
 licence statement, not findings.
 
-### Regression set
+### Persona set and clean lines, after tuning
 
-56 documents, `npm run bench`. A false alarm is a flag on a line with no planted problem.
+106 documents, `npm run bench`. A false alarm is any flag that is not in the answer key, at any level.
 
 | Pack | Planted problems | Caught | Catch rate | Findings | False alarms | False alarm rate | Clean docs with a high flag |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ai-and-advertising-claims | 5 | 5 | 100.0% | 5 | 0 | 0.0% | 0 of 13 |
-| au-asic | 6 | 6 | 100.0% | 6 | 0 | 0.0% | 0 of 1 |
+| ai-and-advertising-claims | 5 | 5 | 100.0% | 5 | 0 | 0.0% | 0 of 62 |
+| au-asic | 6 | 6 | 100.0% | 6 | 0 | 0.0% | 0 of 10 |
 | ca-ciro | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| eu-mica | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
+| eu-mica | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 4 |
 | hk-sfc | 5 | 5 | 100.0% | 5 | 0 | 0.0% | 0 of 1 |
 | saudi-cma | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| sg-mas | 7 | 7 | 100.0% | 7 | 0 | 0.0% | 0 of 1 |
+| sg-mas | 7 | 7 | 100.0% | 7 | 0 | 0.0% | 0 of 2 |
 | uae | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| uk-fca | 52 | 52 | 100.0% | 52 | 0 | 0.0% | 0 of 6 |
-| uk-fca-credit | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 6 |
-| us-finra | 13 | 13 | 100.0% | 13 | 0 | 0.0% | 0 of 0 |
-| us-sec | 11 | 11 | 100.0% | 11 | 0 | 0.0% | 0 of 0 |
+| uk-fca | 52 | 52 | 100.0% | 52 | 0 | 0.0% | 0 of 24 |
+| uk-fca-credit | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 24 |
+| us-credit | 4 | 4 | 100.0% | 4 | 0 | 0.0% | 0 of 18 |
+| us-finra | 31 | 31 | 100.0% | 31 | 0 | 0.0% | 0 of 18 |
+| us-sec | 11 | 11 | 100.0% | 11 | 0 | 0.0% | 0 of 18 |
 
-## What the fresh sets taught it
+## What the market sets taught it
 
 Writing rules from the rulebook catches the rulebook's own words. Real copy says the same thing a
-dozen other ways. The fresh sets found these families, and each is now caught with tests:
+dozen other ways. The market sets found these families, and each is now caught with tests:
 
 1. **Promises in everyday words.** "No way to lose", "basically can't go wrong", "only picks
    winners", "your coins are protected from anything", "you can bank on more of the same".

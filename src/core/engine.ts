@@ -1,6 +1,7 @@
 import { PRODUCTS, PRODUCT_LABELS } from './types.js';
 import type { CheckSettings, Finding, Product, Report, Rule, RulePack, Severity } from './types.js';
 import { readability } from './readability.js';
+import { normalise, toOriginal } from './normalise.js';
 
 export const DISCLAIMER =
   "FairPromo is a pre-check, not legal advice. It can miss issues and can flag lines that are fine. A qualified compliance or legal professional must review and approve every communication before it is published. “No issues found by FairPromo” does not mean a communication is compliant. The software is provided as is, without warranty, under the PolyForm Shield License 1.0.0.";
@@ -64,10 +65,105 @@ const DENIED_PROMISE = new RegExp(
     String.raw`\s+(?:\w+\s+)?(?:promise|guarantee|say|claim|predict|know\s+(?:for\s+sure\s+)?(?:if|whether|that))\s+(?:that\s+)?(?:(?:[\w%'’-]+\s+){0,4}?(?:will|would|can|could|is|are|to)|there(?:'|’)s|there\s+(?:is|are|will\s+be)|it(?:'|’)s|you(?:'|’)ll|you(?:'|’)re)(?:\s+(?:always|ever|still|be|keep|continue\s+to|definitely|really))*\s+$`,
   'i',
 );
-function negated(lineText: string, start: number, match: string): boolean {
+/**
+ * A wider denial: a denial word, then up to six words of the same clause, then the match, as in
+ * "nothing in investing is risk-free", "we are not saying the market will go up" or "holding a
+ * licence does not mean your investment is safe". It never crosses a sentence end, a comma, a
+ * colon or a dash, nor a joining word such as "and" or "but", so "no fees, guaranteed 5%" and "no
+ * lock-in and guaranteed returns" are still promises. Words that turn a denial into a push ("don't
+ * miss", "never worry", "nothing beats", "no one offers better") stop it too. A denial by "no" or
+ * "nobody" needs a verb in between ("no strategy can guarantee"), so "no hidden fees on our
+ * guaranteed bond" is still read as a promise.
+ */
+const DENIAL_WORD = String.raw`can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|is\s+not|isn(?:'|’)?t|are\s+not|aren(?:'|’)?t|wasn(?:'|’)?t|shouldn(?:'|’)?t|wouldn(?:'|’)?t`;
+const WIDE_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,6})\s+$`, 'i');
+// The word straight after a denial that makes it a push, not a denial.
+const PUSH_AFTER_DENIAL = /^(?:miss\w*|wait\w*|delay\w*|hesitat\w*|forget|settle|let|worry\w*|stress\w*|sweat|fear|panic|need\w*|have|has|wonder|matter|doubt|longer|more|less|only|just|but|beat\w*|compar\w*|match\w*|else|other|go|fail|lose|afford|help|believe|regret|lie|kidding|joking|to|surprise\w*|question\w*|stop|leave|limit\w*|catch|strings|risk\w*|loss\w*|lock\w*|fees?|charges?|hidden|hassle|fuss|excuses?|problem\w*|exception\w*|brainer)$/i;
+// Words inside the run that end the denial: a new clause, or a comparison that makes the claim.
+const BREAKS_DENIAL = /^(?:and|but|yet|so|plus|because|while|whereas|though|although|then|instead|unlike|better|higher|more|bigger|greater|safer|faster|lower|cheaper|stronger|easier|surer|best|else|other|beats?|than|compares?|matches|rival\w*)$/i;
+const HAS_VERB = /^(?:is|are|was|were|be|been|can|could|will|would|should|may|might|must|does|do|did|has|have|had|means?|says?|said|claims?|promises?|guarantees?|offers?|gives?|makes?|keeps?|protects?|stays?|remains?|comes?|goes?|gets?|works?|knows?|predicts?|ensures?)$/i;
+function wideDenial(before: string): boolean {
+  // Only the clause the match sits in: back to the last sentence end, comma, colon or dash.
+  const clause = before.replace(/^[\s\S]*(?:[.!?;:,()\[\]"“”]|\s[-\u2013\u2014]\s|[\u2013\u2014])/, ' ');
+  const m = WIDE_DENIAL.exec(clause);
+  if (!m) return false;
+  const words = (m[2] ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length && PUSH_AFTER_DENIAL.test(words[0]!)) return false;
+  if (words.some((w) => BREAKS_DENIAL.test(w))) return false;
+  if (words.length && /^(?:no|none|nobody|no[\s-]?one|nothing)$/i.test(m[1]!.trim()) && !words.some((w) => HAS_VERB.test(w))) return false;
+  return true;
+}
+
+/**
+ * A warning about other people's claims: "don't trust anyone who says you can't lose", "beware of
+ * anyone promising guaranteed returns", "if someone tells you it's risk-free, walk away".
+ */
+const REPORTED_WARNING = new RegExp(
+  String.raw`(?:\bbeware\b|\bbe\s+(?:wary|careful|suspicious|cautious|sceptical|skeptical)\b|\bwatch\s+out\b|\bsteer\s+clear\b|\bdon(?:'|’)?t\s+(?:trust|believe|fall\s+for)\b|\bdo\s+not\s+(?:trust|believe|fall\s+for)\b|\bnever\s+(?:trust|believe)\b|\bavoid\s+(?:anyone|anybody|any\s+(?:firm|offer|scheme|promise|claim|one)s?|firms?|offers?|promises?|claims?|schemes?|people|those)\b|\bred\s+flags?\b|\bwarning\s+signs?\b|\bscam\w*|\bfraudsters?\b|\b(?:anyone|anybody|someone|somebody)\s+(?:who|that)\s+(?:\w+\s+)?(?:says?|said|claims?|promises?|tells?|offers?|guarantees?|insists?)\b|\bif\s+(?:someone|anyone|somebody|a\s+\w+)\s+(?:\w+\s+)?(?:says?|claims?|promises?|tells?|offers?|guarantees?)\b)[^.!?;]{0,80}$`,
+  'i',
+);
+/** "Is this risk-free? No." A question that the copy answers with a denial straight after. */
+const DENIED_ANSWER =
+  /^[^.!?\n]*\?\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b)/i;
+
+/** "No bank guarantee", "no government protection": a denial of the guarantee itself, a word or two before it. */
+const DENIED_NOUN = /(?:^|[^\w'’])no\s+(?:[\w-]+\s+){0,2}$/i;
+const GUARANTEE_NOUN = /^(?:guarantees?|protection|insurance|cover|safety\s+net)$/i;
+
+function negated(lineText: string, start: number, match: string, end = start + match.length): boolean {
   if (COMPARATIVE.test(match)) return false;
-  const before = lineText.slice(Math.max(0, start - 80), start);
-  return NEGATION.test(before) || DENIED_PROMISE.test(before.replace(/^.*[.!?]\s/s, ''));
+  if (GUARANTEE_NOUN.test(match.trim()) && DENIED_NOUN.test(lineText.slice(Math.max(0, start - 40), start))) return true;
+  const before = lineText.slice(Math.max(0, start - 160), start);
+  const sentence = before.replace(/^[\s\S]*[.!?]\s/, '');
+  return (
+    NEGATION.test(before.slice(-80)) ||
+    DENIED_PROMISE.test(sentence) ||
+    wideDenial(sentence) ||
+    REPORTED_WARNING.test(sentence) ||
+    DENIED_ANSWER.test(lineText.slice(end))
+  );
+}
+
+/**
+ * Names of real schemes and products that contain a guarantee or protection word but promise
+ * nothing: "the guaranteed minimum pension", "the Financial Services Compensation Scheme", "a
+ * guarantor loan", "the annuity's guarantees are subject to the claims-paying ability". A match
+ * inside one of these is not a promise. Only guarded rules read this, so a rule built on the scheme
+ * name itself still sees it.
+ */
+const DEFINED_TERMS = new RegExp(
+  [
+    String.raw`\bguaranteed\s+minimum\s+pensions?\b(?:\s*\(GMPs?\))?`,
+    String.raw`\bguaranteed\s+annuity\s+(?:rates?|options?)\b`,
+    String.raw`\bguaranteed\s+investment\s+certificates?\b`,
+    String.raw`\bguaranteed\s+(?:minimum\s+)?(?:death|withdrawal|accumulation)\s+benefits?\b`,
+    String.raw`\bguarantor\s+loans?\b`,
+    String.raw`\bpension\s+protection\s+fund\b`,
+    String.raw`\b(?:financial\s+services\s+compensation|deposit\s+(?:guarantee|protection|insurance)|investor\s+compensation)\s+schemes?\b`,
+    String.raw`\b[\w'’]+\s+guarantees?\s+(?:are|is)\s+(?:subject\s+to|backed\s+only\s+by)\s+the\s+(?:claims[- ]paying\s+ability|financial\s+strength)\b`,
+  ].join('|'),
+  'gi',
+);
+function definedSpans(lineText: string): [number, number][] {
+  const out: [number, number][] = [];
+  DEFINED_TERMS.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = DEFINED_TERMS.exec(lineText))) out.push([m.index, m.index + m[0].length]);
+  return out;
+}
+
+/** Whether a pattern matches a line at least once where the words before it do not deny it. */
+function liveMatch(pattern: string, lineText: string): boolean {
+  const g = re(pattern, true);
+  let m: RegExpExecArray | null;
+  while ((m = g.exec(lineText))) {
+    if (m[0].length === 0) {
+      g.lastIndex++;
+      continue;
+    }
+    if (!negated(lineText, m.index, m[0], m.index + m[0].length)) return true;
+  }
+  return false;
 }
 
 function anyMatch(patterns: string[] | undefined, text: string): boolean {
@@ -108,6 +204,9 @@ const GATE_CUES: Partial<Record<Product, RegExp>> = {
       String.raw`(?<!(?:[Aa]pple|[Gg]oogle|[Ss]amsung|[Mm]obile|[Pp]hone|[Ll]eather|e-|E-)\s?)\b[Ww]allets\b|\b(?:[Cc]rypto|[Dd]igital\s+asset|[Hh]ardware|[Cc]old|[Hh]ot|[Ss]elf-custody|[Nn]on-custodial|[Ww]eb3)\s+wallets?\b|\b[Ww]allet\s+address(?:es)?\b`,
   ),
 };
+
+/** Words that name a product other than crypto on their own: a fund, shares, a pension, a deposit. */
+const OTHER_PRODUCT_CUE = /\b(?:fund|unit\s+trusts?|ETFs?|ISAs?|SIPPs?|pensions?|shares|stocks?|bonds?|annuit(?:y|ies)|(?:savings|deposit|current)\s+accounts?|fixed\s+deposits?|loans?|mortgages?|credit\s+cards?)\b/i;
 
 // "$0 down" starts with a currency sign, which a word boundary never matches after a space.
 const ZERO_DOWN = /(?:\$|£)0\s+down\b/i;
@@ -267,7 +366,39 @@ export function splitLines(text: string): string[] {
   return text.replace(/\r\n?/g, '\n').split('\n');
 }
 
-export function check(text: string, allPacks: RulePack[], settings: CheckSettings): Report {
+const ENGLISH_WORDS = new Set('the and to of a in is you your for with on it our we are be this that or as at by from can will not an have more all if get up now no its it’s it\'s they their how what who when can’t can\'t don’t don\'t only just per year money invest returns fund'.split(' '));
+const FOREIGN_WORDS = new Set(
+  'der die das und ist nicht sie mit von zu den ein eine einen für auf ihr ihre sind wir jetzt bevor sehr mehr oder nur auch le la les et est des une pour avec que dans du au sur pas vous votre nous el los las y es con para por una del su sus il di che per non sono della een het en van voor niet zijn wij jij je och att är för inte på med jag ett och não com uma os seu sua mais'.split(' '),
+);
+/**
+ * Whether the copy is written in English, which is all the rules can read. "none" when it is not
+ * English at all, "part" when some lines or words are in another language or script.
+ */
+export function englishCoverage(text: string): 'all' | 'part' | 'none' {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  if (!letters.length) return 'all';
+  const nonLatin = letters.filter((c) => !/\p{Script=Latin}/u.test(c)).length;
+  if (nonLatin / letters.length > 0.5) return 'none';
+  const words = (text.toLowerCase().match(/[\p{Script=Latin}'’]+/gu) ?? []).filter((w) => w.length > 0);
+  const en = words.filter((w) => ENGLISH_WORDS.has(w)).length;
+  const foreign = words.filter((w) => FOREIGN_WORDS.has(w)).length;
+  if (words.length >= 5 && foreign >= 3 && foreign > en * 2) return 'none';
+  if (nonLatin >= 2) return 'part';
+  // A line in another language among English lines.
+  for (const line of text.split('\n')) {
+    const lw = line.toLowerCase().match(/[\p{Script=Latin}'’]+/gu) ?? [];
+    const lf = lw.filter((w) => FOREIGN_WORDS.has(w)).length;
+    if (lw.length >= 5 && lf >= 3 && lf > 2 * lw.filter((w) => ENGLISH_WORDS.has(w)).length) return 'part';
+  }
+  return 'all';
+}
+export const NOT_ENGLISH_NOTE = 'This copy does not look like English. FairPromo’s rules only read English, so it was not checked. Check it in its own language, or check an English version.';
+export const PART_ENGLISH_NOTE = 'Parts of this copy are not in English. FairPromo’s rules only read English, so those parts were not checked.';
+
+export function check(original: string, allPacks: RulePack[], settings: CheckSettings): Report {
+  // The rules read a plain form of the copy; every finding is mapped back to the words as written.
+  const norm = normalise(original);
+  const text = norm.text;
   const available = allPacks.map((p) => p.id);
   const packIds = settings.packs?.length ? settings.packs.filter((p) => available.includes(p)) : packsForCountries(settings.countries, available);
   const packs = allPacks.filter((p) => packIds.includes(p.id));
@@ -290,9 +421,20 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
       const kind = rule.kind ?? (rule.requires ? 'requires' : 'pattern');
 
       if (kind === 'pattern') {
+        // A rule for one product (crypto, say) that runs because the copy names it somewhere reads only
+        // the paragraphs about it: a fund paragraph in copy that also sells bitcoin is not crypto.
+        const gated = rule.gates?.when?.filter((g) => !settings.products?.includes(g)) ?? [];
+        const offTopic = (i: number) => {
+          if (!gated.length || gated.length < (rule.gates?.when?.length ?? 0)) return false;
+          const para = paragraphOf(lines, i);
+          if (gated.some((g) => GATE_CUES[g]?.test(para)) || anyMatch(rule.when, para)) return false;
+          return OTHER_PRODUCT_CUE.test(para);
+        };
         lines.forEach((lineText, i) => {
           if (rule.headline && !isHeadline(lines, i)) return;
+          if (offTopic(i)) return;
           if (anyMatch(rule.unless, lineText)) return;
+          if (rule.near && anyMatch(rule.near, paragraphOf(lines, i))) return;
           // A family's matches are always read with the negation guard, and its own unless list only quiets them.
           const sets = [{ patterns: rule.patterns ?? [], guard: !!rule.skipNegated }];
           for (const f of rule.families ?? []) if (!anyMatch(f.unless, lineText)) sets.push({ patterns: f.patterns, guard: true });
@@ -301,6 +443,8 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
           }
         });
       } else if (kind === 'requires') {
+        // A trigger that is only ever denied ("we do not pay interest on e-money tokens") does not start the check.
+        if (rule.when && !rule.gates?.when?.some((g) => gateOpen.has(g)) && !lines.some((l) => rule.when!.some((p) => liveMatch(p, l)))) continue;
         // For a whole-copy check, unless is read across the whole copy too.
         if (!anyMatch(rule.requires, text) && !anyMatch(rule.unless, text)) {
           const trigger = firstMatch(rule.when ?? [], lines);
@@ -347,14 +491,46 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
   }
 
   // One fix can cover two rules (the crypto warning also says capital is at risk), so only the one to act on is shown.
-  const found = new Set(findings.map((f) => f.ruleId));
+  // A finding on a line stands aside only for one on the same line, or for a whole-copy finding, so a
+  // market rule that caught one line never hides the general check on another.
   const ruleById = new Map(packs.flatMap((p) => p.rules.map((r) => [r.id, r] as const)));
-  for (let i = findings.length - 1; i >= 0; i--) {
-    const skip = ruleById.get(findings[i]!.ruleId)?.skipIfFound;
-    if (skip?.some((id) => found.has(id))) findings.splice(i, 1);
+  const skipped = new Set<Finding>();
+  const wholeCopy = (f: Finding) => {
+    const r = ruleById.get(f.ruleId);
+    return f.line < 0 || !!f.missing || (r?.kind ?? (r?.requires ? 'requires' : 'pattern')) !== 'pattern';
+  };
+  for (const f of findings) {
+    const skip = ruleById.get(f.ruleId)?.skipIfFound;
+    if (skip?.length && findings.some((g) => g !== f && skip.includes(g.ruleId) && (wholeCopy(f) || wholeCopy(g) || g.line === f.line))) skipped.add(f);
+  }
+  // A general check stands aside when a market rule flags the same words: the market rule is the one to cite.
+  for (const f of findings) {
+    // One that cites the market's own rule (localSources) is that market's finding, so it stays.
+    if (!ALWAYS_PACKS.includes(f.pack) || f.check === 'ai-claims' || f.line < 0) continue;
+    if (localSource(ruleById.get(f.ruleId), settings.countries, products)) continue;
+    if (findings.some((g) => !ALWAYS_PACKS.includes(g.pack) && !skipped.has(g) && g.line === f.line && g.start < f.end && f.start < g.end)) skipped.add(f);
+  }
+  for (let i = findings.length - 1; i >= 0; i--) if (skipped.has(findings[i]!)) findings.splice(i, 1);
+  for (const f of findings) {
+    if (f.line < 0) continue;
+    const at = toOriginal(norm, f.line, f.start, f.end);
+    if (at.match !== f.match) f.suggestion = f.suggestion.split(f.match).join(at.match);
+    Object.assign(f, at);
+  }
+  // A general check in a market with its own rule for the claim cites that rule, not the general source.
+  for (const f of findings) {
+    const local = localSource(ruleById.get(f.ruleId), settings.countries, products);
+    if (!local) continue;
+    const { countries: _c, products: _p, explanation, ...source } = local;
+    f.source = source;
+    if (explanation) f.explanation = explanation;
   }
   findings.sort((a, b) => sevRank(a.severity) - sevRank(b.severity) || a.line - b.line || a.start - b.start);
   mergeSameAsk(findings);
+  // Copy in another language may well carry its warnings in that language, which the rules cannot
+  // read, so a missing warning is not reported for it. What the rules found in English words stays.
+  const english = englishCoverage(original);
+  if (english === 'none') for (let i = findings.length - 1; i >= 0; i--) if (findings[i]!.missing) findings.splice(i, 1);
   const counts: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
   for (const f of findings) counts[f.severity]++;
   const total = findings.length;
@@ -366,14 +542,25 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
         ? 'For mortgages and other lending secured on a home, FairPromo checks only that the copy says the loan is secured on the home. The other mortgage rules were not checked.'
         : 'FairPromo has no rules for mortgages or other lending secured on a home yet, so those rules were not checked.',
     );
+  if (english === 'none') notCovered.unshift(NOT_ENGLISH_NOTE);
+  else if (english === 'part') notCovered.push(PART_ENGLISH_NOTE);
   const summary =
-    total === 0
+    english === 'none'
+      ? `Not checked: this copy is not in English, and FairPromo’s rules only read English.${total ? ` ${total} possible issue${total === 1 ? ' was' : 's were'} still found in the English words.` : ''}`
+      : total === 0
       ? notCovered.length
         ? 'Not fully checked. Some of this copy could not be checked against the rules for its market and product. See what was not checked.'
         : 'No issues found by FairPromo in the packs that ran.'
       : `FairPromo found ${total} possible issue${total === 1 ? '' : 's'}: ${counts.high} high, ${counts.medium} medium and ${counts.low} low.`;
 
-  return { settings, packs: packIds, findings, counts, products, notCovered, readability: readability(text), summary, disclaimer: DISCLAIMER };
+  return { settings, packs: packIds, findings, counts, products, notCovered, ...(english !== 'all' ? { language: english } : {}), readability: readability(original), summary, disclaimer: DISCLAIMER };
+}
+
+/** The market's own rule for a general check, when the copy runs in that market. */
+export function localSource(rule: Rule | undefined, countries: string[], products: Product[]): NonNullable<Rule['localSources']>[number] | undefined {
+  const codes = countries.map((c) => c.toUpperCase());
+  const inMarket = (list: string[]) => list.some((c) => codes.includes(c) || (c === 'EU' && codes.some((x) => EU_COUNTRIES.includes(x))));
+  return rule?.localSources?.find((ls) => inMarket(ls.countries) && (!ls.products?.length || ls.products.some((p) => products.includes(p))));
 }
 
 /**
@@ -394,6 +581,15 @@ function mergeSameAsk(findings: Finding[]): void {
       findings.splice(j, 1);
     }
   }
+}
+
+/** The paragraph a line sits in: the lines around it up to a blank line on each side. */
+export function paragraphOf(lines: string[], i: number): string {
+  let a = i;
+  let b = i;
+  while (a > 0 && lines[a - 1]!.trim()) a--;
+  while (b < lines.length - 1 && lines[b + 1]!.trim()) b++;
+  return lines.slice(a, b + 1).join('\n');
 }
 
 /** The first line with words, a subject line, or a line written in capitals. */
@@ -421,6 +617,7 @@ function firstMatch(patterns: string[], lines: string[]): { line: number; start:
  */
 function lineMatches(sets: { patterns: string[]; guard: boolean }[], lineText: string): { start: number; end: number; match: string }[] {
   const all: { start: number; end: number; match: string }[] = [];
+  const defined = sets.some((x) => x.guard) ? definedSpans(lineText) : [];
   for (const { patterns, guard } of sets) {
     for (const p of patterns) {
       const g = re(p, true);
@@ -431,8 +628,15 @@ function lineMatches(sets: { patterns: string[]; guard: boolean }[], lineText: s
           continue;
         }
         // A denied match is dropped before overlaps are settled, so it never hides another rule pattern's match.
-        if (guard && negated(lineText, m.index, m[0])) continue;
-        all.push({ start: m.index, end: m.index + m[0].length, match: m[0] });
+        if (guard && negated(lineText, m.index, m[0], m.index + m[0].length)) continue;
+        if (guard && defined.some(([a, b]) => m!.index >= a && m!.index + m![0].length <= b)) continue;
+        // Never cut a number in two: "going to 2" in "going to 250k" quotes the whole figure.
+        let end = m.index + m[0].length;
+        if (/\d$/.test(m[0])) {
+          const rest = /^(?:[\d,]*\d|(?:[.,]\d+)+)*(?:\.\d+)?(?:\s?(?:k|m|bn|%|x)\b|%)?/i.exec(lineText.slice(end));
+          if (rest?.[0]) end += rest[0].length;
+        }
+        all.push({ start: m.index, end, match: lineText.slice(m.index, end) });
       }
     }
   }

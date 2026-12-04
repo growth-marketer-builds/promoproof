@@ -20,6 +20,8 @@ const KINDS = [
   'legend-channel-mismatch', 'consumer-language',
 ];
 const SEVERITIES = ['high', 'medium', 'low'];
+// Checks whose pattern rules read the negation guard by default.
+const GUARDED_CHECKS = ['promissory-language', 'forward-looking', 'tax-guaranteed-income'];
 const CONTENT_TYPES = [
   'social-post', 'influencer-post', 'email', 'app-message', 'ad', 'landing-page', 'blog',
   'press-release', 'video-script', 'event', 'deck', 'faq',
@@ -129,21 +131,31 @@ for (const file of readdirSync(packDir).filter((f) => f.endsWith('.yaml')).sort(
     if (s.url && !/^https:\/\//.test(s.url)) fail(at, 'source url must use https');
     if (s.checked && !/^\d{4}-\d{2}-\d{2}$/.test(s.checked)) fail(at, 'source checked must be YYYY-MM-DD');
 
+    for (const [n, ls] of (rule.localSources ?? []).entries()) {
+      for (const key of ['countries', 'citation', 'url', 'checked', 'basis']) if (!ls[key]) fail(at, `localSources ${n + 1} is missing ${key}`);
+      if (ls.url && !/^https:\/\//.test(ls.url)) fail(at, `localSources ${n + 1} url must use https`);
+      if (ls.checked && !/^\d{4}-\d{2}-\d{2}$/.test(ls.checked)) fail(at, `localSources ${n + 1} checked must be YYYY-MM-DD`);
+      for (const p of ls.products ?? []) if (!PRODUCTS.includes(p)) fail(at, `localSources ${n + 1} names unknown product ${p}`);
+    }
     for (const t of rule.contentTypes ?? []) if (!CONTENT_TYPES.includes(t)) fail(at, `unknown content type ${t}`);
     for (const a of rule.audiences ?? []) if (!AUDIENCES.includes(a)) fail(at, `unknown audience ${a}`);
     // A rule with products: [] runs for every product, even in a pack scoped to some.
     for (const p of rule.products ?? []) if (!PRODUCTS.includes(p)) fail(at, `unknown product ${p}`);
     if (rule.products === undefined && pack.products) rule.products = pack.products;
     if (Array.isArray(rule.products) && rule.products.length === 0) delete rule.products;
-    for (const field of ['when', 'alsoWhen', 'patterns', 'unless', 'unlessAnywhere', 'requires']) expand(rule, field, at);
+    for (const field of ['when', 'alsoWhen', 'patterns', 'unless', 'unlessAnywhere', 'requires', 'near']) expand(rule, field, at);
     if (rule.families && kind !== 'pattern') fail(at, 'only a pattern rule can name a family in its patterns');
-    for (const field of ['when', 'alsoWhen', 'patterns', 'unless', 'unlessAnywhere', 'requires']) checkPatterns(at, field, rule[field]);
+    for (const field of ['when', 'alsoWhen', 'patterns', 'unless', 'unlessAnywhere', 'requires', 'near']) checkPatterns(at, field, rule[field]);
 
     if (kind === 'pattern' && !rule.patterns?.length && !rule.families?.length) fail(at, 'a pattern rule needs patterns');
     if (kind === 'consumer-language' && !rule.patterns?.length) fail(at, 'needs patterns');
     if ((kind === 'requires' || kind === 'placement') && !rule.requires?.length) fail(at, `a ${kind} rule needs requires`);
     if (kind === 'placement' && !rule.placement) fail(at, 'a placement rule needs placement');
 
+    // Promises, guarantees and forecasts are read with the negation guard unless a rule opts out with
+    // skipNegated: false, for the few where a denial still breaks the rule ("we don't charge fees").
+    if (kind === 'pattern' && rule.skipNegated === undefined && GUARDED_CHECKS.includes(rule.check)) rule.skipNegated = true;
+    if (rule.skipNegated === false) delete rule.skipNegated;
     rule.pack = pack.id;
     rule.regulator = pack.regulator;
   }
@@ -152,6 +164,7 @@ for (const file of readdirSync(packDir).filter((f) => f.endsWith('.yaml')).sort(
     for (const key of ['title', 'plain', 'explanation', 'fix', 'alsoCheck']) {
       if (typeof rule[key] === 'string') rule[key] = rule[key].replace(/"([^"\n]*)"/g, '\u201C$1\u201D');
     }
+    for (const ls of rule.localSources ?? []) if (typeof ls.explanation === 'string') ls.explanation = ls.explanation.replace(/"([^"\n]*)"/g, '\u201C$1\u201D');
   }
   packs.push(pack);
 }

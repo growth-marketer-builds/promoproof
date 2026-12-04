@@ -74,6 +74,8 @@ rules:
       - '\b(?:crypto(?:currenc(?:y|ies)|assets?)?|digital\s+payment\s+tokens?|DPTs?|bitcoin|BTC|ethereum|ETH|solana|SOL|altcoins?|stablecoins?|memecoins?|DeFi|stak(?:e|ing)|coins?|USDT|USDC|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?)\b'
       - '@product:crypto'
     patterns:
+      # A creator plugged by handle as an independent voice, with no word that the firm pays them.
+      - '@family:finfluencer-plug'
       - '(?:^|\s)#(?:ad|sponsored|paidpartnership|partner)\b'
       - '\bpaid\s+partnership\b'
       - "\\buse\\s+(?:my|our)\\s+(?:referral\\s+|promo\\s+|creator\\s+|affiliate\\s+)?(?:code|link)\\b"
@@ -127,7 +129,7 @@ rules:
       - '\b(?:sure\s+(?:win|thing|bet)|cannot\s+go\s+wrong|nothing\s+to\s+lose|no\s+downside)\b'
       - '\bguaranteed?\s+(?:[\w%.$-]+\s+){0,3}(?:returns?|profits?|gains?|yields?|APY|APR|rewards?)\b'
       - '\b(?:returns?|income|profits?|gains?|yields?|APY|rewards?|payouts?|dividends?)\b[^.\n]{0,25}\bguaranteed\b'
-      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\bno[- ]brainer\b(?:\s+for\s+(?:anyone|anybody|everyone)(?:\s+with\s+a\s+pulse)?)?|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
+      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
       - '\b(?:the\s+)?safest\s+(?:\w+\s+){0,2}(?:way|route|place|option|choice|bet|home|investment|platform|exchange|app|fund|entry|on-?ramp)\b'
       - '\b(?:funds?|money|savings|capital|investments?|deposits?|cash|coins?|crypto(?:assets?)?|assets|holdings?|nest\s+egg|retirement(?:\s+(?:money|savings|pot))?)\s+(?:is|are|stays?|remains?|will\s+(?:be|stay|remain))\s+(?:always\s+|totally\s+|completely\s+|perfectly\s+|100%\s+)?(?:sound|rock[- ]solid|safe\s+and\s+sound|untouchable|bullet[- ]?proof|in\s+safe\s+hands)\b'
       - '@family:ease'
@@ -340,6 +342,8 @@ rules:
         (g) ... suggests that any of the following risks is low or nil: (i) the risk of the holder of
         the capital markets products losing the holder's principal sum invested.
     patterns:
+      # "With your principal fully protected at maturity", "capital 100% secure".
+      - '\b(?:capital|principal|initial\s+investment)\s+(?:is\s+|are\s+|stays\s+|remains\s+|will\s+be\s+)?(?:fully\s+|100%\s+|completely\s+|totally\s+|always\s+)(?:protected|safe|secure|guaranteed)\b'
       - '\brisk[- ]free\b'
       - '\b(?:no|zero|nil)\s+risk\b'
       - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never)\\s+lose\\b"
@@ -400,6 +404,8 @@ rules:
         risk of the holder of the capital markets products not achieving the stated, targeted or
         expected rate of return.
     patterns:
+      # A guaranteed rate: "pays a guaranteed 6% a year".
+      - '\b(?:guaranteed|assured|locked[- ]in)\s+(?:\d+(?:\.\d+)?\s*%|double[- ]digit)'
       - '\b(?:steady|stable|reliable|consistent|fixed|assured)\s+(?:\d+(?:\.\d+)?\s*(?:%|per\s?cent)|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+per\s?cent|double[- ]digit)'
       - '(?:\d+(?:\.\d+)?\s*(?:%|per\s?cent)|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+per\s?cent|double[- ]digit)\s+(?:a|per|each|every)\s+(?:single\s+)?(?:year|annum|month)\s*,?\s*(?:guaranteed|assured|locked\s+in|no\s+matter\s+what|for\s+sure)\b'
       - '(?<![-\d.])(?:\d+(?:\.\d+)?\s*(?:%|per\s?cent)|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+per\s?cent|double[- ]digit)\s+(?:every|each)\s+(?:single\s+)?(?:year|month)\b'
@@ -512,6 +518,7 @@ rules:
         highlights the fact that the return of the full principal sum invested at maturity is not
         unconditionally guaranteed.
     when:
+      - '\b(?:principal|capital|initial\s+investment)\s+(?:is\s+|are\s+|stays\s+|remains\s+|will\s+be\s+)?(?:fully\s+|100%\s+|completely\s+)?(?:protected|safe|secure|returned|repaid|back)\b[^.\n]{0,30}\bat\s+maturity\b'
       - '\b(?:return|returns|repay|repays|get\s+back|receive)\s+(?:of\s+)?(?:your\s+|the\s+)?(?:full\s+|entire\s+|100%\s+(?:of\s+(?:your\s+)?)?)?(?:principal|capital|initial\s+investment|amount\s+invested)\b[^.\n]{0,30}\bat\s+maturity\b'
       - '\b(?:100%|full)\s+(?:principal|capital)\s+(?:back|return(?:ed)?|repayment)\b[^.\n]{0,30}\bmaturity\b'
     requires:

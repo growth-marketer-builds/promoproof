@@ -173,7 +173,7 @@ rules:
       - '\bpassive\s+income\s+for\s+life\b|\bnever\s+(?:have\s+to\s+)?worry\s+about\s+money\s+again\b'
       - '\b(?:only\s+(?:ever\s+)?|always\s+)(?:go(?:es)?\s+up|rises?|increases?)\b|\b(?:can|will)\s+only\s+go\s+up\b'
       - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|the\s+price|this\s+(?:coin|token))\s+(?:will|is\s+going\s+to|is\s+set\s+to)\s+(?:hit|reach|top|break|cross|pass|be\s+worth)\s+[$£€]?\s?\d'
-      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\bno[- ]brainer\b(?:\s+for\s+(?:anyone|anybody|everyone)(?:\s+with\s+a\s+pulse)?)?|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
+      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
       - '\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%[^.\n]{0,30}?\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\blike\s+clockwork\b|\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%'
       - '@family:ease'
       - '@family:outcome-promise'
@@ -670,6 +670,7 @@ rules:
       - '@family:deposit-comparison'
       - '@family:rival-comparison'
     unless:
+      - '@family:award-sourced'
       # "According to our chief executive" is an opinion from inside the firm, not a source.
       - '\b(?:source|according\s+to(?!\s+(?:(?:our|the|its|their|my)\s+(?:own\s+)?(?:chief|CEO|founders?|boss|team|staff|managing|MD|directors?|head|chair\w*|spokes\w+|people|customers|users|members)\b|us\b))|rated\s+by|ranked\s+by|voted\s+by|awarded\s+by|based\s+on)\b'
     fix: >-
@@ -1056,6 +1057,7 @@ rules:
         balanced view of the benefits and risks (FG24/1 para 2.22). Consumers are informed not only
         of the potential benefits but also of the relevant risks (FG24/1 para 2.32).
     patterns:
+      - '@family:margin-upside'
       - '\b(?:small|tiny|little|low|modest|minimal|minimum)\s+(?:stake|outlay|bet|risk|deposit|investment|entry|amount)s?\W{1,3}(?:but\s+|for\s+(?:a\s+)?|with\s+(?:a\s+)?|and\s+(?:a\s+)?)?(?:big|huge|massive|large|potentially\s+huge|unlimited|enormous|serious|life[- ]changing|maximum|max)\s+(?:upside|returns?|gains?|rewards?|profits?|wins?|payouts?|potential)\b'
       - '\b(?:limited|capped|small|low|no|zero)\s+downside\b[^.\n]{0,25}\b(?:unlimited|big|huge|massive|uncapped|endless|serious)\s+upside\b'
       - '\b(?:huge|massive|big|enormous|unlimited|uncapped|insane|serious|endless)\s+upside\b'

@@ -336,6 +336,21 @@ rules:
         unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
         likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    localSources:
+      - countries: [US]
+        citation: 12 U.S.C. 1828(a)(4) and 12 CFR 328.102 (FDIC rule on misrepresenting deposit insurance)
+        url: https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-328/subpart-B
+        checked: '2026-12-04'
+        basis: >-
+          No person may represent or imply that any deposit liability, obligation, certificate, or
+          share is insured or guaranteed by the FDIC if it is not insured or guaranteed by the FDIC
+          (12 U.S.C. 1828(a)(4)). Subpart B of 12 CFR part 328 applies this to any person, including
+          non-banks, and to representations about uninsured financial products such as crypto.
+        explanation: >-
+          FDIC insurance covers deposits at an insured bank, up to the limit. It does not cover crypto,
+          stocks or a wallet balance held by a non-bank, and it does not cover the failure of the firm
+          that holds the money for the bank. Saying or implying that something uninsured is FDIC
+          insured is against federal law, and the FDIC acts on it.
     patterns:
       - '@family:protection-claim'
     skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/fscs-overstated, ca-ciro/deposit-insurance-claim, eu-mica/compensation-scheme-claim, au-asic/approval-endorsement, au-asic/safety-guarantee, uae/licence-status]
@@ -579,6 +594,41 @@ rules:
         unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
         likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    localSources:
+      - countries: [GB]
+        products: [credit]
+        citation: FCA Handbook CONC 3.3.1R(1) and (1A)(c)
+        url: https://www.handbook.fca.org.uk/handbook/CONC/3/3.html
+        checked: '2026-12-04'
+        basis: >-
+          A firm must ensure that a communication or a financial promotion is clear, fair, and not
+          misleading, and that it is balanced and does not emphasise any potential benefits without
+          also giving a fair and prominent indication of any relevant risks.
+        explanation: >-
+          A deadline, a cap or the crowd pushes people to borrow before they have read the terms. A
+          credit promotion must be clear, fair and not misleading, and balanced. If the deadline or
+          the limit is not real it misleads, and if it is real it still needs the terms next to it.
+      - countries: [GB]
+        products: [investments, crypto]
+        citation: FCA Handbook COBS 4.2.1R
+        url: https://www.handbook.fca.org.uk/handbook/COBS/4/2.html
+        checked: '2026-12-04'
+        basis: A firm must ensure that a communication or a financial promotion is fair, clear and not misleading.
+        explanation: >-
+          A deadline, a cap or the crowd pushes people to invest before they have weighed the risks.
+          An investment promotion must be fair, clear and not misleading. If the deadline or the limit
+          is not real it misleads, and if it is real it still needs the terms next to it.
+      - countries: [GB]
+        products: [savings]
+        citation: FCA Handbook BCOBS 2.2.1R
+        url: https://www.handbook.fca.org.uk/handbook/BCOBS/2/2.html
+        checked: '2026-12-04'
+        basis: A firm must take reasonable steps to ensure that a communication or a financial promotion is fair, clear and not misleading.
+        explanation: >-
+          A deadline, a cap or the crowd pushes people to open an account before they have read the
+          terms. A promotion for a bank or savings account must be fair, clear and not misleading.
+          If the deadline or the limit is not real it misleads, and if it is real it still needs the
+          terms next to it.
     patterns:
       - '@family:deadline-pressure'
       - '@family:crowd-pressure'

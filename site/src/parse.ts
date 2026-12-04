@@ -53,6 +53,11 @@ async function parseDocx(arrayBuffer: ArrayBuffer): Promise<Parsed> {
 
 const BLOCK = 'p,div,li,h1,h2,h3,h4,h5,h6,br,tr,section,article,header,footer,blockquote';
 
+/** True when pasted text is web page code (tags), not words, so it can be turned into plain text. */
+export function looksLikeHtml(text: string): boolean {
+  return /<\/?(?:p|div|span|b|i|em|strong|h[1-6]|a|br|ul|ol|li|img|script|style|table|tr|td|section|article|header|footer|body|html)\b[^>]*>/i.test(text) || /&(?:nbsp|amp|#\d+|#x[0-9a-f]+);/i.test(text) && /<[a-z]/i.test(text);
+}
+
 export function parseHtml(html: string): Parsed {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script,style,noscript,template').forEach((el) => el.remove());

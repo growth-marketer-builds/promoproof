@@ -131,7 +131,7 @@ export function approvalLogPdf(
       'normal',
       2,
     );
-    write(`Open in FairPromo at review: ${e.findings.high} must fix, ${e.findings.medium} should fix, ${e.findings.low} to check.`, 9, 'normal', 2);
+    write(`Open in FairPromo at review: ${e.findings.high} must fix, ${e.findings.medium} should fix, ${e.findings.low} to check${e.findings.dismissed ? `. Dismissed by the writer, with reasons: ${e.findings.dismissed}` : ''}.`, 9, 'normal', 2);
     if (e.firstUse || e.lastUse) write(`First use: ${e.firstUse ?? 'not set'}. Last use: ${e.lastUse ?? 'not set'}.`, 9, 'normal', 2);
     if (e.comments) write(`Comments: ${e.comments}`, 10, 'normal', 2);
     write(`Document fingerprint: ${e.documentHash}`, 7, 'normal', 1);

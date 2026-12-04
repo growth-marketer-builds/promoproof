@@ -272,14 +272,20 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
         const ticked = await p2.$$eval('input[name="country"]:checked', (i) => i.map((x) => x.value));
         if (ticked.join() !== 'US' || !/Guessed from your copy/.test((await p2.textContent('#country-hint')) ?? '')) problems.push(`${where}: US copy was ticked as ${ticked.join(', ')} without saying it was a guess`);
 
-        // A very long paste gets a notice, and repeated problems are one card with a count.
+        // Past 50,000 characters the paste is held back with a friendly message, not checked.
         await p2.click('#stepper li:first-child button');
         const para = 'Guaranteed returns of 9% a year with zero risk. Join Corvane today.\n';
-        await p2.fill('#editor', para.repeat(Math.ceil(50000 / para.length)));
-        if (!(await p2.isVisible('#long-note'))) problems.push(`${where}: a 50,000 character paste showed no notice`);
+        await p2.fill('#editor', para.repeat(Math.ceil(50001 / para.length)));
+        await p2.click('#to-2');
+        if (!(await p2.isVisible('section[data-step="1"]')) || !/Split it into pieces/.test((await p2.textContent('#file-status')) ?? '')) problems.push(`${where}: a paste over 50,000 characters was not held back with a message`);
+        // A very long paste gets a notice, says it is checking, and repeated problems are one card with a count.
+        await p2.fill('#editor', para.repeat(Math.floor(40000 / para.length)));
+        if (!(await p2.isVisible('#long-note'))) problems.push(`${where}: a 40,000 character paste showed no notice`);
         await p2.click('#to-2');
         if (!(await p2.$('input[name="type"]:checked'))) await p2.check('input[name="type"][value="landing-page"]');
         await p2.click('#to-3');
+        if (!/Checking a long piece/.test((await p2.textContent('#check-status')) ?? '')) problems.push(`${where}: a long paste did not say it was being checked`);
+        await p2.waitForSelector('section[data-step="3"]:not([hidden])');
         const cards = await p2.locator('details.item').count();
         if (cards > 10 || (await p2.locator('.count-tag').count()) === 0) problems.push(`${where}: a long paste gave ${cards} cards with no counts`);
 

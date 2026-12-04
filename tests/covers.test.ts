@@ -33,6 +33,6 @@ describe('the rules named on the front page', () => {
   it('gives the same rule count on the page as the packs hold', () => {
     const total = PACKS.reduce((n, p) => n + p.rules.length, 0);
     expect(html).toContain(`<span id="covers-total">${total}</span> rules`);
-    expect(html).toContain('Every market tested against a fresh set of real-style ads');
+    expect(html).toContain('Every market regression-tested against real-style ads the rules were tuned on');
   });
 });

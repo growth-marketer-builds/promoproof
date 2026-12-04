@@ -8,7 +8,7 @@ import { SAMPLES } from './samples.js';
 import { SECOND_READ_PROVIDERS, secondRead } from '../../src/core/second-read.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
 import type { TextImage } from '../../src/export/approval-pdf.js';
-import { ACCEPT, parseFile, ReadError } from './parse.js';
+import { ACCEPT, looksLikeHtml, parseFile, parseHtml, ReadError } from './parse.js';
 
 // ---------- Small DOM helpers. User text is only ever set with textContent, never as HTML. ----------
 
@@ -285,14 +285,20 @@ function renderCoverageWarn() {
 // ---------- Very long copy ----------
 
 const LONG_COPY = 15000;
+// Past this, the page would take too long to check and show, so it asks for the copy in pieces.
+const MAX_COPY = 50000;
+const tooLong = () => state.text.length > MAX_COPY;
+const TOO_LONG = `This is over ${MAX_COPY.toLocaleString('en-GB')} characters, more than FairPromo checks in one go. Split it into pieces, such as one email, page or script each, and check them one at a time.`;
 // The words stay the same as the paste grows, so a screen reader says them once, not on every key.
 function renderLongNotes() {
   const long = state.text.length > LONG_COPY;
   for (const id of ['long-note', 'long-note-3']) {
     $(id).hidden = !long;
-    $(id).textContent = long
-      ? `This is a long piece, over ${LONG_COPY.toLocaleString('en-GB')} characters. FairPromo checks all of it and groups repeated problems into one card. One piece at a time gives the clearest result.`
-      : '';
+    $(id).textContent = tooLong()
+      ? TOO_LONG
+      : long
+        ? `This is a long piece, over ${LONG_COPY.toLocaleString('en-GB')} characters. FairPromo checks all of it and groups repeated problems into one card. One piece at a time gives the best result.`
+        : '';
   }
 }
 // Run the packs, then tidy the result for this page: one card per problem, and the FINRA
@@ -440,8 +446,12 @@ function draftLead(): string {
   const fixedN = activeFindings().filter(isFixed).length;
   const c = { high: 0, medium: 0, low: 0 };
   for (const f of open) c[f.severity]++;
+  const dismissedN = dismissedCount();
+  if (notEnglish()) return report.summary;
   return (
-    (open.length === 0
+    (open.length === 0 && dismissedN
+      ? `0 open, ${dismissedN} dismissed by you.${notFullyChecked() ? ` Not fully checked. ${gapSentence()}` : ''}`
+      : open.length === 0
       ? notFullyChecked()
         ? `Not fully checked. ${gapSentence()} The checks that ran have nothing left open in this draft.`
         : 'No open issues found by FairPromo in this draft.'
@@ -458,7 +468,11 @@ function effectiveReport(lead?: string): Report {
   const dismissed = report.findings.length - n;
   const summary =
     (lead ??
-      (n === 0
+      (notEnglish()
+        ? report.summary
+        : n === 0 && dismissed
+        ? `0 open, ${dismissed} dismissed by you.${notFullyChecked() ? ` Not fully checked. ${gapSentence()}` : ''}`
+        : n === 0
         ? notFullyChecked()
           ? `Not fully checked. ${gapSentence()}`
           : 'No issues found by FairPromo in the packs that ran.'
@@ -471,8 +485,11 @@ function effectiveReport(lead?: string): Report {
       : '') +
     // The reviewer sees what it was checked against, so nobody has to ask which market or audience.
     ` ${settingsSentence()}`;
-  return { ...report, findings, counts, summary };
+  return { ...report, findings, counts, summary, ...(dismissed ? { dismissed } : {}) };
 }
+/** True when the copy is not in English, which is all the rules read, so it was not checked. */
+const notEnglish = () => report.language === 'none';
+const dismissedCount = () => report.findings.length - activeFindings().length;
 
 // What a reviewer signs off: the copy with the writer's fixes in it, and what is still open in it.
 function openFindings() {
@@ -500,6 +517,7 @@ function amendsText(): string {
 
 // ---------- Steps ----------
 
+let checkingLong = false;
 function goTo(step: number, focus = true, push = true) {
   if (step < 3) $('handoff-note').hidden = true;
   if (step > 1 && !state.text.trim()) {
@@ -507,6 +525,31 @@ function goTo(step: number, focus = true, push = true) {
     $('file-status').textContent = 'Paste some copy first, or pick an example.';
     $('editor').focus();
     focus = false;
+  }
+  if (step > 1 && tooLong()) {
+    step = 1;
+    $('file-status').textContent = TOO_LONG;
+    $('file-status').classList.add('error');
+    $('editor').focus();
+    focus = false;
+  }
+  // A long piece takes a moment to check, so the page says it is working before it starts.
+  if (step >= 3 && state.text.length > LONG_COPY && !checkingLong) {
+    checkingLong = true;
+    $('check-status').textContent = `Checking a long piece of ${state.text.length.toLocaleString('en-GB')} characters. This can take a few seconds.`;
+    $('to-3').setAttribute('aria-busy', 'true');
+    $<HTMLButtonElement>('to-3').disabled = true;
+    setTimeout(() => {
+      try {
+        goTo(step, focus, push);
+      } finally {
+        checkingLong = false;
+        $('check-status').textContent = '';
+        $('to-3').removeAttribute('aria-busy');
+        $<HTMLButtonElement>('to-3').disabled = false;
+      }
+    }, 30);
+    return;
   }
   if (step >= 3) rerun();
   // The browser's own Back button moves between steps instead of leaving the page.
@@ -959,7 +1002,7 @@ function setupStatic() {
   for (const [value, label] of [
     ['adviser', 'An investment adviser (SEC rules)'],
     ['broker', 'A broker-dealer (FINRA rules)'],
-    ['both', 'Not sure (both sets)'],
+    ['both', 'Not sure, so check against both'],
   ] as [UsFirm, string][]) {
     firm.append(h('label', {}, h('input', { type: 'radio', name: 'us-firm', value, checked: value === usFirm, onchange: () => { usFirm = value; save('usFirm', value); renderCoverageWarn(); } }), label));
   }
@@ -1002,6 +1045,18 @@ function setupStatic() {
     $('file-status').classList.remove('error');
     renderLongNotes();
     $('clear-copy').hidden = !editor.value;
+  });
+  // Web page code pasted from a page source or an email builder becomes the words a reader sees:
+  // tags dropped, entities such as &amp;nbsp; decoded, one line per paragraph.
+  editor.addEventListener('paste', (e) => {
+    const pasted = e.clipboardData?.getData('text/plain') ?? '';
+    if (!looksLikeHtml(pasted)) return;
+    const { text } = parseHtml(pasted);
+    if (!text) return;
+    e.preventDefault();
+    editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    $('file-status').textContent = 'You pasted web page code. FairPromo kept the words and dropped the tags.';
   });
   // Control or Command and Enter moves on, for people who live on the keyboard.
   editor.addEventListener('keydown', (e) => {
@@ -1074,6 +1129,7 @@ function setupStatic() {
           ...effectiveReport(),
           rulesChecked: rulesRun(),
           rulePacks: PACKS.filter((p) => report.packs.includes(p.id)).map((p) => ({ id: p.id, name: p.name, rules: p.rules.length })),
+          dismissedCount: dismissedCount(),
           dismissed: report.findings.filter((f) => keyOf(f) in state.dismissed).map((f) => ({ ruleId: f.ruleId, line: f.line + 1, match: f.match, reason: state.dismissed[keyOf(f)] })),
           fixes: { rewrites: revisions().length, added: Object.keys(state.added).length },
           disclaimer: DISCLAIMER,
@@ -1454,6 +1510,8 @@ function looksEnglish(text: string): boolean {
   return true;
 }
 
+// The character limit for a LinkedIn post. A standard post on X allows 280.
+const LINKEDIN_POST = 3000;
 function renderHead() {
   const eff = effectiveReport();
   // Counted in cards, as the list shows them: the same words flagged many times are one thing to fix.
@@ -1465,8 +1523,12 @@ function renderHead() {
   const serious = cards.filter((c) => c[0]!.severity !== 'low').length;
   const gaps = reportGaps();
   const partial = notFullyChecked();
-  $('s3-h').textContent =
-    n === 0
+  const dismissedN = dismissedCount();
+  $('s3-h').textContent = notEnglish()
+    ? 'Not checked: this copy is not in English'
+    : n === 0 && dismissedN
+      ? `0 open, ${dismissedN} dismissed by you${partial ? '. Not fully checked.' : ''}`
+    : n === 0
       ? partial
         ? gaps.length
           ? `Not fully checked: FairPromo has ${gapWords(gaps)}`
@@ -1514,8 +1576,20 @@ function renderHead() {
                 h('span', { class: 'length-advice' }, 'Phones and app alerts show only the first part. Keep any warning in it, and shorten your own words, not the warning.'),
               ]
             : [
-                h('span', { class: 'item-title' }, `This post is ${chars.toLocaleString()} characters${withFixes}. That fits LinkedIn, but a standard post on X allows 280.`),
-                h('span', { class: 'length-advice' }, 'On LinkedIn only the first lines show before \u201Csee more\u201D. Keep any warning at the start, and shorten your own words, not the warning.'),
+                h(
+                  'span',
+                  { class: 'item-title' },
+                  chars <= LINKEDIN_POST
+                    ? `This post is ${chars.toLocaleString()} characters${withFixes}. A standard post on X allows 280. A LinkedIn post allows up to 3,000.`
+                    : `This post is ${chars.toLocaleString()} characters${withFixes}. That is over the limit for a standard post on X (280) and for a LinkedIn post (3,000).`,
+                ),
+                h(
+                  'span',
+                  { class: 'length-advice' },
+                  chars <= LINKEDIN_POST
+                    ? 'On LinkedIn only the opening lines show before \u201Csee more\u201D. Keep any warning at the start, and shorten your own words, not the warning.'
+                    : 'Split it into a shorter post, or move the detail to a linked page. Keep any warning in the post itself, and shorten your own words, not the warning.',
+                ),
               ]),
         ]
       : []),
@@ -1527,7 +1601,8 @@ function renderHead() {
     h('button', { type: 'button', onclick: () => goTo(2) }, 'Change', h('span', { class: 'visually-hidden' }, ' these answers')),
   );
   $('image-note').hidden = !state.hasImages;
-  $('lang-note').hidden = looksEnglish(state.text);
+  // When the engine finds no English at all it says so in the coverage note, so this one is not shown twice.
+  $('lang-note').hidden = report.language === 'none' || looksEnglish(state.text);
   // Say plainly what was not checked, so a clean result is never read as a clean bill of health.
   const crypto = /\b(?:crypto\w*|bitcoin|BTC|ethereum|ETH|solana|SOL|tokens?|stablecoins?|memecoins?|altcoins?|DeFi|staking)\b/i.test(state.text);
   // The engine names places and products with no rules. The notes below add what each pack leaves out.
@@ -1538,7 +1613,7 @@ function renderHead() {
   if (has('HK') && !crypto && !fund && report.products.includes('investments')) notes.push('The Hong Kong pack covers funds and crypto platforms only, so other products were not checked.');
   if (has('CA') && !crypto && report.products.includes('investments')) notes.push('The Canada pack uses the mutual fund dealer rules, so rules for investment dealers were not checked.');
   $('coverage-note').hidden = notes.length === 0;
-  $('coverage-note').replaceChildren(...(notes.length ? [h('strong', {}, partial ? 'Not fully checked. ' : 'Not checked. '), notes.join(' ')] : []));
+  $('coverage-note').replaceChildren(...(notes.length ? [h('strong', {}, partial && !notEnglish() ? 'Not fully checked. ' : 'Not checked. '), notes.join(' ')] : []));
   renderLongNotes();
 }
 
@@ -1694,7 +1769,37 @@ function renderChecklist() {
     : eff.findings.some((f) => f.severity !== 'low')
       ? 'Fix these, in this order'
       : 'Check these';
-  if (!eff.findings.length && notFullyChecked()) {
+  const dismissedN = dismissedCount();
+  if (!eff.findings.length && notEnglish()) {
+    list.replaceChildren(
+      h(
+        'div',
+        { class: 'all-clear partial' },
+        icon(SEV.medium.shape, 'icon', true),
+        h(
+          'div',
+          {},
+          h('p', {}, h('strong', {}, 'Not checked: this copy is not in English.'), ' FairPromo\u2019s rules only read English, so finding nothing here means nothing.'),
+          h('p', {}, 'Check it in its own language with a qualified compliance professional, or check an English version here.'),
+        ),
+      ),
+    );
+  } else if (!eff.findings.length && dismissedN) {
+    list.replaceChildren(
+      h(
+        'div',
+        { class: notFullyChecked() ? 'all-clear partial' : 'all-clear' },
+        icon(notFullyChecked() ? SEV.medium.shape : ICONS.check, 'icon', notFullyChecked()),
+        h(
+          'div',
+          {},
+          h('p', {}, h('strong', {}, `0 open, ${dismissedN} dismissed by you. `), `FairPromo flagged ${plural(dismissedN, 'thing', 'things')} and you dismissed ${dismissedN === 1 ? 'it' : 'each one'} with a reason, listed below. The reviewer sees ${dismissedN === 1 ? 'it' : 'them'} too.`),
+          ...(notFullyChecked() ? [h('p', {}, h('strong', {}, 'Not fully checked.'), ` ${gapSentence()}`)] : []),
+          h('p', {}, 'A qualified compliance professional still needs to review it.'),
+        ),
+      ),
+    );
+  } else if (!eff.findings.length && notFullyChecked()) {
     list.replaceChildren(
       h(
         'div',
@@ -2200,7 +2305,7 @@ async function renderSignoff() {
         'li',
         {},
         h('strong', {}, `${STAGE_TEXT[e.stage]}: ${LOGGED[e.decision] ?? e.decision}`),
-        ` by ${e.reviewer}, ${e.role}, ${formatWhen(e.timestamp)}. Version ${e.documentVersion}. Open findings at the time: ${e.findings.high} must fix, ${e.findings.medium} should fix, ${e.findings.low} to check.`,
+        ` by ${e.reviewer}, ${e.role}, ${formatWhen(e.timestamp)}. Version ${e.documentVersion}. Open findings at the time: ${e.findings.high} must fix, ${e.findings.medium} should fix, ${e.findings.low} to check${e.findings.dismissed ? `, and ${e.findings.dismissed} dismissed by the writer` : ''}.`,
         e.comments ? h('div', {}, `Comments: ${e.comments}`) : null,
         h('div', { class: 'fingerprint' }, `Text fingerprint ${e.documentHash.slice(0, 16)}... Entry fingerprint ${e.entryHash.slice(0, 16)}...`),
       ),

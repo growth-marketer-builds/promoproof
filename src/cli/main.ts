@@ -31,7 +31,9 @@ Options
   --ai-model <id>      The model for --ai (defaults: ${SECOND_READ_PROVIDERS.map((p) => p.model).join(', ')})
   --fail-on <level>    Exit with code 1 if anything at this level or above is found: high, medium,
                        low or none (default high). A country with no rules for this copy
-                       also exits with code 1, so a gap never passes as a clean result
+                       also exits with code 1, and so does copy that is not in English, so
+                       a gap never passes as a clean result
+  -h, --help           Show this help
 
 Files can be .txt, .md or .docx. Everything runs on your machine. Nothing is uploaded.
 `;
@@ -77,12 +79,15 @@ function shouldFail(report: Report, level: string): boolean {
   // "Has no ... rules" means nothing at all was checked for a place, which must never read as a pass.
   // "Only a few general checks ran" is shown but does not fail the run.
   if (report.notCovered.some((n) => /^FairPromo has no /.test(n))) return true;
+  // Copy that is not in English was not read by the rules at all, so it never passes either.
+  if (report.language === 'none') return true;
   return order.slice(0, cutoff + 1).some((s) => report.counts[s] > 0);
 }
 
 export async function main(args: string[]): Promise<number> {
   const [command, file] = args;
-  if (!command || command === '--help' || command === '-h' || command === 'help') {
+  // Help anywhere, as in "fairpromo check --help", prints the help rather than an error.
+  if (!command || command === 'help' || args.includes('--help') || args.includes('-h')) {
     process.stdout.write(HELP);
     return 0;
   }

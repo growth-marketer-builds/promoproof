@@ -10,9 +10,9 @@ See what compliance would likely flag in your financial marketing copy, before y
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every market tested on fresh ads:** 283 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
+- **Every rule traced to the regulator's text:** 284 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
 - **Fixes, not just flags:** add a missing warning or swap in the right wording with one click, copy one numbered list of every change for the writer, export a Word file with tracked changes for legal, and keep a record of who signed off.
-- **Tested on ads written without sight of the rules:** 256 ads, posts, emails and scripts, a fresh set for every market, written by AI reviewers who never saw the rules, with 462 problems planted in them. Each gap they found was fixed at its root, and the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. [How it was tested](docs/results.md).
+- **Regression-tested in every market, not a blind score:** 256 ads, posts, emails and scripts, a set for every market, originally written by AI reviewers who had not seen the rules, with 462 problems planted in them. The rules were then built and tuned against these sets, so the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. They show the rules still catch what they were tuned to catch. They do not measure accuracy on copy nobody has seen. [How it was tested](docs/results.md).
 
 It never says copy is "compliant". It says "no issues found by FairPromo", because the final call is
 always a human's. When it has no rules for the market and product you chose, such as UK savings or US
@@ -111,7 +111,7 @@ the rule packs for those places.
 | Pack | Covers | Rules | Status |
 | --- | --- | --- | --- |
 | [`uk-fca`](packs/uk-fca.yaml) | FCA Handbook COBS 4 (fair, clear and not misleading; comparisons; tax; deposit protection claims; access to money; past and future performance; cryptoassets and other high-risk investments, including the 24-hour cooling-off period and incentives), COBS 22.6 (no crypto derivatives for retail) and FCA guidance FG24/1 on social media and influencers | 36 | Ready |
-| [`uk-fca-credit`](packs/uk-fca-credit.yaml) | FCA Handbook CONC 3 for consumer credit: credit "regardless of status" (guaranteed, pre-approved, no credit checks), the representative example and representative APR, writing the APR as "%APR", the high-cost short-term credit warning, lower monthly repayments, buy now pay later risks, promotional rates, the security a loan needs, claims of FCA approval, "no fees" and "free" claims that don't hold, worry-free and debt-free promises, comparisons with other lenders, and saying a loan is secured on a home | 18 | Ready |
+| [`uk-fca-credit`](packs/uk-fca-credit.yaml) | FCA Handbook CONC 3 for consumer credit: credit "regardless of status" (guaranteed, pre-approved, no credit checks), the representative example and representative APR, writing the APR as "%APR", the high-cost short-term credit warning, lower monthly repayments, buy now pay later risks, promotional rates, the security a loan needs, claims of FCA approval, "no fees" and "free" claims that don't hold, worry-free and debt-free promises, comparisons with other lenders, saying a loan is secured on a home, and a monthly cost or rate shown far from its representative example | 19 | Ready |
 | [`us-credit`](packs/us-credit.yaml) | Regulation Z (12 CFR 1026.24) for loan ads: trigger terms such as a monthly payment, number of payments or down payment that need the full terms, rates stated as an "annual percentage rate", only terms actually offered, approval for everyone and "no fees" claims that don't hold. Not credit cards, mortgages or state laws | 6 | Ready |
 | [`us-sec`](packs/us-sec.yaml) | SEC Marketing Rule (17 CFR 275.206(4)-1) and Investment Advisers Act section 208(a): guarantees and no-risk claims, benefits with no risks, one-, five- and ten-year performance, gross and hypothetical performance, cherry-picked picks, best accounts shown alone, track records from a previous firm, testimonials and endorsements, ratings without their date and source, and claims of SEC or government approval, and market calls stated as what will happen | 13 | Ready |
 | [`us-finra`](packs/us-finra.yaml) | FINRA Rule 2210: promissory and exaggerated claims, predictions, tax-free claims, comparisons, testimonials, past picks that made money, fund performance without the expense ratio and sales charge, the BrokerCheck link, references to FINRA and the member firm's name | 12 | Ready |
@@ -166,13 +166,15 @@ Limits, plainly: the record lives in the browser it was made in, and each review
 in, not a verified login. It is a working record of who approved what, not a secure audit trail.
 Anyone who can edit the browser's storage could rebuild it, so keep the exported PDF with your files.
 
-## Benchmarks
+## Regression sets
 
-Rules engine only, 4 December 2026. Each market has a fresh set of about 20 ads written by a reviewer
-who never saw the rules, the way marketers really write: paraphrase, slang, numbers in words and lines
-that look risky but are fine.
+Rules engine only, 4 December 2026. These are regression sets the rules were built and tuned
+against, not a blind measure of accuracy. Each market has a set of about 20 ads originally written by a
+reviewer who had not seen the rules, the way marketers really write: paraphrase, slang, numbers in
+words and lines that look risky but are fine. Every gap a set found was then fixed, so the scores
+below are what the tuned rules get on the copy they were tuned on.
 
-| Market | Documents | Planted problems | Caught | Clean ads with a must-fix or should-fix flag |
+| Market | Documents | Planted problems | Caught after tuning | Clean ads with a must-fix or should-fix flag, after tuning |
 | --- | --- | --- | --- | --- |
 | UK investments and crypto | 20 | 35 | 35 | 0 of 5 |
 | UK and US credit, four sets | 76 | 140 | 140 | 0 of 23 |
@@ -185,10 +187,11 @@ that look risky but are fine.
 | Canada | 20 | 35 | 35 | 0 of 6 |
 | Saudi Arabia | 20 | 35 | 35 | 0 of 6 |
 
-Each set was run once with the rules frozen, every gap was fixed at its root with new tests, and the
-sets now run on every change so nothing is lost later. That also means they are no longer blind: the
-next fresh set is the honest test of wording nobody has seen yet. A second set of 56 documents, written
-for the [personas](docs/personas.md), runs with `npm run bench`. [docs/results.md](docs/results.md)
+Every gap was fixed at its root with new tests, and the sets now run on every change so nothing is
+lost later. Because the rules were tuned on them, they are not blind: only a set written after the
+rules are frozen, and never used to change them, would measure accuracy on new wording. A second
+regression set of 106 documents, 57 written for the [personas](docs/personas.md) and 49 clean lines
+that look risky but are fine, runs with `npm run bench`. [docs/results.md](docs/results.md)
 has both, and what each set taught the rules.
 
 ## Command line

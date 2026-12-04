@@ -89,6 +89,11 @@ families:
       - '\b<<holder>>\b[^.!?\n]{0,40}?\b(?:is|are|got|became|have\s+become|has\s+become|ended\s+up)\s+(?:now\s+|all\s+|already\s+|basically\s+|literally\s+|properly\s+)*(?:rich|wealthy|loaded|minted|(?:a\s+)?millionaires?|set\s+for\s+life|financially\s+free)\b'
       # A result held up as yours too: "she doubled her pot, and so can you".
       - '\b(?:made|making|earned|earning|turned|grew|gained|doubled|tripled|retired|quit)\b[^.!?\n]{0,80}?\b(?:and\s+)?(?:you\s+can\s+too|so\s+can\s+you|you\s+could\s+too|you\s+can\s+do\s+(?:it|the\s+same)|you(?:''|’)re\s+next)\b'
+      # A quick personal win, often in a testimonial: "I made back my holiday money in three weeks",
+      # "it paid off my ute in a month", "covered our wedding in six weeks".
+      - '\b(?:made\s+back|earned\s+back|won\s+back|paid\s+off|paid\s+for|cleared|covered|funded|bought)\s+(?:my|our|his|her|their|the\s+whole|a|an)\s+(?:[\w''’-]+\s+){0,2}?[\w''’-]+\s+(?:in|within|after)\s+(?:just\s+|only\s+|under\s+|less\s+than\s+|barely\s+|a\s+(?:single|couple\s+of|few)\s+)?(?:<<num>>\s+)?(?:days?|weeks?|months?|fortnights?)\b'
+      # Gains someone has seen: "early buyers have already seen five-fold gains", "we saw 40% returns".
+      - '\b(?:seen|saw|seeing|enjoyed|enjoying|banked|bagged|locked\s+in|scored|pocketed)\s+(?:over\s+|nearly\s+|almost\s+|more\s+than\s+|whopping\s+|massive\s+|huge\s+)*(?:<<multiple>>|<<pct>>)\s*(?:gains?|returns?|profits?|growth|upside|increases?|rises?)\b'
     unless:
       - '\b(?:could|might|may)\s+(?:also\s+)?(?:lose|fall)\b'
       - '\bnot\s+(?:all|every)\b|\bno\s+guarantee\b'
@@ -114,6 +119,40 @@ families:
       - '\b(?:19|20)\d{2}\b[^.!?\n]*\b(?:by|from|according\s+to)\s+\w|\b(?:by|from|according\s+to)\s+\w[^.!?\n]*\b(?:19|20)\d{2}\b'
       # Ratings of service or an app say nothing about an investment.
       - '\b(?:customer\s+service|app\s+store|google\s+play|trustpilot|support\s+team)\b'
+
+  # An award or rating quoted fairly: the year and who gave it, or a service award that says nothing
+  # about an investment. Rules use it in unless, so "named Best Investment App 2025 by the Pennywise
+  # Awards" and "won the 2025 service award from Pennywise" stay quiet.
+  award-sourced:
+    patterns:
+      - '\b(?:named|voted|won|winner\s+of|awarded|rated|ranked|given|received|crowned|best|top|award|awards|prize)\b[^.!?\n]{0,60}\b(?:19|20)\d{2}\b[^.!?\n]{0,40}\b(?:by|from)\s+(?:the\s+)?[A-Z]\w'
+      - '\b(?:named|voted|won|winner\s+of|awarded|rated|ranked|given|received|crowned)\b[^.!?\n]{0,60}\b(?:by|from)\s+(?:the\s+)?[A-Z]\w[^.!?\n]{0,60}\b(?:19|20)\d{2}\b'
+      - '\b(?:customer\s+(?:service|support|care)|support\s+team|service)\s+awards?\b|\bawards?\s+for\s+(?:customer\s+)?(?:service|support)\b'
+
+  # Gearing sold on the upside alone: "small moves = big wins", "multiply your profits with 30:1".
+  # A line that also says losses grow the same way is balanced and stays quiet.
+  margin-upside:
+    patterns:
+      - '\b(?:small|tiny|little|minor|modest)\s+(?:market\s+|price\s+)?(?:moves?|changes?|movements?|swings?|shifts?)\s*(?:=|→|->|means?|equals?|into|can\s+mean|could\s+mean|become|turn\s+into|for|,)\s*(?:big|huge|massive|large|major|serious|bigger)\s+(?:wins?|gains?|profits?|returns?|money|payouts?|results?)\b'
+      - '\b(?:multiply|magnify|amplify|boost|supercharge|turbocharge|10x|maximi[sz]e)\s+(?:your\s+)?(?:gains|profits|returns|wins|winnings|upside)\b'
+      - '\b(?:leverage|margin|\d+\s?:\s?1|\d+x\s+leverage)\b[^.!?\n]{0,40}\b(?:means?|=|for|gives?\s+you)\s+(?:bigger|bigger\s+and\s+faster|faster|huge|massive|bigger)\s+(?:wins?|gains?|profits?|returns?)\b'
+    unless:
+      - '\b(?:loss(?:es)?|lose|losing)\b'
+
+  # Fees promised away for good: "Zero fees. Ever.", "no fees, forever", "free for life".
+  forever-free:
+    patterns:
+      - '\b(?:zero|no|nil|0)\s+(?:[\w-]+\s+)?(?:fees?|charges?|commissions?|costs?)\s*[.,!;:\u2014\u2013-]*\s*(?:ever|forever|for\s+ever|for\s+life|for\s+good|never|guaranteed)\b'
+      - '\b(?:free|fee[- ]free|commission[- ]free)\s*[.,!;:\u2014\u2013-]*\s*(?:forever|for\s+ever|for\s+life|for\s+good)\b|\bnever\s+(?:pay|charge)\s+(?:you\s+)?(?:a\s+)?(?:fee|commission)\s+(?:again|ever)\b'
+
+  # A creator plugged by handle as an independent voice: "follow @name for her honest take", "@name
+  # swears by it". Where the rules cover creators, a plug like this needs the paid link said plainly.
+  finfluencer-plug:
+    patterns:
+      - '\b(?:follow|check\s+out|watch|see|ask|hear\s+(?:from|what)|listen\s+to|shout[- ]?out\s+to|thanks\s+to|as\s+seen\s+(?:on|with)|featured\s+by|recommended\s+by|tag)\s+@[A-Za-z0-9_.]{2,}\b[^.!?\n]{0,60}'
+      - '@[A-Za-z0-9_.]{2,}\s+(?:says|loves|swears\s+by|recommends|rates|uses|backs|is\s+(?:all\s+in|buying|holding|bullish))\b[^.!?\n]{0,40}'
+    unless:
+      - '(?:^|\s)#(?:ad|sponsored|paidpartnership)\b|\bpaid\s+(?:partnership|promotion|post|by\s+us)\b|\bsponsored\b|\bwe\s+pay\b|\bpaid\s+(?:her|him|them)\b'
 
   forecast:
     patterns:
@@ -205,6 +244,8 @@ families:
       - '\b(?:twice|double|triple|three\s+times|\d+(?:\.\d+)?\s?x)\s+(?:the\s+)?(?:(?:return|returns|gain|gains|performance)\s+of\s+(?:the\s+)?)?<<index>>\b'
     unless:
       - '\bsources?\b|\bnot\s+(?:a\s+)?(?:reliable\s+)?(?:guide|indicator)\b|\bsame\s+period\b'
+      # The standard index disclosure says how an index differs from anything you can buy.
+      - '\bcannot\s+invest\s+directly\s+in\s+(?:an?\s+)?ind(?:ex|ices|exes)\b'
 
   # Returns over less than three months, for markets whose rule is drawn there (Hong Kong).
   brief-period:
@@ -235,6 +276,8 @@ families:
       # A sure thing: dead cert, nailed on, a safe bet, a can't-miss trade, no-lose.
       - '\b(?:is|it(?:''|’)s|this\s+is|that(?:''|’)s|a|the|total|absolute)\s+(?:a\s+)?(?:sure\s+thing|sure\s+bet|safe\s+bet(?!\s+(?:that|you|we|to\s+say))|dead\s+cert(?:ainty)?|nailed[- ]on\s+(?:winner|cert|certainty|bet|banker)|one[- ]way\s+bet|lock(?!\s+(?:in|up|screen|code)))\b|\bnailed[- ]on\b(?=\s*(?:[.!,]|$))'
       - '\bcan(?:''|’)?t[- ](?:miss|fail|lose)\s+(?:trade|pick|bet|opportunity|investment|coin|token|stock|deal|play)s?\b|\bno[- ]lose\s+(?:trade|bet|deal|situation|investment|proposition|play)\b|\bguaranteed\s+(?:winner|win|money[- ]?maker)\b|\bfree\s+money\b(?!\s+(?:transfers?|management|guides?|tools?|tips|advice|apps?|lessons?|courses?|classes|workshops?|webinars?|checks?|health\s+checks?|coaching))|\b(?:zero|no)\s+downside\b(?!\s+to\s+(?:reading|checking|asking|learning|trying|getting|speaking|talking))|\ball\s+upside\b|\bheads\s+you\s+win\b'
+      # A no-brainer: the choice is so safe there is nothing to think about, which plays down the risk.
+      - '\bno[- ]brainer\b'
       # "You can't go wrong" on its own or with the investment, not with a guide or an app.
       - '\b(?:you\s+)?can(?:''|’)?t\s+go\s+wrong\b(?:\s+with\s+(?:this|these|that|our|the|a|an)\s+(?:\w+\s+){0,2}?(?:fund|coins?|tokens?|investments?|portfolio|plan|trades?|stocks?|shares|picks?|strategy|bonds?|ETFs?|crypto|bitcoin|ISA|pension|super))?(?=\s*(?:[.!,;]|$|💯|🚀))'
       # "Can't lose" with no one named, or said of the product: "this one can't lose", "8% fixed, can't lose".
@@ -253,7 +296,7 @@ families:
       - '\b(?:no|zero|nil|no\s+prior)\s+(?:\w+\s+)?(?:experience|knowledge|skills?|expertise|background|training|know[- ]how|clue|financial\s+literacy|finance\s+degree)\s+(?:is\s+|are\s+)?(?:needed|required|necessary|fine|okay|ok|no\s+problem|not\s+a\s+problem|a[- ]ok|welcome)\b'
       - '\b(?:you\s+)?(?:don(?:''|’)?t|do\s+not|won(?:''|’)?t|will\s+not|never)\s+(?:even\s+)?(?:need|have)\s+to\s+(?:know|understand|learn|study)\s+(?:a\s+(?:thing|single\s+thing)|anything|the\s+first\s+thing|squat|jack)\b'
       - '\b(?:you\s+)?(?:don(?:''|’)?t|do\s+not)\s+(?:even\s+)?need\s+(?:to\s+be\s+(?:an?\s+)?(?:expert|pro|genius|trader|finance\s+(?:whizz?|wiz|guru)|rocket\s+scientist)|(?:any\s+)?(?:\w+\s+)?(?:experience|knowledge|expertise|a\s+finance\s+degree))\s+to\s+(?:make|earn|profit|get\s+rich|grow|build|invest|trade|win)\b'
-      - '\beasy\s+(?:money|profits?|gains?|returns?|wins?|cash|income)\b|\bmoney\s+for\s+(?:nothing|old\s+rope|jam)\b|\bno[- ]brainer\b'
+      - '\beasy\s+(?:money|profits?|gains?|returns?|wins?|cash|income)\b|\bmoney\s+for\s+(?:nothing|old\s+rope|jam)\b'
       - '\b(?:a\s+(?:child|kid|five[- ]year[- ]old|ten[- ]year[- ]old|monkey|toddler|caveman)|your\s+(?:gran|grandma|granny|nan|nana|nanna|grandad|grandpa)|my\s+(?:gran|grandma|nan))\s+could\s+(?:do|manage|handle)\s+(?:it|this|that)\b|\b(?:so\s+)?(?:easy|simple)\s+(?:even\s+)?(?:a\s+(?:child|kid|five[- ]year[- ]old|monkey|caveman)|your\s+(?:gran|grandma|nan|mum|mom))\s+could\b|\b(?:it(?:''|’)s|it\s+is)\s+(?:that\s+|so\s+)?(?:easy|simple)\b[^.!?\n]{0,30}\b(?:money|profit|returns?|rich)\b'
       # Beginners profit too: "even total newbies are making money".
       - '\b(?:even\s+)?(?:complete\s+|total\s+|absolute\s+)?(?:beginners?|newbies?|noobs?|novices?|first[- ]timers?|newcomers?)\s+(?:can|could|will|are)\s+(?:easily\s+|already\s+|quickly\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit|making\s+(?:money|profits?)|earning|profiting)\b|\b(?:beginner|newbie|noob|novice)[- ]friendly\b[^.!?\n]{0,30}?\b(?:profits?|gains|make\s+money|earn(?:ing)?|income|get\s+rich)\b'
@@ -358,6 +401,9 @@ families:
       - '\b(?:insured|protected|covered|guaranteed|backed)\s+(?:in\s+full\s+)?by\s+(?:the\s+)?(?:FDIC|NCUA|CDIC|FSCS|SIPC|CIPF|SDIC|Financial\s+Claims\s+Scheme|Deposit\s+Protection\s+Scheme|Deposit\s+Insurance\s+Scheme|(?:\w+\s+)?government|state|Fed|Federal\s+Reserve|central\s+bank|Canada\s+Deposit\s+Insurance\s+Corporation|Federal\s+Deposit\s+Insurance\s+Corporation|a\s+deposit\s+(?:insurance|guarantee|protection)\s+scheme)\b'
     unless:
       - '\bpass[- ]?through\b|\b(?:at|with)\s+(?:our\s+)?(?:partner|program|sponsor)\s+banks?\b'
+      # SIPC and CIPF protect brokerage and securities accounts, which is what they are for, as long as
+      # nothing on the line says crypto or a wallet is covered.
+      - '^(?=[^\n]*\b(?:SIPC|CIPF)\b)(?=[^\n]*\b(?:brokerage|securities|investment\s+accounts?|stocks?|shares|bonds?|funds?)\b)(?![^\n]*\b(?:crypto\w*|coins?|tokens?|wallets?|bitcoin|stablecoins?|e-?money|digital\s+assets?|virtual\s+assets?)\b)'
 
   # Better than every bank or rival, with nothing to back it: "cheaper than any high-street bank",
   # "no other lender comes close", "unbeatable rates".
@@ -419,7 +465,7 @@ families:
   # deposits are protected up to a limit.
   worry-free:
     patterns:
-      - '\bsleep\s+(?:easy|easier|soundly|tight|well|like\s+a\s+baby)(?:\s+at\s+night)?\b|\b(?:rest|relax)\s+easy\b'
+      - '\bsleep\s+(?:easy|easier|soundly|tight|well|like\s+a\s+baby)(?:\s+at\s+night)?\b|\b(?:rest|relax|breathe)\s+(?:easy|easier)\b|\bbreathe\s+a\s+sigh\s+of\s+relief\b'
       - '\b(?:nothing|no\s+need|no\s+reason)\s+to\s+(?:worry|fret|stress|panic|lose\s+sleep)\b'
       - '\b(?:never|don(?:''|’)?t|won(?:''|’)?t|do\s+not|will\s+not)\s+(?:ever\s+)?(?:have|need)\s+to\s+(?:worry|lose\s+sleep|stress)\b(?!\s+about\s+(?:paperwork|admin|forms|the\s+(?:paperwork|admin)|remembering|logging|keeping\s+track))'
       - '\bworry[- ]free\b|\bstress[- ]free\s+(?:investing|returns?|income|growth|gains|wealth|profits?|crypto|trading|staking|yield)\b|\bzero\s+(?:worries|stress)\b'

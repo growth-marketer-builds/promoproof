@@ -217,6 +217,7 @@ rules:
       - '@family:award-ranking'
       - '@family:benchmark-boast'
     unless:
+      - '@family:award-sourced'
       - '\b(?:source\s*:|according\s+to|based\s+on|as\s+at|as\s+of|ranked\s+by|rated\s+by|data\s+from|same\s+period)\b'
     fix: >-
       Next to "{match}", give the verified facts or the assumptions behind it, the source and date,

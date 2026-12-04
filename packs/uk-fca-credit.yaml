@@ -89,7 +89,8 @@ rules:
         repayment, accompanied by the words "representative example" and given equal prominence
         (3.5.5R). A rate of interest includes a monthly or daily rate or an APR (3.5.4G).
     when:
-      - '\b\d+(?:\.\d+)?\s?%\s*(?:representative\s+)?(?:APR|p\.?a\.?|interest|(?:interest\s+)?rate|a\s+(?:year|month)|per\s+(?:year|month|annum))\b'
+      # A fee or charge as a percentage ("we charge 0.45% a year") is a cost of an account, not a credit rate.
+      - '(?<!\b(?:charges?|charging|charged|fees?|costs?)\s+(?:(?:of|is|are|just|only|from)\s+)*)(?<![\d.,])\b\d+(?:\.\d+)?\s?%\s*(?:representative\s+)?(?:APR|p\.?a\.?|interest|(?:interest\s+)?rate|a\s+(?:year|month)|per\s+(?:year|month|annum))\b(?!\s+(?:fee|charge|platform\s+fee|management\s+fee))'
       - '\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b[\w\s-]{0,40}?\bper\s?cent\s+(?:representative\s+)?(?:APR|interest)\b'
       - '\b(?:APR|interest\s+rates?|rates?)\s+(?:of|from|at|is|are|starting\s+(?:at|from)|as\s+low\s+as)\s+(?:just\s+|only\s+)?\d+(?:\.\d+)?\s?%'
       - '\b\d+(?:\.\d+)?\s?%\s+on\s+(?:purchases|balance\s+transfers|money\s+transfers|spending)\b'
@@ -112,6 +113,42 @@ rules:
     alsoCheck: >-
       Fill in figures that are representative of the agreements you expect at least 51% of customers
       to get from this promotion, not the best case.
+
+  - id: uk-fca-credit/example-away-from-figure
+    title: A monthly cost or a "from" rate with the representative example only somewhere else
+    plain: 'Put the representative example next to this figure.'
+    check: prominence
+    severity: medium
+    explanation: >-
+      A monthly cost such as "only £42 a month" or a rate such as "from just 19.9% a year" needs the
+      representative example, with the representative APR, beside it and given equal prominence.
+      An example left at the foot of the page, in another paragraph, often belongs to a different
+      deal and is easy to miss, so the figure reads as the whole cost.
+    source:
+      citation: FCA Handbook CONC 3.5.5R and CONC 3.5.7R
+      url: https://www.handbook.fca.org.uk/handbook/CONC/3/5.html
+      checked: '2026-12-04'
+      basis: >-
+        Where a financial promotion indicates a rate of interest or an amount relating to the cost
+        of credit, it must also include a representative example, accompanied by the words
+        "representative example" and given equal prominence (3.5.5R). The representative APR must be
+        given no less prominence than the matters that require it (3.5.7R).
+    # Only when the copy has an example somewhere. With none at all, representative-example flags it.
+    when:
+      - '\brepresentative\s+(?:example|\d+(?:\.\d+)?\s?%\s*APR)\b|\b\d+(?:\.\d+)?\s?%\s*APR\s+representative\b'
+    alsoWhen:
+      - '\b(?:loans?|borrow\w*|credit|finance|lend\w*|card|overdraft|pay\s+(?:later|monthly|in\s+(?:3|4|three|four)))\b'
+      - '@product:credit'
+    patterns:
+      - '\b(?:only|just|from|as\s+little\s+as)\s+(?:£|GBP\s?)\d[\d,]*(?:\.\d{2})?\s*(?:a|per|each|every|/)\s*(?:month|week|mo|wk)\b'
+      - '\b(?:from|as\s+low\s+as|starting\s+(?:at|from))\s+(?:just\s+|only\s+)?\d+(?:\.\d+)?\s?%\s*(?:a\s+year|p\.?a\.?|per\s+(?:year|annum)|interest|(?:interest\s+)?rate)?'
+    near:
+      - '\brepresentative\s+(?:example|\d+(?:\.\d+)?\s?%\s*APR)\b|\b\d+(?:\.\d+)?\s?%\s*APR\s+representative\b'
+    unless:
+      - '\b0\s?%'
+    fix: >-
+      Put the representative example, with the representative APR, right next to "{match}", in text
+      at least as large, and make sure it is the example for this deal.
 
   - id: uk-fca-credit/apr-trigger
     title: A claim that needs the representative APR, with no APR shown
@@ -507,7 +544,11 @@ rules:
       - '\bsort\s+(?:the\s+money|it|the\s+bill)\s+out\s+later\b'
       - '\bforget\s+about\s+(?:paying|the\s+bill|repayments?|the\s+cost)\b'
       - '\bstress[- ]free\s+(?:borrowing|credit|shopping|spending)\b'
+      # Worry-free in any words: "it's totally stress-free", "breathe easy", "no catch".
+      - '\b(?:totally|completely|entirely|100%|so|truly|utterly|it(?:''|’)?s|is|are|be|feel)\s+(?:totally\s+|completely\s+)?(?:stress|worry|hassle|care)[- ]free\b'
+      - '\bno\s+(?:catch(?:es)?|strings(?:\s+attached)?|small\s+print|fine\s+print|gotchas?|downside)\b'
       - '@family:free-credit'
+      - '@family:worry-free'
     fix: Remove "{match}" and give a fair view of what the customer has to repay.
 
   - id: uk-fca-credit/debt-free-claim

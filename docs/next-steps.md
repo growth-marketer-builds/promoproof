@@ -5,8 +5,9 @@ What is planned, in order, and what was cut.
 ## Validate with real people first
 
 The personas and walkthroughs so far were played by AI reviewers. The regression documents were written
-alongside the rules, and the fresh market sets were written by AI reviewers who never saw the rules.
-None of that replaces real buyers, so the next step is to test with the people it is for:
+alongside the rules, and the market sets, originally written by AI reviewers who had not seen the rules,
+were then used to tune them, so all of them are regression sets, not blind tests. None of that
+replaces real buyers, so the next step is to test with the people it is for:
 
 1. **Five sessions each** with financial content marketers and compliance reviewers, using their own
    anonymised copy. Measure how many of their reviewer's real comments FairPromo flagged first.

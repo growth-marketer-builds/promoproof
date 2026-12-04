@@ -103,7 +103,7 @@ rules:
       - '\bretirement\s+(?:plan|fund|savings|pot|income)\s+(?:is\s+)?sorted\b|\b(?:perfect|ideal|great)\s+for\s+(?:your\s+)?(?:retirement|pension|first[- ]time\s+savers?|savers|an?\s+emergency\s+fund)\b'
       - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|the\s+price|this\s+(?:coin|token))\s+(?:will|is\s+going\s+to|is\s+set\s+to)\s+(?:hit|reach|top|break|cross|pass|be\s+worth)\s+[$£€]?\s?\d'
       # Added after the 2026-12-04 final review: safety in everyday words.
-      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\bno[- ]brainer\b(?:\s+for\s+(?:anyone|anybody|everyone)(?:\s+with\s+a\s+pulse)?)?|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
+      - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
       - '\b(?:safer|more\s+secure|less\s+risky|lower[- ]risk)\s+(?:home|place|bet|option|choice|way|investment|haven|harbou?r|spot)\b'
       - '\b(?:funds?|money|savings|capital|investments?|deposits?|cash|coins?|crypto(?:assets?)?|assets|holdings?|nest\s+egg|retirement(?:\s+(?:money|savings|pot))?)\s+(?:is|are|stays?|remains?|will\s+(?:be|stay|remain))\s+(?:always\s+|totally\s+|completely\s+|perfectly\s+|100%\s+)?(?:sound|rock[- ]solid|safe\s+and\s+sound|untouchable|bullet[- ]?proof|in\s+safe\s+hands)\b'
       - '\brock[- ]solid\b(?!\s+(?:customer\s+)?(?:support|service|app|uptime|team|tech(?:nology)?|security|encryption|infrastructure|platform))|\bbullet[- ]?proof\s+(?:investment|returns?|income|portfolio|fund|strategy)\b|\bsafe\s+and\s+sound\b'
@@ -240,13 +240,16 @@ rules:
       or managing portfolios must warn clients of it. Saying crypto holdings are covered, or insured up
       to 100,000 euros, is likely to mislead.
     source:
-      citation: Regulation (EU) 2023/1114 (MiCA), Article 81(9)(d) and (e), Article 6(5)(e) and Article 66(2)
+      citation: Regulation (EU) 2023/1114 (MiCA), Article 6(5)(e) and (f), Article 81(9)(d) and (e) and Article 66(2)
       url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R1114
       checked: '2026-12-04'
       basis: >-
-        (d) where applicable, the crypto-assets are not covered by the investor compensation schemes
-        under Directive 97/9/EC; (e) the crypto-assets are not covered by the deposit guarantee
-        schemes under Directive 2014/49/EU.
+        The crypto-asset white paper shall contain a clear and unambiguous statement that (e) the
+        crypto-asset is not covered by the investor compensation schemes under Directive 97/9/EC and
+        (f) it is not covered by the deposit guarantee schemes under Directive 2014/49/EU (Article
+        6(5)). Firms giving advice or managing portfolios must warn that (d) where applicable, the
+        crypto-assets are not covered by the investor compensation schemes and (e) they are not
+        covered by the deposit guarantee schemes (Article 81(9)).
     patterns:
       - '\b(?:covered|protected|insured|guaranteed)\b[^.\n]{0,50}?\b(?:by|under)\s+(?:the\s+|a\s+|an\s+|any\s+)?(?:(?:EU|national|statutory|government|state)\s+)?(?:deposit\s+(?:guarantee|insurance|protection)(?:\s+schemes?)?|investor\s+compensation(?:\s+schemes?)?|DGS|ICS|compensation\s+schemes?)\b'
       - '\b(?:insured|protected|covered|guaranteed)\s+up\s+to\s+(?:€\s?|EUR\s?)100[,.\s]?(?:000|k)\b'
@@ -397,7 +400,9 @@ rules:
       - '\be-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?\b'
       - '\basset-referenced\s+tokens?\b'
     requires:
-      - 'white\s*paper\s+(?:has\s+been\s+|is\s+)?(?:published|available)'
+      # Any few words may sit between: "the white paper for Vantro Coin is published at ...".
+      - 'white[\s-]*paper\b[^.\n]{0,80}?\b(?:published|available|can\s+be\s+(?:found|read|downloaded)|(?:read|download|find)\s+it)\b'
+      - '\b(?:read|download|see|find|view)\s+(?:the\s+|our\s+)?(?:\w+\s+){0,3}?white[\s-]*paper\s+(?:at|on|here)\b'
     fix: >-
       Say that the crypto-asset white paper has been published, and add the website address, a phone
       number and an email address for the person responsible.
@@ -453,7 +458,7 @@ rules:
       - '\b(?:earn|get|receive|paid|pays|enjoy)\b[^.\n]{0,50}(?:\d+(?:\.\d+)?\s*%|\b(?:interest|rewards?|yield|APY|APR)\b)[^.\n]{0,50}\b(?:USDC|EURC|USDT|stablecoins?|e-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|asset-referenced\s+tokens?)\b'
       - '\b(?:USDC|EURC|USDT|stablecoins?|e-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|asset-referenced\s+tokens?)\b[^.\n]{0,50}\b(?:\d+(?:\.\d+)?\s*%\s*(?:APY|APR|a\s+year|per\s+year|p\.a\.|interest|rewards?|yield)\b|earns?\s+(?:interest|rewards?|yield)\b)'
       - '\b(?:USDC|EURC|USDT|stablecoins?|e-money\s+tokens?|asset-referenced\s+tokens?)\s+(?:savings|yield|earn|interest|rewards?)\s+(?:accounts?|vaults?|programmes?|programs?|products?|wallets?)\b'
-      - '\b(?:USDC|EURC|USDT|stablecoins?)\b[^.\n]{0,50}\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+per\s?cent\b'
+      - '\b(?:USDC|EURC|USDT|stablecoins?)\b[^.\n]{0,50}(?:\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+per\s?cent\b|\b(?:pays?|earns?|yields?|returns?|gets?|gives?)\s+\d+(?:\.\d+)?\s*%)'
       # A token redeemable at par is an e-money token, whatever its name, so these run when the copy says so.
       - '\b(?:collect|earn|get|receive|enjoy)\s+(?:up\s+to\s+)?\d+(?:\.\d+)?\s*%\s+(?:a|per|each)\s+(?:year|annum|month)\b'
       - '\b(?:loyalty|holding|holder)\s+(?:bonus|reward|rate|yield)\b[^.\n]{0,40}(?:\d+(?:\.\d+)?\s*%|per\s+(?:year|annum))|\b\d+(?:\.\d+)?\s*%\s+(?:per\s+year|a\s+year|p\.a\.)\s+in\s+extra\b'
@@ -756,6 +761,8 @@ rules:
         The marketing communications are clearly identifiable as such (Article 7(1)(a)). Marketing
         communications, which shall be identified as such (Article 66(2)).
     patterns:
+      # A creator plugged by handle as an independent voice, with no word that the firm pays them.
+      - '@family:finfluencer-plug'
       - '\bnot\s+(?:an?\s+)?(?:ad|advert(?:isement)?|sponsored|paid\s+(?:post|partnership|promotion|content))\b'
       - '#not(?:an)?(?:ad|sponsored)\b|\bno\s+one\s+(?:paid|is\s+paying)\s+me\b'
       - '\b(?:skip|drop|remove|hide|leave\s+out)\s+the\s+(?:#?ad|sponsor(?:ship|ed)?|paid)\s+(?:tag|label|disclosure|hashtag)\b'

@@ -119,6 +119,12 @@ export interface Rule {
    * guarantee returns" or "there is no such thing as a risk-free investment".
    */
   skipNegated?: boolean;
+  /**
+   * Pattern rules only: leave a match alone when one of these appears in the same paragraph (the
+   * run of lines with no blank line between them), as when a required statement must sit next to
+   * the claim and not only at the foot of the page.
+   */
+  near?: string[];
   /** Pattern rules only: check just the headline lines (the first line, a subject line, or a line in capitals). */
   headline?: boolean;
   /** A second condition: the rule runs only when one of these also appears somewhere in the copy. */
@@ -149,6 +155,12 @@ export interface Rule {
    * `missing` also flags when the text is not there at all.
    */
   placement?: { top?: number; notOnlyInLast?: number; minLines?: number; missing?: boolean };
+  /**
+   * For the general checks: the market's own rule to cite instead of the general source when copy
+   * runs in that market. The first entry whose countries match (EU covers every member state) and
+   * whose products, if set, include one the copy promotes is used.
+   */
+  localSources?: (Source & { countries: string[]; products?: Product[]; explanation?: string })[];
   /** Suggested fix. `{match}` is replaced with the flagged text. */
   fix: string;
   /** Exact wording to add when something required is missing. */
@@ -222,10 +234,14 @@ export interface Report {
   packs: string[];
   findings: Finding[];
   counts: Record<Severity, number>;
+  /** How many findings the writer dismissed, each with a reason. Kept apart from counts, which are what is still open. */
+  dismissed?: number;
   /** The products the rules ran for, chosen or worked out from the copy. */
   products: Product[];
   /** Places or products FairPromo has no rules for yet, in plain words. Never read as "no issues". */
   notCovered: string[];
+  /** Set when the copy is not all in English, which is all the rules read: none or only part of it is. */
+  language?: 'none' | 'part';
   readability: Readability;
   summary: string;
   disclaimer: string;

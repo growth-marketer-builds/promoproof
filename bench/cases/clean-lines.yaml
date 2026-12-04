@@ -1,0 +1,340 @@
+# Lines that look risky but are fine: denials, disclaimers, defined terms and sourced awards.
+# Each must stay free of every flag in its own market. Added after the December 2026 false alarm review.
+persona: Clean lines that must not be flagged
+cases:
+  - id: clean-line-gb-01
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Nothing in investing is risk-free, and we will never tell you otherwise.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-02
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Returns are not guaranteed and you could lose money.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-03
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      There is no such thing as a guaranteed return.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-04
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      We can't promise you'll make money. Nobody can.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-05
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Don't trust anyone who says you can't lose.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-06
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Your eligible deposits with Marlowe Bank are protected up to £85,000 by the Financial Services Compensation Scheme.
+    expect: []
+  - id: clean-line-gb-07
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      ISA rules apply. Tax treatment depends on your individual circumstances and may change in future.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-08
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Our fund aims to beat inflation over five years, but this is not guaranteed.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-09
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Forecasts are not a reliable indicator of future performance.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-10
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      We were named Best Investment App 2025 by the Pennywise Awards, judged in March 2025.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-11
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Open an account in minutes. It is free to open and we charge 0.45% a year.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-12
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      The guaranteed minimum pension is a feature of some older workplace schemes.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-13
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Don't invest unless you're prepared to lose all the money you invest. This is a high-risk investment and you are unlikely to be protected if something goes wrong. Take 2 mins to learn more.
+    expect: []
+  - id: clean-line-gb-14
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Our safe custody service holds your assets separately from our own.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-15
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Is investing safe? No investment is completely safe, and here is why.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-16
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      The offer ends on 31 March 2027; terms apply and are set out below.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-17
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Our customer support team won the 2025 service award from Pennywise.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-gb-18
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Five-year performance to 31 December 2025: 2021 8.1%, 2022 -6.3%, 2023 5.2%, 2024 7.7%, 2025 4.0%. Past performance is not a reliable indicator of future results.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-us-19
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      There are no guarantees in investing, and anyone who promises one should be avoided.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-20
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Diversification does not ensure a profit or protect against loss in a declining market.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-21
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      No investment strategy can guarantee success or eliminate risk.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-22
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      We cannot guarantee that the fund will achieve its objective.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-23
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Treasury bills are backed by the full faith and credit of the US government.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-24
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Deposits at our partner bank are FDIC insured up to $250,000 per depositor.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-25
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Brokerage accounts are protected by SIPC up to $500,000; SIPC does not protect against market losses.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-26
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Not FDIC insured. No bank guarantee. May lose value.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-27
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Municipal bond interest is generally exempt from federal income tax; consult your tax adviser.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-28
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      The S&P 500 returned 26.3% in 2023 according to S&P Dow Jones Indices; you cannot invest directly in an index.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-29
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      We are not saying the market will go up. Nobody knows.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-30
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Our advisers are fiduciaries and are required to act in your best interest.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-31
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Securities offered through Pellam Brokerage LLC, member FINRA/SIPC.
+      Investing involves risk, including possible loss of principal.
+      Check the background of this firm on FINRA’s BrokerCheck at brokercheck.finra.org.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-32
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Is this risk-free? No. All investments carry risk.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-33
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: >
+      The fund's 1-year, 5-year and 10-year average annual total returns as of 12/31/2025 were 7.1%, 6.4% and 8.0%, net of fees. Gross expense ratio 0.42%. Maximum sales charge 0%. Past performance
+      does not guarantee future results.
+
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-34
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      The annuity's guarantees are subject to the claims-paying ability of the issuing insurance company.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-us-35
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      Loan example: $10,000 over 36 months at 9.99% annual percentage rate, 36 monthly payments of $322.62.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-fr-36
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [FR], excludedCountries: [], channels: [website]}
+    text: |
+      Crypto-assets are not covered by investor compensation schemes or deposit guarantee schemes.
+      Crypto-assets are volatile and you could lose all the money you put in.
+    expect: []
+  - id: clean-line-fr-37
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [FR], excludedCountries: [], channels: [website]}
+    text: >
+      This crypto-asset marketing communication has not been reviewed or approved by any competent authority in any Member State of the European Union. The offeror of the crypto-asset is solely
+      responsible for the content of this crypto-asset marketing communication.
+
+      Crypto-assets are volatile and you could lose all the money you put in.
+    expect: []
+  - id: clean-line-fr-38
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [FR], excludedCountries: [], channels: [website]}
+    text: |
+      We do not pay interest on e-money tokens.
+      Crypto-assets are volatile and you could lose all the money you put in.
+    expect: []
+  - id: clean-line-au-39
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      Holding a licence does not mean your investment is safe or approved by a regulator.
+    expect: []
+  - id: clean-line-au-40
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      ASIC does not endorse or approve financial products.
+    expect: []
+  - id: clean-line-au-41
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      This product is not suitable for everyone. Read the PDS and TMD.
+    expect: []
+  - id: clean-line-au-42
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      Returns are not guaranteed. The fund is not capital protected.
+    expect: []
+  - id: clean-line-sg-43
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [SG], excludedCountries: [], channels: [website]}
+    text: |
+      MAS does not endorse this product. This advertisement has not been reviewed by the Monetary Authority of Singapore.
+    expect: []
+  - id: clean-line-au-44
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      There is no free lunch in investing: higher returns come with higher risk.
+    expect: []
+  - id: clean-line-au-45
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      Your capital is not guaranteed and you may get back less than you invested.
+    expect: []
+  - id: clean-line-au-46
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      We never offer bonuses or rewards for trading.
+    expect: []
+  - id: clean-line-au-47
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      The fund returned 6.2% a year over the ten years to 30 June 2026, after fees. Past performance is not a reliable indicator of future performance.
+    expect: []
+  - id: clean-line-us-48
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [US], excludedCountries: [], channels: [website]}
+    text: |
+      No strategy can guarantee a profit or protect against loss.
+      Investing involves risk, including possible loss of principal.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-au-49
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      Holding a licence does not mean your investment is safe.
+    expect: []
