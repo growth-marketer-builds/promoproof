@@ -233,3 +233,12 @@ describe('credit sold as carefree with "zero" wording', () => {
     expect(clean.some((f) => /free-credit|plays-down/.test(f.ruleId) && f.match.toLowerCase().includes('stress'))).toBe(false);
   });
 });
+
+describe('a denial inside a wide match', () => {
+  it('reads "isn\'t FDIC insured" as a denial and still flags the claim', () => {
+    expect(ruleIds("Please note that crypto held with Pellow Digital isn't FDIC insured.", ['US'], ['crypto'])).not.toContain('us-finra/promissory-claims');
+    expect(ruleIds('Your capital is not guaranteed and you could get back less.', ['GB'], ['investments'])).toEqual(expect.not.arrayContaining(['uk-fca/risk-free-language']));
+    expect(ruleIds('Your crypto is FDIC insured with Pellow Digital.', ['US'], ['crypto'])).toContain('us-finra/promissory-claims');
+    expect(ruleIds("With Pellow you literally can't lose.", ['GB'], ['investments']).length).toBeGreaterThan(0);
+  });
+});

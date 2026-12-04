@@ -110,8 +110,17 @@ const DENIED_ANSWER =
 const DENIED_NOUN = /(?:^|[^\w'’])no\s+(?:[\w-]+\s+){0,2}$/i;
 const GUARANTEE_NOUN = /^(?:guarantees?|protection|insurance|cover|safety\s+net)$/i;
 
+/**
+ * A denial inside the match itself, when a wide pattern runs over it: "crypto held with us isn't
+ * FDIC insured", "your capital is not guaranteed". Only a denied state (insured, protected, safe)
+ * counts, so "you can't lose" is still a promise.
+ */
+const INNER_DENIAL =
+  /(?:^|[^\w'’])(?:isn(?:'|’)?t|is\s+not|aren(?:'|’)?t|are\s+not|wasn(?:'|’)?t|was\s+not|not|never|won(?:'|’)?t\s+be|will\s+not\s+be)\s+(?:(?:fully|100\s?%|completely|totally|always|entirely|necessarily|an?|the)\s+)?(?:[\w-]+\s+){0,2}?(?:insured|protected|covered|guaranteed|backed|safe|secure|risk[- ]free)\s*$/i;
+
 function negated(lineText: string, start: number, match: string, end = start + match.length): boolean {
   if (COMPARATIVE.test(match)) return false;
+  if (INNER_DENIAL.test(match)) return true;
   if (GUARANTEE_NOUN.test(match.trim()) && DENIED_NOUN.test(lineText.slice(Math.max(0, start - 40), start))) return true;
   const before = lineText.slice(Math.max(0, start - 160), start);
   const sentence = before.replace(/^[\s\S]*[.!?]\s/, '');
