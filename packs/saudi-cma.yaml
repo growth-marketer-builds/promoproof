@@ -735,6 +735,7 @@ rules:
       - '\b(?:can(?:''|’)?t|cannot|won(?:''|’)?t)\s+lose\b'
       - '@family:regulator-halo'
       - '@family:loss-denial'
+      - '@family:loss-refund'
       - '@family:deposit-comparison'
     unless:
       - '\?\s*$|؟'

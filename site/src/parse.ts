@@ -8,13 +8,37 @@ export interface Parsed {
 
 export const ACCEPT = '.txt,.md,.html,.htm,.docx,.pdf';
 
+/** A problem with a file, said in plain words the page can show as it is. */
+export class ReadError extends Error {}
+
+const PLAIN: Record<string, string> = {
+  pdf: "We couldn't read that PDF. Try a Word file or paste the text.",
+  docx: "We couldn't read that Word file. Try saving it again as .docx, or paste the text.",
+  other: "We couldn't read that file. Try another file or paste the text.",
+};
+
+/**
+ * Reads a file into text. Any failure comes back as a ReadError in plain words: a broken or locked file never
+ * shows the reading library's own message, which means nothing to the person who uploaded it.
+ */
 export async function parseFile(file: File): Promise<Parsed> {
   const name = file.name.toLowerCase();
-  if (name.endsWith('.docx')) return parseDocx(await file.arrayBuffer());
-  if (name.endsWith('.pdf')) return parsePdf(await file.arrayBuffer());
-  if (name.endsWith('.html') || name.endsWith('.htm')) return parseHtml(await file.text());
-  if (name.endsWith('.txt') || name.endsWith('.md')) return { text: await file.text(), hasImages: false };
-  throw new Error('FairPromo reads .txt, .md, .html, .docx and .pdf files.');
+  const kind = name.endsWith('.pdf') ? 'pdf' : name.endsWith('.docx') ? 'docx' : 'other';
+  if (name.endsWith('.doc')) throw new ReadError('FairPromo reads Word files saved as .docx, not the older .doc. Save it as .docx, or paste the text.');
+  if (!/\.(?:docx|pdf|html?|txt|md)$/.test(name)) throw new ReadError('FairPromo reads Word (.docx), PDF, web page, Markdown and text files. Try one of those, or paste the text.');
+  try {
+    if (kind === 'docx') return await parseDocx(await file.arrayBuffer());
+    if (kind === 'pdf') return await parsePdf(await file.arrayBuffer());
+    if (name.endsWith('.html') || name.endsWith('.htm')) return parseHtml(await file.text());
+    return { text: await file.text(), hasImages: false };
+  } catch (e) {
+    if (e instanceof ReadError) throw e;
+    // A PDF locked with a password can be opened once the password is taken off.
+    if (kind === 'pdf' && (e as { name?: string } | null)?.name === 'PasswordException') {
+      throw new ReadError('That PDF is locked with a password. Remove the password and try again, or paste the text.');
+    }
+    throw new ReadError(PLAIN[kind]);
+  }
 }
 
 async function parseDocx(arrayBuffer: ArrayBuffer): Promise<Parsed> {

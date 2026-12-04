@@ -171,6 +171,7 @@ rules:
       - "\\b(?:trade|spend|deposit|top\\s+up|buy)\\s+(?:\\w+\\s+){0,4}(?:and|to)\\s+(?:we(?:'|’)ll|we\\s+will)\\s+(?:credit|give|send|drop|reward)\\b"
       - '\byou\s+(?:both|each)\s+(?:get|earn|receive|bag|grab|pocket|score|win)\b|\bboth\s+of\s+you\s+(?:get|earn|receive)\b|\b(?:refer|invite|bring)\s+(?:a\s+|your\s+|one\s+|two\s+|three\s+|\d+\s+)?(?:mates?|friends?|pals?|buddies|family(?:\s+members?)?|someone)\b[^.!?\n]{0,60}?\b(?:get|earn|receive|bag|grab|pocket|score|win|bonus|reward)\w*|\bfor\s+(?:every|each)\s+(?:\w+\s+)?(?:friend|mate|pal|person|buddy|referral)\s+(?:you\s+)?(?:refer|invite|bring)\w*\b|\b(?:every|each)\s+(?:friend|mate|pal)\s+(?:who|that)\s+(?:signs?\s+up|joins?|registers?|trades?)\b|\breferral\s+(?:codes?|links?|bonus(?:es)?|rewards?|scheme|programmes?|programs?)\b'
       - '@family:referral-reward'
+      - '@family:invest-bonus'
     unless:
       - "\\b(?:do|does|will)\\s+not\\s+offer\\b|\\bwe\\s+don(?:'|’)?t\\s+offer\\b"
     fix: Remove "{match}". Crypto firms in Singapore may not offer retail customers rewards to sign up, refer or trade.
@@ -364,6 +365,7 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '\b(?:better|safer|smarter|higher|more\s+rewarding)\s+than\s+(?:leaving|keeping|putting|holding|parking|sticking|letting)\s+(?:\w+\s+){0,3}?(?:in|at|sit\s+in)\s+(?:a\s+|the\s+|your\s+)?(?:bank|(?:time|fixed|term|bank)\s+deposits?|savings\s+accounts?|deposit\s+accounts?|current\s+accounts?|cash\s+ISAs?|GICs?|CDs?|mattress)\b|\b(?:beats?|beating|outperforms?|trounces?|better\s+than|more\s+than|double|twice|triple)\s+(?:what\s+)?(?:\w+\s+){0,2}?(?:time|fixed|term|bank)\s+deposits?\b|\bwhy\s+settle\s+for\s+(?:\w+\s+)?(?:bank|deposit|savings)\s+(?:interest|rates?)\b|\b(?:bank|deposit|savings)\s+(?:interest|rates?)\s+(?:can(?:''|’)?t|won(?:''|’)?t|don(?:''|’)?t|doesn(?:''|’)?t)\s+(?:compete|match|beat|keep\s+up|come\s+close)\b|\bbeats?\s+(?:keeping|leaving|holding)\s+(?:your\s+)?(?:money|cash|savings)\s+in\s+(?:a\s+|the\s+)?(?:bank|savings\s+account|deposit)\b'
       - '@family:loss-denial'
+      - '@family:loss-refund'
       - '@family:deposit-comparison'
     unless:
       - '\bguarantee(?:d)?\s+by\s+(?!us\b|our\b)[A-Z]'
@@ -487,6 +489,7 @@ rules:
     patterns:
       - '@family:urgency'
       - '@family:deadline-pressure'
+      - '@family:crowd-pressure'
     alsoCheck: If the limit is real, keep a record of it, and say plainly what it is.
     fix: Remove "{match}" unless it is literally true, and give people time to read the prospectus and the risks.
 

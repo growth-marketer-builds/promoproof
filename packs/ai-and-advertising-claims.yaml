@@ -204,7 +204,8 @@ rules:
     explanation: >-
       "Zero interest for life", "repay in your own time" and "no fees, no stress" leave out how long
       the offer lasts, what it costs after that and the charges for a late or missed payment. They
-      also make borrowing sound like it has no downside. FairPromo has no local rule for this in every
+      also make borrowing sound like it has no downside, as does "clear your debts for good": the new
+      loan is still a debt to repay. FairPromo has no local rule for this in every
       market, so it cites the US FTC Act and the UK CAP Code as examples of the general rule against
       misleading ads. Check the rule where the ad will run.
     source:
@@ -218,10 +219,12 @@ rules:
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
     patterns:
       - '@family:free-credit'
-    skipIfFound: [uk-fca-credit/bnpl-free-claim, uk-fca-credit/no-fees-contradicted, uk-fca-credit/plays-down-borrowing, us-credit/no-fees-contradicted]
+      - '@family:debt-promise'
+    skipIfFound: [uk-fca-credit/bnpl-free-claim, uk-fca-credit/no-fees-contradicted, uk-fca-credit/plays-down-borrowing, uk-fca-credit/debt-free-claim, us-credit/no-fees-contradicted]
     fix: >-
-      Replace "{match}" with how long the 0% lasts, the rate and APR after it, and the fees for a late
-      or missed payment. Remind people they still have to repay.
+      Replace "{match}" with plain facts: what the credit costs, for how long, and that it still has to
+      be repaid. For a 0% offer, say how long the 0% lasts, the rate and APR after it, and the fees for a
+      late or missed payment.
 
   - id: ai-and-advertising-claims/credit-cost-missing
     title: Credit amount, monthly rate or 0% offer without the yearly cost
@@ -455,6 +458,7 @@ rules:
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
     patterns:
       - '@family:loss-denial'
+      - '@family:loss-refund'
       - '@family:guaranteed-return'
       - '@family:capital-protection'
       - '@family:fixed-return'
@@ -554,13 +558,14 @@ rules:
       not cover. If there is no scheme, say so.
 
   - id: ai-and-advertising-claims/pressure-tactics
-    title: Deadline or scarcity used to rush the decision
+    title: Deadline, scarcity or the crowd used to rush the decision
     plain: 'Drop the countdown and let people take their time.'
     check: incentives
     severity: medium
     explanation: >-
-      "The deal expires in 90 minutes", "reserve by Sunday", "for the earliest 50 savers only" and
-      "deals this good never stick around" push people to decide before they have read the terms. If
+      "The deal expires in 90 minutes", "reserve by Sunday", "for the earliest 50 savers only",
+      "deals this good never stick around" and "smart traders are already in" push people to decide
+      before they have read the terms. If
       the deadline or the limit is not real, the ad misleads, and if it is real it still needs the
       terms next to it. FairPromo has no local rule for this in every market, so it cites the US FTC
       Act and the UK CAP Code as examples of the general rule against misleading ads. Check the rule
@@ -576,6 +581,7 @@ rules:
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
     patterns:
       - '@family:deadline-pressure'
+      - '@family:crowd-pressure'
     skipIfFound: [uk-fca/time-pressure, sg-mas/urgency-pressure, eu-mica/scarcity-pressure, uae/va-urgency, ca-ciro/crypto-unbalanced-claims, hk-sfc/broadcast-urgency]
     fix: >-
       Remove "{match}". If the offer really ends or is capped, give the date or the cap plainly, with

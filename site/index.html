@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://growth-marketer-builds.github.io/fairpromo/social-preview.png" />
     <meta property="og:image:alt" content="FairPromo marks a risky line in a sample draft and shows the fix and its source." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="logo.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -36,10 +36,17 @@
           </svg>
           <span class="wordmark">Fair<b>Promo</b></span>
         </a>
-        <p class="private">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-          <span class="private-long">Private. Runs in your browser.</span><span class="private-short" aria-hidden="true">Private</span>
-        </p>
+        <details class="reading privacy" id="privacy">
+          <summary class="private">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+            <span class="private-long">Private. Runs in your browser.</span><span class="private-short" aria-hidden="true">Private</span>
+          </summary>
+          <div class="reading-panel" role="group" aria-label="Privacy">
+            <p>Nothing you paste leaves this browser, unless you choose the optional AI second read.</p>
+            <p>Your copy is kept in this browser tab until you clear it or close the tab.</p>
+            <button id="clear-copy-top" type="button" class="button secondary small">Clear my copy</button>
+          </div>
+        </details>
         <div class="top-actions">
         <button id="comfort" class="comfort" type="button" aria-pressed="false" title="Make the text bigger and easier to read">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 18 9 5l5 13M6 13h6M15 18l3-8 3 8M16 16h4" /></svg>
@@ -54,7 +61,7 @@
             <label class="switch"><input type="checkbox" id="theme" /> <span>Dark background</span></label>
             <label class="switch"><input type="checkbox" id="dys-font" /> <span>Easy-reading font</span></label>
             <label class="switch"><input type="checkbox" id="calm" /> <span>Calm colours</span></label>
-            <p class="hint">Use Larger text for bigger words and more space. Your choices are remembered on this device.</p>
+            <p class="hint">Dark background follows your device until you change it here. Use Larger text for bigger words and more space. Your choices are remembered on this device.</p>
           </div>
         </details>
         </div>
@@ -71,6 +78,10 @@
         <div class="hero">
           <h1 id="s1-h" tabindex="-1">See what compliance would likely flag, before you send it.</h1>
           <p class="lede">Paste a post, newsletter, ad, script, web page or press release. FairPromo marks what a regulator would likely object to, shows you the rule, and gives you the fix.</p>
+          <div class="hero-start">
+            <button id="start-paste" type="button" class="button primary">Paste your copy</button>
+            <button id="start-example" type="button" class="button secondary">See an example</button>
+          </div>
           <section class="covers" aria-labelledby="covers-h">
             <h2 id="covers-h" class="covers-h">Rules it checks</h2>
             <ul class="covers-list" id="covers-list">
@@ -96,6 +107,7 @@
             <textarea id="editor" class="editor" rows="4" spellcheck="true" aria-describedby="editor-hint"></textarea>
             <p id="editor-hint" class="hint">Word, PDF, Markdown, text and web page files work too, or drop one here. A sign-off file from a colleague opens where they left off. English only for now.</p>
             <p id="file-status" class="status" role="status" aria-live="polite"></p>
+            <p id="long-note" class="note should" role="status" hidden></p>
             <div class="own-row">
               <label class="button ghost file-button">
                 <input id="file" type="file" class="visually-hidden" />
@@ -104,6 +116,7 @@
               </label>
               <button id="to-2" type="button" class="button primary">Next: a few quick questions</button>
             </div>
+            <p class="hint kept-note">Private: your copy is kept in this browser tab until you clear it or close the tab. <button id="clear-copy" type="button" class="button link small" hidden>Clear my copy</button></p>
           </section>
           <section class="showcase" aria-labelledby="show-h">
             <h2 id="show-h" class="visually-hidden">Examples of copy FairPromo has checked</h2>
@@ -133,7 +146,7 @@
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" /><path d="M14 7l3 3" /></svg><span><b>Required warnings added for you</b>, word for word</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h5" /></svg><span><b>Edits tracked in Word</b>, with the reason for each one</span></li>
             <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4" /><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /></svg><span><b>A sign-off record</b>: who approved what, and when</span></li>
-            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span><b>Private and free</b>: nothing you paste leaves your browser, unless you choose the optional AI second read</span></li>
+            <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span><b>Private and free</b>: nothing you paste leaves your browser, unless you choose the optional AI second read. It is kept in this browser tab until you clear it or close the tab</span></li>
           </ul>
           <p class="made-for"><b>Made for</b> marketing, content, social and PR teams at hedge funds, asset and wealth managers, banks, brokers and trading apps, crypto exchanges, payments firms and fintechs, and the agencies and compliance teams who work with them.</p>
         </div>
@@ -174,6 +187,7 @@
             <legend><span class="q-num" aria-hidden="true">3</span>Where will it run?</legend>
             <div id="countries" class="chips"></div>
             <p class="hint" id="packs-note"></p>
+            <p class="hint" id="country-hint" role="status"></p>
             <fieldset class="sub-question" id="us-firm-q" hidden>
               <legend>In the US, what kind of firm is it from?</legend>
               <div id="us-firm" class="chips"></div>
@@ -191,6 +205,7 @@
             </fieldset>
           </details>
         </form>
+        <p id="coverage-warn" class="note should coverage-warn" role="status" hidden></p>
         <div class="next-row">
           <button type="button" class="button ghost" data-go="1">Back to your copy</button>
           <button id="to-3" type="button" class="button primary">Check my copy</button>
@@ -206,7 +221,8 @@
         </div>
         <p id="handoff-note" class="note" role="status" hidden></p>
         <div id="progress" class="progress" hidden></div>
-        <p id="coverage-note" class="note" hidden></p>
+        <p id="coverage-note" class="note should coverage-note" hidden></p>
+        <p id="long-note-3" class="note should" hidden></p>
         <p id="image-note" class="note" hidden>
           This file has images. FairPromo cannot read text inside images, charts or video, so check those by hand.
         </p>
@@ -288,6 +304,7 @@
         <p class="lede">Marketing signs off first, then compliance, then legal. Each sign-off is tied to the exact words, so any later edit shows up.</p>
         <ol id="stages" class="stages"></ol>
         <p id="open-note" class="note should" hidden></p>
+        <p id="coverage-note-4" class="note should" hidden></p>
         <p id="changed-note-4" class="note warn" hidden></p>
 
         <form id="signoff" class="panel signoff" novalidate>
@@ -300,9 +317,10 @@
             <label for="role">Your role</label>
             <input id="role" name="role" autocomplete="organization-title" required />
           </div>
-          <fieldset class="field wide">
+          <fieldset class="field wide" aria-describedby="decision-hint">
             <legend>Your decision</legend>
             <div class="choice-row" id="decision"></div>
+            <p id="decision-hint" class="hint">Approve records your team's decision in this sign-off record. It is not a legal or compliance approval.</p>
           </fieldset>
           <div class="field wide">
             <label for="comments">Comments (optional)</label>

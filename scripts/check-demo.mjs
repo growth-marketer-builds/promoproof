@@ -57,11 +57,25 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     page.on('pageerror', (e) => problems.push(`${where}: page error ${e.message}`));
     await page.goto(url);
     await page.waitForSelector('.example');
-    // The page is paper for everyone, even on a device set to dark; the dark page is opt-in.
+    // The page follows the device: paper on a light device, dark on a dark one, until the visitor picks.
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    if (bg !== 'rgb(246, 243, 236)') problems.push(`${where}: the page did not open on paper (${bg})`);
+    const expected = colorScheme === 'dark' ? 'rgb(21, 23, 27)' : 'rgb(246, 243, 236)';
+    if (bg !== expected) problems.push(`${where}: the page did not follow the device's ${colorScheme} setting (${bg})`);
+    if ((await page.isChecked('#theme')) !== (colorScheme === 'dark')) problems.push(`${where}: the dark background box does not match the page`);
     if (colorScheme === 'dark') await page.evaluate(() => (() => { const t = document.getElementById('theme'); if (!t.checked) t.click(); })());
     if (await wide(page)) problems.push(`${where}: step 1 scrolls sideways`);
+
+    // The opening screen on a phone has a way to start and a way to see an example, above the list of rules.
+    if (name === 'phone') {
+      for (const id of ['#start-paste', '#start-example']) {
+        const box = await page.$eval(id, (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; });
+        const chips = await page.$eval('.covers', (el) => el.getBoundingClientRect().top);
+        if (box.bottom > viewport.height || box.top > chips || box.height < 44) problems.push(`${where}: ${id} is not a 44px control in the opening screen above the rules (${JSON.stringify(box)})`);
+      }
+    } else if (await page.isVisible('#start-paste')) problems.push(`${where}: the phone start buttons show on a wide screen`);
+    // The example tabs never leave one tab alone on a row.
+    const rows = await page.$$eval('.show-tab', (t) => { const m = {}; for (const x of t) { const y = Math.round(x.getBoundingClientRect().top); m[y] = (m[y] || 0) + 1; } return Object.values(m); });
+    if (rows.length > 1 && rows.includes(1)) problems.push(`${where}: an example tab sits alone on a row (${rows.join(', ')})`);
 
     // The rotating showcase: every tab shows marked copy with notes, and pause stops the rotation.
     const tabs = await page.$$('#show-tabs [role=tab]');
@@ -221,6 +235,64 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     }
     await ctx.close();
 
+    {
+      const c2 = await browser.newContext({ viewport, colorScheme, acceptDownloads: true });
+      const p2 = await c2.newPage();
+      p2.on('pageerror', (e) => problems.push(`${where} crowd checks: page error ${e.message}`));
+      await p2.goto(url);
+      await p2.waitForSelector('.example');
+      // A pick in Reading settings overrides the device and survives a reload.
+      await p2.click('#reading > summary');
+      await p2.click('#theme');
+      await p2.reload();
+      await p2.waitForSelector('.example');
+      const flipped = await p2.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      if (flipped === (colorScheme === 'dark' ? 'rgb(21, 23, 27)' : 'rgb(246, 243, 236)')) problems.push(`${where}: the dark background choice did not override the device after a reload`);
+
+      if (colorScheme === 'light') {
+        // A broken PDF gets plain words, never the reading library's error.
+        await p2.setInputFiles('#file', { name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 not really a PDF') });
+        await p2.waitForFunction(() => !/^Reading/.test(document.getElementById('file-status').textContent ?? ''));
+        if ((await p2.textContent('#file-status')) !== "We couldn't read that PDF. Try a Word file or paste the text.") problems.push(`${where}: a broken PDF showed "${await p2.textContent('#file-status')}"`);
+
+        // UK savings copy has no product rules: said on the questions step, and the result is never a pass.
+        await p2.fill('#editor', 'Fixed-rate saver: 4.6% AER. Your rate is guaranteed for the full term. Open an account with Brindlemark today.');
+        await p2.click('#to-2');
+        if (!/Not fully checked/.test((await p2.isVisible('#coverage-warn')) ? (await p2.textContent('#coverage-warn')) ?? '' : '')) problems.push(`${where}: the questions step did not say UK savings will not be fully checked`);
+        if (!(await p2.$('input[name="type"]:checked'))) await p2.check('input[name="type"][value="landing-page"]');
+        await p2.click('#to-3');
+        const head = (await p2.textContent('#s3-h')) ?? '';
+        const shown = await p2.$eval('section[data-step="3"]', (sec) => sec.innerText);
+        if (!/^Not fully checked.*UK.*savings/.test(head) || /No issues found|Nothing found/.test(shown) || (await p2.locator('.all-clear.partial').count()) !== 1) problems.push(`${where}: UK savings copy looked like a pass ("${head}")`);
+
+        // Copy with dollars and FINRA is not ticked as the UK: the guess comes from the copy and says so.
+        await p2.click('#stepper li:first-child button');
+        await p2.fill('#editor', 'Trade US stocks from $1 with Tarnwick. Member FINRA and SIPC.');
+        await p2.click('#to-2');
+        const ticked = await p2.$$eval('input[name="country"]:checked', (i) => i.map((x) => x.value));
+        if (ticked.join() !== 'US' || !/Guessed from your copy/.test((await p2.textContent('#country-hint')) ?? '')) problems.push(`${where}: US copy was ticked as ${ticked.join(', ')} without saying it was a guess`);
+
+        // A very long paste gets a notice, and repeated problems are one card with a count.
+        await p2.click('#stepper li:first-child button');
+        const para = 'Guaranteed returns of 9% a year with zero risk. Join Corvane today.\n';
+        await p2.fill('#editor', para.repeat(Math.ceil(50000 / para.length)));
+        if (!(await p2.isVisible('#long-note'))) problems.push(`${where}: a 50,000 character paste showed no notice`);
+        await p2.click('#to-2');
+        if (!(await p2.$('input[name="type"]:checked'))) await p2.check('input[name="type"][value="landing-page"]');
+        await p2.click('#to-3');
+        const cards = await p2.locator('details.item').count();
+        if (cards > 10 || (await p2.locator('.count-tag').count()) === 0) problems.push(`${where}: a long paste gave ${cards} cards with no counts`);
+
+        // The copy can be cleared, and stays cleared after a reload.
+        await p2.click('#stepper li:first-child button');
+        await p2.click('#clear-copy');
+        await p2.reload();
+        await p2.waitForSelector('.example');
+        if ((await p2.inputValue('#editor')) !== '') problems.push(`${where}: Clear my copy did not clear the copy`);
+      }
+      await c2.close();
+    }
+
     // axe needs to inject a script, which the page's own security policy rightly blocks.
     const axeCtx = await browser.newContext({ viewport, colorScheme, bypassCSP: true });
     const axePage = await axeCtx.newPage();
@@ -245,7 +317,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     await axePage.waitForTimeout(500);
     await runAxe('step 1');
     await axePage.click(`.example[data-id="${ids[0]}"]`);
-    await axePage.evaluate(() => document.querySelectorAll('details:not(#reading)').forEach((d) => (d.open = true)));
+    await axePage.evaluate(() => document.querySelectorAll('details:not(#reading):not(#privacy)').forEach((d) => (d.open = true)));
     await runAxe('step 3');
     if (await axePage.isVisible('#stepper li:first-child button')) await axePage.click('#stepper li:first-child button');
     await axePage.click('.example[data-id="lena-post"]');
@@ -257,7 +329,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     if (await axePage.isVisible('details.item[open] button:has-text("Mark as not a problem")')) problems.push(`${where}: other buttons still show while a rewrite is open`);
     await runAxe('step 3 after fixes');
     await axePage.click('[data-go="2"]');
-    await axePage.evaluate(() => document.querySelectorAll('details:not(#reading)').forEach((d) => (d.open = true)));
+    await axePage.evaluate(() => document.querySelectorAll('details:not(#reading):not(#privacy)').forEach((d) => (d.open = true)));
     await runAxe('step 2');
     await axePage.click('#to-3');
     await axePage.click('#to-4');
@@ -273,6 +345,11 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     await runAxe('step 4 calm colours and reading font');
     await axePage.keyboard.press('Escape');
     if (await axePage.evaluate(() => document.getElementById('reading').open)) problems.push(`${where}: Escape did not close the reading settings`);
+    // The privacy panel, with its way to clear the copy, passes too, and Escape closes it.
+    await axePage.click('#privacy > summary');
+    await runAxe('privacy panel');
+    await axePage.keyboard.press('Escape');
+    if (await axePage.evaluate(() => document.getElementById('privacy').open)) problems.push(`${where}: Escape did not close the privacy note`);
     await axeCtx.close();
     console.log(`Checked ${where}.`);
   }

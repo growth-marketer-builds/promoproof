@@ -120,6 +120,7 @@ rules:
       - '\b(?:no|zero)\s+downside\b'
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '@family:loss-denial'
+      - '@family:loss-refund'
     # A warning that something is not risk-free is the opposite of the claim this rule looks for.
     unless:
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:a\\s+|an\\s+)?risk[- ]free\\b"
@@ -747,6 +748,7 @@ rules:
       # Refer-a-friend rewards in other words: "you both get", "for every friend you refer".
       - '\byou\s+(?:both|each)\s+(?:get|earn|receive|bag|grab|pocket|score|win)\b|\bboth\s+of\s+you\s+(?:get|earn|receive)\b|\b(?:refer|invite|bring)\s+(?:a\s+|your\s+|one\s+|two\s+|three\s+|\d+\s+)?(?:mates?|friends?|pals?|buddies|family(?:\s+members?)?|someone)\b[^.!?\n]{0,60}?\b(?:get|earn|receive|bag|grab|pocket|score|win|bonus|reward)\w*|\bfor\s+(?:every|each)\s+(?:\w+\s+)?(?:friend|mate|pal|person|buddy|referral)\s+(?:you\s+)?(?:refer|invite|bring)\w*\b|\b(?:every|each)\s+(?:friend|mate|pal)\s+(?:who|that)\s+(?:signs?\s+up|joins?|registers?|trades?)\b|\breferral\s+(?:codes?|links?|bonus(?:es)?|rewards?|scheme|programmes?|programs?)\b'
       - '@family:referral-reward'
+      - '@family:invest-bonus'
     fix: >-
       Remove the incentive "{match}". If it relates only to transferring an existing holding from
       another provider, check the narrow exception in COBS 4.12A.7R(4) with your compliance team.
@@ -789,6 +791,7 @@ rules:
       - '\b(?:spots?|places?|seats?|slots?|allocations?|spaces?|whitelist(?:\s+spots?)?)\s+(?:are\s+|is\s+)?(?:filling\s+(?:up\s+)?(?:fast|quickly)|going\s+fast|running\s+out|almost\s+gone|nearly\s+gone|selling\s+out)\b|\b(?:filling\s+up|going|selling)\s+fast\b|\bonly\s+(?:\d+|one|two|three|four|five|a\s+(?:few|handful\s+of))\s+(?:days?|hours?|spots?|places?|seats?|slots?)\s+(?:left|remaining|to\s+go)\b|\bape\s+in(?:\s+before\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?)?\b|\bbefore\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?\b|\b(?:ends|closes|expires)\s+in\s+(?:\d+|one|two|three)\s+(?:days?|hours?)\b|\bclock\s+is\s+ticking\b'
       - '@family:urgency'
       - '@family:deadline-pressure'
+      - '@family:crowd-pressure'
     fix: Remove "{match}". Let the reader decide in their own time, with the risks in front of them.
 
   - id: uk-fca/no-fees-claim

@@ -470,3 +470,49 @@ families:
       - '\b(?:government|state)[- ](?:guaranteed|backed|insured|protected)\s+(?:savings|deposits?|accounts?|balances?|money)\b'
     unless:
       - '\bup\s+to\s+(?:[£$€]|[A-Z]{2,3}\$?\s?)?\s?\d|\bper\s+(?:person|depositor|customer|account\s+holder|eligible\s+depositor)\b|\blimit\b'
+
+  # A promise to make good an investment or trading loss: "we refund your first loss", "we'll cover
+  # your losses", "losses are on us". It tells people they cannot lose, whatever the words.
+  # Compensation schemes, insurance and stop-loss orders are stated facts, not promises, so they stay quiet.
+  loss-refund:
+    patterns:
+      # Make good the loss: refund, cover, reimburse, pay back, absorb or match it.
+      - '\b(?:refunds?|refunded|refunding|cover(?:s|ed|ing)?|reimburs(?:e|es|ed|ing)|compensat(?:e|es|ed|ing)|pay(?:s|ing)?\s+(?:you\s+)?back|paid\s+(?:you\s+)?back|give\s+(?:you\s+)?back|make\s+good|mak(?:e|es|ing)\s+up\s+for|absorb(?:s|ed|ing)?|wipe(?:s|d)?\s+out|match(?:es|ed|ing)?|take\s+the\s+hit\s+on|eat)\s+(?:(?:you|your|any|all|all\s+of\s+your|the|every|each|their|those|that)\s+)?(?:(?:first|initial|early|opening|next|trading|investment|crypto|market|net|realised|realized|first\s+week(?:''|’)s|first\s+month(?:''|’)s)\s+){0,2}loss(?:es)?\b'
+      # The loss is someone else's problem: "losses are fully refunded", "your first loss is on us", "loss-back".
+      - '\b(?:(?:your|any|all|the|first|trading|initial)\s+)*loss(?:es)?\s+(?:are\s+|is\s+|get\s+|gets\s+|will\s+be\s+)?(?:fully\s+|100%\s+|always\s+|automatically\s+)?(?:refunded|covered|reimbursed|paid\s+back|made\s+good|on\s+(?:us|the\s+house))\b|\bloss[- ]back\b|\b(?:loss|losses)\s+(?:protection|insurance|guarantee)\s+on\s+(?:your\s+)?(?:first\s+)?(?:trades?|investments?|deposits?|positions?)\b'
+      # If it falls, we pay: "if your first trade loses, we refund it".
+      - '\bif\s+(?:you|it|the\s+(?:trade|price|market|coin|token|fund)|your\s+(?:first\s+)?(?:trade|investment|position|pick|bet))\s+(?:lose|loses|lost|go(?:es)?\s+(?:down|wrong|south|against\s+you)|fall|falls|drop|drops|tank|tanks)\b[^.!?\n]{0,40}?\b(?:refund|pay\s+(?:you\s+)?back|cover\s+(?:it|the\s+(?:loss|difference))|reimburse|make\s+it\s+up|money\s+back|get\s+(?:it|your\s+money)\s+back|on\s+us)\b'
+      - '\b(?:money[- ]back|refund)\s+guarantee\s+on\s+(?:your\s+|every\s+)?(?:first\s+)?(?:trades?|investments?|deposits?|positions?|picks?)\b'
+    unless:
+      - '\b(?:FSCS|SIPC|CIPF|compensation\s+scheme|deposit\s+(?:insurance|guarantee)|insurance|insurer|insured|policy|stop[- ]loss|tax\s+relief|offset|carry\s+(?:forward|back))\b'
+
+  # Pressure from the crowd: "smart traders are already in", "don't get left behind", "everyone's
+  # buying". It rushes people as a deadline does. A plain number of customers is not read.
+  crowd-pressure:
+    patterns:
+      - '\b(?:(?:the\s+)?(?:smart|savvy|clever|serious|wise|sharp|seasoned|experienced|big|real|early|informed|top)\s+(?:money|traders?|investors?|players|buyers|holders|crowd|ones|hands)|(?:the\s+)?whales|(?:the\s+)?pros|(?:the\s+)?insiders|(?:the\s+)?big\s+institutions|every(?:one|body)(?:\s+(?:I|we)\s+know)?|all\s+(?:your|my|our|the)\s+(?:friends|mates|colleagues|neighbou?rs)|your\s+(?:friends|mates|neighbou?rs|colleagues)|thousands(?:\s+of\s+\w+)?|millions(?:\s+of\s+\w+)?)\s+(?:are|is|were|have\s+been|has\s+been)\s+(?:all\s+)?(?:already\s+(?:all\s+)?(?:in|on\s+board|onboard|buying(?:\s+in)?|piling\s+in|getting\s+in|moving\s+in|loading\s+up|positioned|accumulating|stacking|in\s+position|in\s+on\s+(?:it|this|the\s+\w+))|(?:in|on\s+board)(?=\s*(?:[.!,;:?…]|$))|in\s+on\s+(?:it|this)\b|(?:piling|pouring|rushing|flooding|getting|buying)\s+in\b|loading\s+up\b|quietly\s+(?:buying|accumulating|loading\s+up)\b)'
+      - '\b(?:the\s+)?smart\s+money\s+(?:is\s+)?(?:already\s+)?(?:moving|flowing|pouring|piling|rotating|rushing|going)\s+(?:in|into)\b'
+      - '\b(?:don(?:''|’)?t|do\s+not)\s+(?:get|be)\s+(?:the\s+(?:one|last\s+one)\s+)?left\s+(?:behind|out)\b|\bdon(?:''|’)?t\s+be\s+the\s+(?:last|only)\s+(?:one|person)\b|\bwhile\s+(?:everyone|everybody|others|they)\s+(?:else\s+)?(?:is|are)\s+(?:cashing\s+in|getting\s+rich|making\s+(?:money|a\s+killing)|profiting|stacking)\b|\bare\s+you\s+in\s+yet\b'
+    unless:
+      - '\b(?:don(?:''|’)?t|do\s+not|never)\s+(?:believe|listen\s+to|trust|follow|fall\s+for|copy)\b|\b(?:ignore|beware|wary)\b|\bfollow(?:ing)?\s+the\s+crowd\s+(?:is|can\s+be)\b'
+
+  # Money for putting money in: "£100 bonus when you invest £1,000", "deposit $500 and we'll add $50".
+  # On the products where any incentive to invest is the problem, the bonus is the reason to buy.
+  # Interest or a staking yield is not a bonus, so a sum must come with a bonus word or go "to your account".
+  invest-bonus:
+    patterns:
+      # The bonus, then the investing: "a £100 bonus when you invest £1,000", "get 10% cashback if you deposit".
+      - '(?:(?:extra|free|bonus)\s+<<money>>|<<money>>\s+(?:(?:cash\s+|welcome\s+|sign[- ]?up\s+)?(?:bonus|cash\s?back|reward|gift|top[- ]?up)|free|extra|on\s+us)|<<pct>>\s+(?:cash\s+)?(?:bonus|cash\s?back|top[- ]?up|match)|(?:cash\s+)?(?:bonus|cash\s?back|reward|top[- ]?up)\s+of\s+(?:up\s+to\s+)?<<money>>)[^.!?\n]{0,30}?\b(?:when|if|once|after|as\s+soon\s+as|for\s+every|for\s+each)\s+(?:you\s+)?(?:first\s+)?(?:invest|deposit|fund|transfer|top\s+up|buy|trade|put\s+in|add|move|stake)\w*'
+      # The money, then the bonus: "invest $500 and we'll add a $50 cash bonus", "deposit A$1,000 and get A$100 free".
+      - '\b(?:invest|deposit|fund|transfer|top\s+up|buy|put\s+in|add|move|stake)\w*\s+(?:at\s+least\s+|over\s+|more\s+than\s+|just\s+)?<<money>>[^.!?\n]{0,40}?\b(?:and|to|for)\s+(?:(?:we(?:''|’)ll|we\s+will|we)\s+(?:add|give\s+you|pay\s+you|credit(?:\s+you)?|send\s+you|drop|top\s+(?:it\s+|you\s+)?up\s+(?:with|by))|(?:you(?:''|’)ll\s+|you\s+will\s+|you\s+)?(?:get|receive|earn|bag|grab|pocket|unlock|claim|score))\s+(?:you\s+)?(?:an?\s+)?(?:(?:extra|free|bonus)\s+<<money>>|<<money>>\s+(?:(?:cash\s+)?(?:bonus|cash\s?back|reward|gift|top[- ]?up)|free|extra|on\s+us|(?:to|into|in)\s+your\s+(?:account|wallet|balance|portfolio|pot))|<<pct>>\s+(?:cash\s+)?(?:bonus|cash\s?back|top[- ]?up|extra))'
+      # A bonus named for investing: "deposit bonus", "100% deposit match", "we match your first deposit".
+      - '\b(?:first[- ])?(?:deposit|investing|investment|funding|top[- ]up)\s+(?:bonus(?:es)?|match(?:ing)?\s+bonus|cash\s?back)\b|\b<<pct>>\s+deposit\s+match\b|\bwe(?:''|’)ll\s+match\s+(?:your\s+)?(?:first\s+)?deposit\b|\bwe\s+match\s+(?:your\s+)?(?:first\s+)?deposit\b'
+    unless:
+      - '\b(?:no|not\s+an?|never\s+an?|without\s+an?)\s+(?:\w+\s+)?(?:bonus(?:es)?|cash\s?back|rewards?|incentives?)\b'
+
+  # A loan sold as the end of debt: "clear your debts for good", "debt-free forever", "your money
+  # worries are over". The new loan is still a debt, so the promise is not accurate.
+  debt-promise:
+    patterns:
+      - '\b(?:clear|clears|clearing|wipe(?:\s+out)?|wipes(?:\s+out)?|erase|eliminate|end|ends|crush|kill|banish|beat|get\s+rid\s+of|be\s+(?:free|rid)\s+of|break\s+free\s+(?:of|from)|escape|say\s+goodbye\s+to|kiss\s+goodbye\s+to|ditch|zap|smash|sort\s+out|fix|solve)\s+(?:(?:all|your|all\s+your|all\s+of\s+your|those|every|any|the|of\s+your)\s+)*(?:\w+\s+)?(?:debts?|credit\s+card\s+(?:debts?|bills?|balances?)|money\s+(?:worries|problems|troubles)|financial\s+(?:worries|problems|troubles|stress))\s+(?:for\s+good|forever|for\s+ever|once\s+and\s+for\s+all|for\s+life|overnight|instantly|in\s+one\s+(?:go|day|click|step)|in\s+(?:minutes|days))\b'
+      - '\bdebt[- ]free\s+(?:for\s+good|forever|for\s+life|for\s+ever|overnight|instantly|guaranteed)\b|\bnever\s+(?:have\s+to\s+)?(?:worry|stress|think)\s+about\s+(?:debts?|money|bills|repayments)\s+again\b|\b(?:your\s+)?(?:debt|money)\s+(?:worries|problems|troubles|struggles|stress)\s+(?:are|will\s+be)\s+(?:over|gone|a\s+thing\s+of\s+the\s+past|history|behind\s+you)\b|\bno\s+more\s+(?:debts?|debt\s+(?:worries|stress)|money\s+worries)\b(?=\s*(?:[.!,;]|$|ever|again))'

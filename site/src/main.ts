@@ -1,4 +1,5 @@
-import { applyFixes, check, COUNTRY_PACKS, countryLabel, detectProducts, DISCLAIMER, insertAfterLine, longDate, PACKS, packsForCountries, ruleApplies, splitLines } from '../../src/core/index.js';
+import { applyFixes, check, COUNTRY_PACKS, countryLabel, coverageGaps, detectProducts, DISCLAIMER, effectiveProducts, guessMarkets, insertAfterLine, longDate, PACKS, packsForCountries, ruleApplies, splitLines } from '../../src/core/index.js';
+import type { CoverageGap } from '../../src/core/index.js';
 import { CHANNEL_LABELS, CONTENT_TYPES, PRODUCT_LABELS, PRODUCTS } from '../../src/core/types.js';
 import type { Audience, Channel, CheckSettings, ContentType, Finding, Product, Report, Severity } from '../../src/core/types.js';
 import { addApproval, formatWhen, LOG_LIMITS, logToCsv, nextStage, normalise, sha256, STAGES, verifyLog } from '../../src/core/approval.js';
@@ -7,7 +8,7 @@ import { SAMPLES } from './samples.js';
 import { SECOND_READ_PROVIDERS, secondRead } from '../../src/core/second-read.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
 import type { TextImage } from '../../src/export/approval-pdf.js';
-import { ACCEPT, parseFile } from './parse.js';
+import { ACCEPT, parseFile, ReadError } from './parse.js';
 
 // ---------- Small DOM helpers. User text is only ever set with textContent, never as HTML. ----------
 
@@ -195,6 +196,8 @@ interface State {
   productsTouched?: boolean;
   /** True when FairPromo could not guess the kind of copy, so the person has to pick one. */
   typeNeeded?: boolean;
+  /** True once the person has ticked or unticked a country for this copy, so a guess never overwrites it. */
+  countriesTouched?: boolean;
   open?: string;
 }
 
@@ -228,6 +231,7 @@ function readProducts() {
   state.productsTouched = true;
   state.settings.products = readChecked('product') as Product[];
   $('product-hint').textContent = state.settings.products.length ? '' : PRODUCT_NONE;
+  renderCoverageWarn();
 }
 
 // A US investment adviser follows the SEC Marketing Rule, a broker-dealer follows FINRA Rule 2210.
@@ -241,6 +245,56 @@ function runSettings(): CheckSettings {
   return { ...s, packs: all.filter((p) => p !== drop) };
 }
 const COVERS: [string, string][] = [['uk-fca/crypto-warning-wording', 'uk-fca/crypto-risk-warning']];
+
+// ---------- What could not be checked ----------
+
+// A market or a product with no rules is never shown as a pass: the page says "Not fully checked" and names both,
+// on the questions step before the check and on the result after it.
+function gapsFor(text: string, settings: CheckSettings, packIds: string[], products?: Product[]): CoverageGap[] {
+  return coverageGaps(PACKS.filter((p) => packIds.includes(p.id)), settings, products ?? effectiveProducts(text, settings));
+}
+const listOr = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}` : (items[0] ?? ''));
+/** "no UK rules for savings and bank accounts", "no rules for Japan". */
+function gapWords(gaps: CoverageGap[]): string {
+  return listAnd(gaps.map((g) => (g.kind === 'none' ? `no rules for ${g.place}` : `no ${g.place} rules for ${listOr(g.products.map((p) => PRODUCT_LABELS[p]))}`)));
+}
+const reportGaps = () => gapsFor(state.text, report.settings, report.packs, report.products);
+const notFullyChecked = () => report.notCovered.length > 0;
+/** One plain sentence on what was left out, naming the market and the product. */
+function gapSentence(): string {
+  const gaps = reportGaps();
+  return gaps.length ? `FairPromo has ${gapWords(gaps)} yet, so only its general checks ran.` : report.notCovered.join(' ');
+}
+// On the questions step, before the check runs.
+function renderCoverageWarn() {
+  const warn = $('coverage-warn');
+  if (!state.settings.countries.length) {
+    warn.hidden = true;
+    return;
+  }
+  const run = runSettings();
+  const gaps = gapsFor(state.text, run, run.packs ?? []);
+  warn.hidden = gaps.length === 0;
+  warn.replaceChildren(
+    ...(gaps.length
+      ? [h('strong', {}, 'Not fully checked. '), `FairPromo has ${gapWords(gaps)} yet. Only its general checks will run, so the result will be marked Not fully checked.`]
+      : []),
+  );
+}
+
+// ---------- Very long copy ----------
+
+const LONG_COPY = 15000;
+// The words stay the same as the paste grows, so a screen reader says them once, not on every key.
+function renderLongNotes() {
+  const long = state.text.length > LONG_COPY;
+  for (const id of ['long-note', 'long-note-3']) {
+    $(id).hidden = !long;
+    $(id).textContent = long
+      ? `This is a long piece, over ${LONG_COPY.toLocaleString('en-GB')} characters. FairPromo checks all of it and groups repeated problems into one card. One piece at a time gives the clearest result.`
+      : '';
+  }
+}
 // Run the packs, then tidy the result for this page: one card per problem, and the FINRA
 // "name the member firm" reminder only for people who said they are a broker-dealer.
 function runCheck(text: string): Report {
@@ -388,7 +442,9 @@ function draftLead(): string {
   for (const f of open) c[f.severity]++;
   return (
     (open.length === 0
-      ? 'No open issues found by FairPromo in this draft.'
+      ? notFullyChecked()
+        ? `Not fully checked. ${gapSentence()} The checks that ran have nothing left open in this draft.`
+        : 'No open issues found by FairPromo in this draft.'
       : `FairPromo found ${plural(open.length, 'open issue', 'open issues')} in this draft: ${c.high} must fix, ${c.medium} should fix and ${c.low} to check.`) +
     (fixedN ? ` ${plural(fixedN, 'other was', 'others were')} fixed in this draft and ${fixedN === 1 ? 'is' : 'are'} marked "Fixed in this draft".` : '')
   );
@@ -403,8 +459,8 @@ function effectiveReport(lead?: string): Report {
   const summary =
     (lead ??
       (n === 0
-        ? report.notCovered.length
-          ? 'No issues found in the rules that ran, but some of this copy could not be checked.'
+        ? notFullyChecked()
+          ? `Not fully checked. ${gapSentence()}`
           : 'No issues found by FairPromo in the packs that ran.'
         : `FairPromo found ${n} possible issue${n === 1 ? '' : 's'}: ${counts.high} must fix, ${counts.medium} should fix and ${counts.low} to check.`)) +
     (dismissed
@@ -433,12 +489,13 @@ function signoffReport(): Report {
 // so the writer gets a single set of amends instead of a different set from each reviewer.
 function amendsText(): string {
   const open = ordered(openFindings());
-  if (!open.length) return `No open changes. ${settingsSentence()}`;
+  const gapLine = notFullyChecked() ? [`Not fully checked: ${gapSentence()}`] : [];
+  if (!open.length) return [...gapLine, `No open changes in the checks that ran. ${settingsSentence()}`].join('\n');
   const lines = open.map((f, i) => {
     const where = f.line >= 0 && !f.missing ? `Line ${lineNo(f.line)}, "${f.match}": ` : '';
     return `${i + 1}. ${SEV[f.severity].word}. ${where}${f.title}. ${f.plain} (${f.source.citation}, ${f.source.url})`;
   });
-  return [`Changes to make, most serious first (checked by FairPromo on ${new Date().toISOString().slice(0, 10)}):`, ...lines, '', settingsSentence(), 'An aid for the person who approves the copy, not a replacement for them.'].join('\n');
+  return [`Changes to make, most serious first (checked by FairPromo on ${new Date().toISOString().slice(0, 10)}):`, ...lines, '', ...gapLine, settingsSentence(), 'An aid for the person who approves the copy, not a replacement for them.'].join('\n');
 }
 
 // ---------- Steps ----------
@@ -462,6 +519,7 @@ function goTo(step: number, focus = true, push = true) {
     fitEditor();
     fitShow();
   }
+  if (step === 2) renderCoverageWarn();
   // A screen reader reads the page title on each change, so it names the step the visitor is on.
   document.title = step === 1 ? HOME_TITLE : `${STEPS[step - 1]![1]}, step ${step} of 4: FairPromo`;
   renderStepper();
@@ -732,6 +790,17 @@ function armShow() {
   if (!showPaused && !showHeld) showTimer = window.setTimeout(() => renderShow(showAt + 1), SHOW_MS);
 }
 
+// When the tabs do not fit on one row they sit in even columns, three and three or two by three,
+// so no tab is ever left alone on a row of its own.
+function balanceTabs() {
+  const tabs = $('show-tabs');
+  tabs.classList.remove('cols-3', 'cols-2');
+  const rows = new Set([...tabs.children].map((t) => (t as HTMLElement).offsetTop)).size;
+  if (rows <= 1) return;
+  tabs.classList.add('cols-3');
+  if (tabs.scrollWidth > tabs.clientWidth + 1) tabs.classList.replace('cols-3', 'cols-2');
+}
+
 function setupShow() {
   const tabs = $('show-tabs');
   tabs.replaceChildren(
@@ -784,6 +853,7 @@ function setupShow() {
   const sheet = $('show-panel');
   const fit = (fitShow = () => {
     if (!sheet.offsetParent) return;
+    balanceTabs();
     const keep = showAt;
     sheet.style.minHeight = '';
     let tallest = 0;
@@ -891,7 +961,7 @@ function setupStatic() {
     ['broker', 'A broker-dealer (FINRA rules)'],
     ['both', 'Not sure (both sets)'],
   ] as [UsFirm, string][]) {
-    firm.append(h('label', {}, h('input', { type: 'radio', name: 'us-firm', value, checked: value === usFirm, onchange: () => { usFirm = value; save('usFirm', value); } }), label));
+    firm.append(h('label', {}, h('input', { type: 'radio', name: 'us-firm', value, checked: value === usFirm, onchange: () => { usFirm = value; save('usFirm', value); renderCoverageWarn(); } }), label));
   }
 
   for (const code of EXCLUDABLE) {
@@ -919,15 +989,19 @@ function setupStatic() {
         state.settings = { ...DEFAULT_SETTINGS, countries: [...DEFAULT_SETTINGS.countries], excludedCountries: [], channels: [] };
         state.typeTouched = false;
         state.productsTouched = false;
+        state.countriesTouched = false;
         syncSettingsForm();
       }
       state.docId = 'custom';
       state.title = 'Your copy';
     }
     setText(editor.value);
+    if (!editor.value.trim()) state.countriesTouched = false;
     keepWork();
     $('file-status').textContent = '';
     $('file-status').classList.remove('error');
+    renderLongNotes();
+    $('clear-copy').hidden = !editor.value;
   });
   // Control or Command and Enter moves on, for people who live on the keyboard.
   editor.addEventListener('keydown', (e) => {
@@ -953,6 +1027,21 @@ function setupStatic() {
     if (file) void readFile(file);
   });
   $('to-2').addEventListener('click', toStep2);
+  // On phones the opening screen starts with these two, above the list of rules.
+  $('start-paste').addEventListener('click', () => {
+    editor.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    editor.focus({ preventScroll: true });
+  });
+  $('start-example').addEventListener('click', () => {
+    const panel = $('show-panel');
+    panel.closest('.showcase')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    panel.focus({ preventScroll: true });
+  });
+  $('clear-copy').addEventListener('click', () => clearCopy('file-status'));
+  $('clear-copy-top').addEventListener('click', () => {
+    $<HTMLDetailsElement>('privacy').open = false;
+    clearCopy('file-status');
+  });
 
   // Step 2
   $('to-3').addEventListener('click', () => {
@@ -1018,9 +1107,8 @@ function setupStatic() {
   setComfort(store('comfort', false));
   comfort.addEventListener('click', () => setComfort(comfort.getAttribute('aria-pressed') !== 'true'));
 
-  // A dark page only when someone asks for it, remembered on this device.
-  // Reading settings: a dark background, an easy-reading font and calm colours, each remembered on this device.
-  for (const [id, cls, key] of [['theme', 'dark', 'dark'], ['dys-font', 'dys-font', 'dysFont'], ['calm', 'calm', 'calm']] as const) {
+  // Reading settings: an easy-reading font and calm colours, each remembered on this device.
+  for (const [id, cls, key] of [['dys-font', 'dys-font', 'dysFont'], ['calm', 'calm', 'calm']] as const) {
     const box = $<HTMLInputElement>(id);
     const set = (on: boolean) => {
       document.documentElement.classList.toggle(cls, on);
@@ -1031,16 +1119,42 @@ function setupStatic() {
     set(store(key, false));
     box.addEventListener('change', () => set(box.checked));
   }
-  // The panel closes with Escape or a click elsewhere, and focus goes back to its button.
-  const reading = $<HTMLDetailsElement>('reading');
+  // The dark background follows the device until the visitor picks one here, and then their pick is remembered.
+  // The styles follow the device on their own too, so a dark device never shows a paper page while the script loads.
+  const darkDevice = matchMedia('(prefers-color-scheme: dark)');
+  const themeBox = $<HTMLInputElement>('theme');
+  const picked = (): 'dark' | 'light' | null => {
+    const t = store<string | null>('theme', null);
+    if (t === 'dark' || t === 'light') return t;
+    // Before this setting followed the device, a dark page was only ever saved when someone turned it on.
+    return store<boolean>('dark', false) === true ? 'dark' : null;
+  };
+  const applyTheme = () => {
+    const choice = picked();
+    const dark = choice ? choice === 'dark' : darkDevice.matches;
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('light', !dark);
+    themeBox.checked = dark;
+    fitShow();
+  };
+  applyTheme();
+  darkDevice.addEventListener('change', applyTheme);
+  themeBox.addEventListener('change', () => {
+    save('theme', themeBox.checked ? 'dark' : 'light');
+    applyTheme();
+  });
+  // The panels close with Escape or a click elsewhere, and focus goes back to their button.
+  const panels = [$<HTMLDetailsElement>('reading'), $<HTMLDetailsElement>('privacy')];
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && reading.open) {
-      reading.open = false;
-      reading.querySelector('summary')!.focus();
+    for (const panel of panels) {
+      if (e.key === 'Escape' && panel.open) {
+        panel.open = false;
+        panel.querySelector('summary')!.focus();
+      }
     }
   });
   document.addEventListener('click', (e) => {
-    if (reading.open && !reading.contains(e.target as Node)) reading.open = false;
+    for (const panel of panels) if (panel.open && !panel.contains(e.target as Node)) panel.open = false;
   });
 }
 
@@ -1048,12 +1162,33 @@ function readChecked(name: string): string[] {
   return [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
 }
 function readCountries() {
+  state.countriesTouched = true;
   state.settings.countries = readChecked('country').flatMap((c) => (c === 'EU' ? ['FR'] : [c]));
   $('us-firm-q').hidden = !state.settings.countries.includes('US');
+  $('country-hint').textContent = '';
   if (state.settings.countries.length) {
     $('packs-note').textContent = PACKS_NOTE;
     $('packs-note').classList.remove('error');
   }
+  renderCoverageWarn();
+}
+
+// Where the copy will run, read from its own words: a currency, a regulator or a product sold in one market.
+// It is only ever a guess, said as one, and never overrides a country the person picked for this copy.
+const regionOf = (code: string) => (COUNTRY_PACKS[code]?.includes('eu-mica') ? 'EU' : code);
+function guessCountries() {
+  const hint = $('country-hint');
+  hint.textContent = '';
+  if (state.countriesTouched) return;
+  const offered = new Set(REGIONS.map(([code]) => code));
+  const guess = guessMarkets(state.text).filter((c) => offered.has(c));
+  if (!guess.length) return;
+  const now = state.settings.countries.map(regionOf);
+  if (guess.some((c) => now.includes(c))) return;
+  state.settings.countries = guess.map((c) => (c === 'EU' ? 'FR' : c));
+  syncSettingsForm();
+  const names = listAnd(guess.map((c) => (c === 'EU' ? 'the European Union' : countryLabel(c))));
+  hint.textContent = `Guessed from your copy: ${names}. Change it if that is wrong.`;
 }
 
 function syncSettingsForm() {
@@ -1109,6 +1244,8 @@ function toStep2() {
     syncSettingsForm();
     $('product-hint').textContent = state.settings.products.length ? 'Picked from your words. Change it if that is wrong.' : PRODUCT_NONE;
   }
+  if (!SAMPLES.some((s) => s.id === state.docId)) guessCountries();
+  renderCoverageWarn();
   goTo(2);
 }
 
@@ -1130,11 +1267,14 @@ function setDocument(id: string, title: string, text: string, hasImages: boolean
   state.title = title;
   state.hasImages = hasImages;
   state.productsTouched = false;
+  state.countriesTouched = false;
   if (settings) state.settings = { ...settings, countries: [...settings.countries], excludedCountries: [...settings.excludedCountries], channels: [...settings.channels] };
   setText(text);
   $<HTMLTextAreaElement>('editor').value = text;
+  $('clear-copy').hidden = !text;
   fitEditor();
   syncSettingsForm();
+  renderLongNotes();
 }
 
 // The paste box grows with its text, up to the cap set in the styles, then scrolls.
@@ -1156,22 +1296,55 @@ function loadSample(id: string) {
 
 async function readFile(file: File) {
   const status = $('file-status');
+  status.classList.remove('error');
   status.textContent = `Reading ${file.name} on your device...`;
-  if (/\.json$/i.test(file.name)) {
-    status.textContent = openHandoff(await file.text())
-      ? `Opened ${file.name}, the copy and its sign-off record.`
-      : 'That is not a FairPromo sign-off file. Ask the person who sent it to save it again from the Sign-off step.';
-    return;
-  }
   try {
+    if (/\.json$/i.test(file.name)) {
+      if (openHandoff(await file.text())) {
+        status.textContent = `Opened ${file.name}, the copy and its sign-off record.`;
+        return;
+      }
+      throw new ReadError('That is not a FairPromo sign-off file. Ask the person who sent it to save it again from the Sign-off step.');
+    }
     const parsed = await parseFile(file);
-    if (!parsed.text.trim()) throw new Error('No text was found in that file. If it is a scanned PDF, its text is a picture FairPromo cannot read.');
+    if (!parsed.text.trim()) throw new ReadError('No text was found in that file. If it is a scanned PDF, its text is a picture FairPromo cannot read. Paste the text instead.');
     state.typeTouched = false;
     setDocument(`file:${file.name}`, file.name, parsed.text, parsed.hasImages);
     status.textContent = `Read ${file.name}. Nothing was uploaded. The text is in the box above. Select Next when it looks right.`;
-  } catch (e) {
-    status.textContent = (e as Error).message;
+  } catch (e: unknown) {
+    // Only FairPromo's own words reach the page. A library's error, such as a broken PDF, gets a plain message.
+    status.textContent = e instanceof ReadError ? e.message : "We couldn't read that file. Try another file or paste the text.";
+    status.classList.add('error');
   }
+}
+
+// Clearing takes the copy, its fixes and its answers out of this tab. Sign-off records stay until deleted on step 4.
+function clearCopy(statusId: string) {
+  if (state.editing) {
+    state.editing = false;
+    $('editor2').hidden = true;
+    $('doc').hidden = false;
+    $('doc-hint').hidden = false;
+    $('edit').replaceChildren('Edit', h('span', { class: 'visually-hidden' }, ' your copy'));
+  }
+  ai = null;
+  state.typeTouched = false;
+  state.typeNeeded = false;
+  setDocument('custom', 'Your copy', '', false, SAMPLES.some((x) => x.id === state.docId) ? DEFAULT_SETTINGS : undefined);
+  state.reached = 1;
+  try {
+    sessionStorage.removeItem('fairpromo:work');
+  } catch {
+    // Storage can be blocked. Nothing was kept, so there is nothing to clear.
+  }
+  $('file-status').textContent = '';
+  $('file-status').classList.remove('error');
+  $('type-hint').textContent = '';
+  $('country-hint').textContent = '';
+  history.replaceState({ step: 1 }, '');
+  goTo(1, false, false);
+  $(statusId).textContent = 'Cleared. Your copy is no longer kept in this browser tab.';
+  $('editor').focus();
 }
 
 // Editing starts from the copy with your fixes in it, so nothing you did is lost.
@@ -1283,20 +1456,28 @@ function looksEnglish(text: string): boolean {
 
 function renderHead() {
   const eff = effectiveReport();
-  const n = eff.findings.length;
-  const done = eff.findings.filter(isFixed).length;
+  // Counted in cards, as the list shows them: the same words flagged many times are one thing to fix.
+  const cards = cardsOf(ordered(eff.findings));
+  const n = cards.length;
+  const done = cards.filter((c) => c.every(isFixed)).length;
   const left = n - done + raisedByFixes().length;
-  const byHand = eff.findings.filter((f) => isFixed(f) && f.alsoCheck).length;
-  const serious = eff.findings.filter((f) => f.severity !== 'low').length;
+  const byHand = cards.filter((c) => c.every(isFixed) && c[0]!.alsoCheck).length;
+  const serious = cards.filter((c) => c[0]!.severity !== 'low').length;
+  const gaps = reportGaps();
+  const partial = notFullyChecked();
   $('s3-h').textContent =
     n === 0
-      ? report.notCovered.length
-        ? 'Not fully checked. Read what was left out first.'
+      ? partial
+        ? gaps.length
+          ? `Not fully checked: FairPromo has ${gapWords(gaps)}`
+          : 'Not fully checked. Read what was left out first.'
         : 'No issues found by FairPromo'
       : left === 0
-        ? byHand
-          ? `All ${n} fixed. Check ${byHand} by hand, then send for review.`
-          : `All ${n} fixed. Ready for review.`
+        ? partial
+          ? `All ${n} fixed, but not fully checked`
+          : byHand
+            ? `All ${n} fixed. Check ${byHand} by hand, then send for review.`
+            : `All ${n} fixed. Ready for review.`
         : done || left !== n
           ? `${left} left to fix`
           : serious === 0
@@ -1350,14 +1531,15 @@ function renderHead() {
   // Say plainly what was not checked, so a clean result is never read as a clean bill of health.
   const crypto = /\b(?:crypto\w*|bitcoin|BTC|ethereum|ETH|solana|SOL|tokens?|stablecoins?|memecoins?|altcoins?|DeFi|staking)\b/i.test(state.text);
   // The engine names places and products with no rules. The notes below add what each pack leaves out.
-  const gaps: string[] = [...report.notCovered];
+  const notes: string[] = [...report.notCovered];
   const has = (code: string) => state.settings.countries.includes(code);
-  if (crypto && has('US')) gaps.push('FairPromo has no crypto-specific US rules yet. Only the general SEC and FINRA rules ran on the crypto claims.');
+  if (crypto && has('US')) notes.push('FairPromo has no crypto-specific US rules yet. Only the general SEC and FINRA rules ran on the crypto claims.');
   const fund = /\b(?:funds?|ETFs?|unit\s+trusts?)\b/i.test(state.text);
-  if (has('HK') && !crypto && !fund && report.products.includes('investments')) gaps.push('The Hong Kong pack covers funds and crypto platforms only, so other products were not checked.');
-  if (has('CA') && !crypto && report.products.includes('investments')) gaps.push('The Canada pack uses the mutual fund dealer rules, so rules for investment dealers were not checked.');
-  $('coverage-note').hidden = gaps.length === 0;
-  $('coverage-note').textContent = gaps.join(' ');
+  if (has('HK') && !crypto && !fund && report.products.includes('investments')) notes.push('The Hong Kong pack covers funds and crypto platforms only, so other products were not checked.');
+  if (has('CA') && !crypto && report.products.includes('investments')) notes.push('The Canada pack uses the mutual fund dealer rules, so rules for investment dealers were not checked.');
+  $('coverage-note').hidden = notes.length === 0;
+  $('coverage-note').replaceChildren(...(notes.length ? [h('strong', {}, partial ? 'Not fully checked. ' : 'Not checked. '), notes.join(' ')] : []));
+  renderLongNotes();
 }
 
 const shownAdded = new Set<string>();
@@ -1456,16 +1638,43 @@ function renderDoc() {
   });
 }
 
+// The same rule flagging the same words more than once shows as one card with a count, so a long paste
+// never becomes a wall of repeated cards. Each place is still marked in the copy, and a fix on the card
+// applies to every place. groupOf maps each finding to its card; groups holds each card's findings.
+let groupOf = new Map<string, string>();
+let groups = new Map<string, Finding[]>();
+function cardsOf(items: Finding[]): Finding[][] {
+  const byWords = new Map<string, Finding[]>();
+  for (const f of items) {
+    const id = isInline(f) && !f.ai ? `${f.ruleId}|${norm(f.match)}` : keyOf(f);
+    const list = byWords.get(id) ?? [];
+    list.push(f);
+    byWords.set(id, list);
+  }
+  return [...byWords.values()];
+}
+function buildGroups(items: Finding[]) {
+  groupOf = new Map();
+  groups = new Map();
+  for (const members of cardsOf(items)) {
+    const card = keyOf(members[0]!);
+    groups.set(card, members);
+    for (const m of members) groupOf.set(keyOf(m), card);
+  }
+}
+const cardKey = (key: string) => groupOf.get(key) ?? key;
+
 // After a fix, the next open problem opens, so the writer never has to hunt for what is next.
 function openNext(after: string) {
   const items = ordered(activeFindings());
   const i = items.findIndex((f) => keyOf(f) === after);
-  const next = [...items.slice(i + 1), ...items.slice(0, i)].find((f) => !isFixed(f));
+  const next = [...items.slice(i + 1), ...items.slice(0, i)].find((f) => !isFixed(f) && cardKey(keyOf(f)) !== cardKey(after));
   if (next) openItem(keyOf(next));
   else $('s3-h').focus();
 }
 
 function openItem(key: string) {
+  key = cardKey(key);
   document.querySelectorAll<HTMLDetailsElement>('.item[open]').forEach((d) => {
     if (d.dataset.key !== key) d.open = false;
   });
@@ -1485,7 +1694,21 @@ function renderChecklist() {
     : eff.findings.some((f) => f.severity !== 'low')
       ? 'Fix these, in this order'
       : 'Check these';
-  if (!eff.findings.length) {
+  if (!eff.findings.length && notFullyChecked()) {
+    list.replaceChildren(
+      h(
+        'div',
+        { class: 'all-clear partial' },
+        icon(SEV.medium.shape, 'icon', true),
+        h(
+          'div',
+          {},
+          h('p', {}, h('strong', {}, 'Not fully checked.'), ` ${gapSentence()}`),
+          h('p', {}, `${rulesRun()} general ${rulesRun() === 1 ? 'rule' : 'rules'} ran on this copy. A qualified compliance professional needs to check it against the rules for this market and product before it goes out.`),
+        ),
+      ),
+    );
+  } else if (!eff.findings.length) {
     list.replaceChildren(
       h(
         'div',
@@ -1494,15 +1717,17 @@ function renderChecklist() {
         h(
           'div',
           {},
-          h('p', {}, h('strong', {}, report.notCovered.length ? 'Nothing found in the rules that ran. Read the note above on what was not checked.' : 'No issues found by FairPromo in the rule packs that ran.')),
+          h('p', {}, h('strong', {}, 'No issues found by FairPromo in the rule packs that ran.')),
           h('p', {}, 'FairPromo looks for the common reasons copy gets struck. It does not judge every claim, and this is not the same as compliant. A qualified compliance professional still needs to review it.'),
         ),
       ),
     );
   } else {
     const items = ordered(eff.findings);
-    if (!state.open || !items.some((f) => keyOf(f) === state.open)) state.open = keyOf(items[0]!);
-    list.replaceChildren(...items.map(item));
+    buildGroups(items);
+    const open = state.open ? cardKey(state.open) : undefined;
+    state.open = open && groups.has(open) ? open : keyOf(items[0]!);
+    list.replaceChildren(...[...groups.values()].map((members) => item(members[0]!, members)));
   }
 
   // A fix can raise something new, such as a warning that now sits too low. Say so, never hide it.
@@ -1544,21 +1769,34 @@ function renderChecklist() {
   );
 }
 
-function item(f: Finding): HTMLElement {
+function item(f: Finding, members: Finding[] = [f]): HTMLElement {
   const key = keyOf(f);
+  const keys = members.map(keyOf);
+  const many = members.length > 1;
   const lines = splitLines(state.text);
   const rewrite = state.rewrites[key];
-  const done = isFixed(f);
-  const acted = actedOn(f);
+  const done = members.every(isFixed);
+  const acted = members.some(actedOn);
   const stuck = acted && !done;
   const sev = SEV[f.severity];
-  const where = f.missing ? 'Missing from the whole piece' : f.line >= 0 ? `Line ${lineNo(f.line)}` : 'The whole piece';
+  const lineList = (ms: Finding[]) => {
+    const nums = [...new Set(ms.map((m) => lineNo(m.line)))];
+    return nums.length > 6 ? `${nums.slice(0, 5).join(', ')} and ${nums.length - 5} more` : listAnd(nums.map(String));
+  };
+  const where = f.missing ? 'Missing from the whole piece' : f.line >= 0 ? (many ? `Lines ${lineList(members)}` : `Line ${lineNo(f.line)}`) : 'The whole piece';
   const status = done ? (state.added[key] ? 'Added' : rewrite !== undefined ? 'Rewritten' : 'Fixed') : stuck ? 'Still flagged' : sev.word;
   const refresh = () => {
     state.open = key;
     renderResults();
-    if (isFixed(f)) openNext(key);
+    if (members.every(isFixed)) openNext(key);
     else openItem(key);
+  };
+  // A swap of prescribed wording replaces the rest of each sentence it is in.
+  const swapAll = (text: string) => {
+    for (const m of members) {
+      rewriteEnds[keyOf(m)] = sentenceEnd(splitLines(state.text)[m.line] ?? '', m.end);
+      state.rewrites[keyOf(m)] = text;
+    }
   };
 
   const body = h(
@@ -1575,7 +1813,7 @@ function item(f: Finding): HTMLElement {
       ? h('div', { class: 'note' },
           h('p', {}, `Someone on this device marked this wording as approved by compliance on ${approvalFor(f)!.date}. Check that is still true for this piece.`),
           h('button', { type: 'button', class: 'button ghost small', onclick: () => {
-            state.dismissed[key] = `${APPROVED_REASON} (marked on ${approvalFor(f)!.date})`;
+            for (const k of keys) state.dismissed[k] = `${APPROVED_REASON} (marked on ${approvalFor(f)!.date})`;
             renderResults();
             openNextAfterDismiss(key);
           } }, 'Skip it, it is approved'))
@@ -1583,7 +1821,8 @@ function item(f: Finding): HTMLElement {
     f.ai
       ? h('p', { class: 'note ai-note' }, h('strong', {}, `Found by the AI second read (${f.ai.provider}). `), f.ai.why, ' An AI can be wrong, so check this one yourself.')
       : null,
-    f.line >= 0 && !f.missing ? h('p', { class: 'quote' }, h('span', { class: 'visually-hidden' }, `${where}: `), lines[f.line] ?? f.match) : null,
+    f.line >= 0 && !f.missing ? h('p', { class: 'quote' }, h('span', { class: 'visually-hidden' }, `${many ? `Line ${lineNo(f.line)}` : where}: `), lines[f.line] ?? f.match) : null,
+    many ? h('p', { class: 'note repeat-note' }, `The same words are flagged ${members.length} times, on lines ${lineList(members)}. Each one is marked in your copy, and a fix here changes them all.`) : null,
     h('h3', {}, 'The fix'),
     h('p', {}, f.suggestion),
     rewrite !== undefined ? h('p', { class: 'add-text' }, h('strong', {}, 'Your rewrite: '), rewrite || '(delete these words)') : null,
@@ -1603,9 +1842,7 @@ function item(f: Finding): HTMLElement {
           'div',
           { class: 'item-actions' },
           h('button', { type: 'button', class: 'button primary small', onclick: () => {
-            const line = splitLines(state.text)[f.line] ?? '';
-            rewriteEnds[key] = sentenceEnd(line, f.end);
-            state.rewrites[key] = '';
+            swapAll('');
             refresh();
           } }, icon(ICONS.check), 'Take it out for me'),
         ),
@@ -1622,9 +1859,7 @@ function item(f: Finding): HTMLElement {
           'div',
           { class: 'item-actions' },
           h('button', { type: 'button', class: 'button primary small', onclick: () => {
-            const line = splitLines(state.text)[f.line] ?? '';
-            rewriteEnds[key] = sentenceEnd(line, f.end);
-            state.rewrites[key] = f.insert ?? '';
+            swapAll(f.insert ?? '');
             refresh();
           } }, icon(ICONS.check), 'Swap it in for me'),
           h('button', { type: 'button', class: 'button secondary small', onclick: (e: Event) => copyText(f.insert ?? '', e.currentTarget as HTMLButtonElement, 'Copy text') }, icon(ICONS.copy), 'Copy text'),
@@ -1657,11 +1892,13 @@ function item(f: Finding): HTMLElement {
   // Each card has the same buttons, so hidden words tell a screen reader user which finding each one is for.
   const about = () => h('span', { class: 'visually-hidden' }, isInline(f) ? `: \u201C${f.match}\u201D` : `: ${f.title}`);
   if (isInline(f)) {
-    actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words', about()));
+    actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh, members) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words', about()));
     if (rewrite !== undefined) {
       actions.append(h('button', { type: 'button', class: 'button ghost small', onclick: () => {
-        delete state.rewrites[key];
-        delete rewriteEnds[key];
+        for (const k of keys) {
+          delete state.rewrites[k];
+          delete rewriteEnds[k];
+        }
         refresh();
       } }, 'Undo rewrite', about()));
     }
@@ -1680,7 +1917,7 @@ function item(f: Finding): HTMLElement {
     h('label', { for: selectId }, 'Why is it not an issue?'),
     select,
     h('button', { type: 'button', class: 'button ghost small', onclick: () => {
-      state.dismissed[key] = select.value;
+      for (const k of keys) state.dismissed[k] = select.value;
       if (select.value === APPROVED_REASON && isInline(f) && !approvalFor(f)) {
         approved = [...approved, { ruleId: f.ruleId, words: norm(f.match), date: new Date().toISOString().slice(0, 10) }];
         save('approved', approved);
@@ -1745,6 +1982,7 @@ function item(f: Finding): HTMLElement {
         h('span', { class: 'item-plain' }, ...keepHyphens(f.plain)),
         f.ai ? h('span', { class: 'ai-tag' }, 'AI read') : null,
         isInline(f) && f.match.trim() ? h('span', { class: 'item-quote' }, `“${f.match.trim().length > 48 ? `${f.match.trim().slice(0, 46).trimEnd()}…` : f.match.trim()}”`) : null,
+        many ? h('span', { class: 'count-tag' }, h('span', { class: 'visually-hidden' }, ', found '), `${members.length} times`) : null,
       ),
       h('span', { class: `status-word ${done ? 'ok' : stuck ? 'sev-should' : `sev-${sev.cls}`}` }, h('span', { class: 'visually-hidden' }, ', '), status),
     ),
@@ -1758,14 +1996,14 @@ function item(f: Finding): HTMLElement {
 
 function openNextAfterDismiss(key: string) {
   const items = ordered(activeFindings());
-  const next = items.find((f) => keyOf(f) !== key && !isFixed(f));
+  const next = items.find((f) => cardKey(keyOf(f)) !== cardKey(key) && !isFixed(f));
   renderResults();
   void renderSignoff();
   if (next) openItem(keyOf(next));
   else $('s3-h').focus();
 }
 
-function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
+function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: Finding[] = [f]) {
   const key = keyOf(f);
   if (body.querySelector('.rewrite')) return;
   const id = `rw-${key.replace(/[^a-z0-9]/gi, '-')}`;
@@ -1783,7 +2021,7 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
   const box = h(
     'div',
     { class: 'rewrite' },
-    h('label', { for: id }, `Replace "${f.match}" with:`),
+    h('label', { for: id }, members.length > 1 ? `Replace "${f.match}" in all ${members.length} places with:` : `Replace "${f.match}" with:`),
     area,
     preview,
     same,
@@ -1805,7 +2043,7 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
           area.focus();
           return;
         }
-        state.rewrites[key] = value;
+        for (const m of members) state.rewrites[keyOf(m)] = value;
         done();
       } }, 'Save rewrite'),
       h('button', { type: 'button', class: 'button ghost small', onclick: () => {
@@ -1916,6 +2154,9 @@ async function renderSignoff() {
   openNote.textContent = cleared
     ? `Signed off with ${items} still open in FairPromo. The reasons each reviewer gave are in the record.`
     : `${items[0]!.toUpperCase()}${items.slice(1)} ${openMust === 1 ? 'is' : 'are'} still open in FairPromo. To approve anyway, give your reason in Comments. It goes into the record.`;
+
+  $('coverage-note-4').hidden = !notFullyChecked();
+  $('coverage-note-4').replaceChildren(...(notFullyChecked() ? [h('strong', {}, 'Not fully checked. '), `${gapSentence()} Approving here does not cover the rules FairPromo does not have.`] : []));
 
   document.querySelector('label[for="comments"]')!.textContent = openMust > 0 && !cleared
     ? 'Comments (needed if you approve with must-fix items open)'
@@ -2117,6 +2358,7 @@ interface Work {
   settings: CheckSettings;
   typeTouched: boolean;
   productsTouched?: boolean;
+  countriesTouched?: boolean;
   dismissed: Record<string, string>;
   rewrites: Record<string, string>;
   rewriteEnds: Record<string, number>;
@@ -2126,8 +2368,8 @@ interface Work {
 }
 let restoring = false;
 function work(): Work {
-  const { docId, title, text, hasImages, settings, typeTouched, productsTouched, dismissed, rewrites, added, step, reached } = state;
-  return { docId, title, text, hasImages, settings, typeTouched, productsTouched, dismissed, rewrites, rewriteEnds: { ...rewriteEnds }, added, step, reached };
+  const { docId, title, text, hasImages, settings, typeTouched, productsTouched, countriesTouched, dismissed, rewrites, added, step, reached } = state;
+  return { docId, title, text, hasImages, settings, typeTouched, productsTouched, countriesTouched, dismissed, rewrites, rewriteEnds: { ...rewriteEnds }, added, step, reached };
 }
 function keepWork() {
   if (restoring) return;
@@ -2144,6 +2386,7 @@ function applyWork(w: Partial<Work>): boolean {
   setDocument(String(w.docId ?? 'custom'), String(w.title ?? 'Your copy'), w.text, !!w.hasImages, w.settings && Array.isArray(w.settings.countries) ? { ...DEFAULT_SETTINGS, ...w.settings } : undefined);
   state.typeTouched = !!w.typeTouched;
   state.productsTouched = !!w.productsTouched;
+  state.countriesTouched = !!w.countriesTouched;
   state.dismissed = { ...(w.dismissed ?? {}) };
   state.rewrites = { ...(w.rewrites ?? {}) };
   state.added = { ...(w.added ?? {}) };

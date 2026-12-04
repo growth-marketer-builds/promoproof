@@ -511,14 +511,15 @@ rules:
     fix: Remove "{match}" and give a fair view of what the customer has to repay.
 
   - id: uk-fca-credit/debt-free-claim
-    title: Promises the customer will be debt-free faster or by a date
-    plain: 'Don''t promise "debt-free faster" or by a date.'
+    title: Promises the customer will be debt-free faster, by a date or for good
+    plain: 'Don''t promise to end debts for good, faster or by a date.'
     check: promissory-language
     severity: high
     explanation: >-
       Moving debts into one loan often spreads them over a longer term, so the customer is debt-free
       later, not sooner. A promise of being debt-free faster, or by a date the terms do not support, is
-      not accurate.
+      not accurate. Nor is a promise to clear someone's debts for good: the new loan is still a debt
+      they have to repay.
     source:
       citation: FCA Handbook CONC 3.3.1R(1A)(b) and CONC 3.3.10G
       url: https://www.handbook.fca.org.uk/handbook/CONC/3/3.html
@@ -535,6 +536,7 @@ rules:
     patterns:
       - '\b(?:become\s+|be\s+|get\s+)?debt[- ]free\s+(?:faster|sooner|quicker|in\s+(?:just\s+)?(?:\d+|a|one|two|three|six|twelve|eighteen)\s+(?:months?|years?|weeks?)|by\s+(?:20\d\d|next\s+(?:year|summer|christmas)|christmas|the\s+end\s+of\s+(?:the\s+year|20\d\d|\w+)))\b'
       - '\b(?:clear|pay\s+off)\s+(?:your\s+|all\s+your\s+)?debts?\s+(?:faster|sooner|quicker)\b'
+      - '@family:debt-promise'
     fix: Remove "{match}" unless the example shows it is true, and say if the new term is longer.
 
   - id: uk-fca-credit/comparison

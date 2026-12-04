@@ -76,6 +76,7 @@ rules:
       - '\b(?:the\s+)?safest\s+(?:\w+\s+){0,2}(?:way|route|place|option|choice|bet|home|investment|platform|exchange|app|fund|entry|on-?ramp)\b'
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '@family:loss-denial'
+      - '@family:loss-refund'
       - '@family:guaranteed-return'
     unless:
       - '\b(?:not|never|no)\s+(?:a\s+|any\s+)?guarantee'
@@ -160,6 +161,7 @@ rules:
       - '\b(?:spots?|places?|seats?|slots?|allocations?|spaces?|whitelist(?:\s+spots?)?)\s+(?:are\s+|is\s+)?(?:filling\s+(?:up\s+)?(?:fast|quickly)|going\s+fast|running\s+out|almost\s+gone|nearly\s+gone|selling\s+out)\b|\b(?:filling\s+up|going|selling)\s+fast\b|\bonly\s+(?:\d+|one|two|three|four|five|a\s+(?:few|handful\s+of))\s+(?:days?|hours?|spots?|places?|seats?|slots?)\s+(?:left|remaining|to\s+go)\b|\bape\s+in(?:\s+before\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?)?\b|\bbefore\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?\b|\b(?:ends|closes|expires)\s+in\s+(?:\d+|one|two|three)\s+(?:days?|hours?)\b|\bclock\s+is\s+ticking\b'
       - '@family:urgency'
       - '@family:deadline-pressure'
+      - '@family:crowd-pressure'
     fix: Remove "{match}". Give people the facts and let them decide in their own time.
 
   - id: uae/va-call-to-buy
@@ -574,6 +576,7 @@ rules:
       - '\b(?:double|extra|bonus|boosted)\s+(?:staking\s+)?(?:rewards?|tokens?|coins?|APY|yield)\b|\b\d{1,3}\s*(?:%|percent)\s+extra\s+(?:tokens?|coins?|rewards?)\b'
       - '\byou\s+(?:both|each)\s+(?:get|earn|receive|bag|grab|pocket|score|win)\b|\bboth\s+of\s+you\s+(?:get|earn|receive)\b|\b(?:refer|invite|bring)\s+(?:a\s+|your\s+|one\s+|two\s+|three\s+|\d+\s+)?(?:mates?|friends?|pals?|buddies|family(?:\s+members?)?|someone)\b[^.!?\n]{0,60}?\b(?:get|earn|receive|bag|grab|pocket|score|win|bonus|reward)\w*|\bfor\s+(?:every|each)\s+(?:\w+\s+)?(?:friend|mate|pal|person|buddy|referral)\s+(?:you\s+)?(?:refer|invite|bring)\w*\b|\b(?:every|each)\s+(?:friend|mate|pal)\s+(?:who|that)\s+(?:signs?\s+up|joins?|registers?|trades?)\b|\breferral\s+(?:codes?|links?|bonus(?:es)?|rewards?|scheme|programmes?|programs?)\b'
       - '@family:referral-reward'
+      - '@family:invest-bonus'
     unlessAnywhere:
       - '(?<!\bnot\s(?:yet\s)?)\b(?:cleared|confirmed|approved)\s+(?:by|with)\s+VARA\b'
     skipIfFound: [uae/va-incentive-not-cleared]

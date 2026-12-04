@@ -15,8 +15,9 @@ See what compliance would likely flag in your financial marketing copy, before y
 - **Tested on ads written without sight of the rules:** 256 ads, posts, emails and scripts, a fresh set for every market, written by AI reviewers who never saw the rules, with 462 problems planted in them. Each gap they found was fixed at its root, and the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. [How it was tested](docs/results.md).
 
 It never says copy is "compliant". It says "no issues found by FairPromo", because the final call is
-always a human's. It is free to use at work under the [PolyForm Shield licence](LICENSE), which only
-rules out selling a competing product.
+always a human's. When it has no rules for the market and product you chose, such as UK savings or US
+payments, it says "Not fully checked" instead, before and after the check. It is free to use at work
+under the [PolyForm Shield licence](LICENSE), which only rules out selling a competing product.
 
 **What this is, and what it isn't.** A fast first pass that catches the common reasons copy gets
 struck, before it reaches your compliance team. It is not a full compliance review and it will miss
@@ -60,7 +61,7 @@ It takes about two minutes, on a phone or a laptop. There is **nothing to instal
    link to the rule. Most have a **one-click fix**. When you are done, press **Download edits for Word**
    to send your compliance team a file with tracked changes.
 
-Everything runs in your browser. **Nothing you paste or upload leaves the page**, unless you choose the optional AI second read with your own key.
+Everything runs in your browser. **Nothing you paste or upload leaves the page**, unless you choose the optional AI second read with your own key. Your copy is kept in that browser tab until you clear it or close the tab, and **Clear my copy** takes it out straight away.
 
 To run it on your own machine:
 

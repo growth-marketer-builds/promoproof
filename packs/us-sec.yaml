@@ -64,6 +64,7 @@ rules:
       - '@family:gains-anecdote'
       - '@family:certain-forecast'
       - '@family:loss-denial'
+      - '@family:loss-refund'
       - '@family:ease'
       - '@family:deposit-comparison'
       - '@family:outcome-promise'

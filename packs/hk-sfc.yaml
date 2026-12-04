@@ -70,6 +70,7 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%[^.\n]{0,30}?\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\blike\s+clockwork\b|\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%'
       - '@family:loss-denial'
+      - '@family:loss-refund'
     unless:
       - '\bguarantee(?:d)?\s+by\s+(?!us\b|our\b)[A-Z]'
       - '\bguarantor\b'
@@ -475,6 +476,7 @@ rules:
       - '\b(?:act\s+(?:now|fast|today)|hurry|urgent(?:ly)?|last\s+chance|don(?:''|’)?t\s+miss\s+out|before\s+it(?:''|’)?s\s+too\s+late|time\s+is\s+running\s+out|now\s+or\s+never|limited[- ]time|today\s+only|ends\s+(?:tonight|soon|at\s+midnight)|call\s+now)\b'
       - '@family:urgency'
       - '@family:deadline-pressure'
+      - '@family:crowd-pressure'
     fix: Remove "{match}". Give viewers the facts and the warnings at a pace they can follow.
 
   # Virtual asset trading platforms

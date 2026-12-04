@@ -142,17 +142,31 @@ function listWords(items: string[]): string {
   return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
 }
 
+/** A place, or a place and product, that FairPromo has no rules for, so a clean result there is not a pass. */
+export interface CoverageGap {
+  /** The country code the person chose. */
+  country: string;
+  /** The market in plain words: "UK", "US", "Japan". */
+  place: string;
+  /** The products the copy promotes that the market's rules are not written for. Empty for a market with no rules. */
+  products: Product[];
+  /** none: no rules for the market at all. product: no rules for these products there, so only general checks ran. */
+  kind: 'none' | 'product';
+  /** The sentence shown to the person. */
+  note: string;
+}
+
 /**
- * Plain notes on what FairPromo could not check: a country with no rules at all, or a country whose
- * rules are written for other products. A clean result never hides one of these. A market counts as
- * covering a product when one of its packs is written for it, or when it has rules written for that
- * product alone (such as the Singapore crypto rules in a pack written for funds).
+ * What FairPromo could not check: a country with no rules at all, or a country whose rules are written
+ * for other products. A clean result never hides one of these. A market counts as covering a product
+ * when one of its packs is written for it, or when it has rules written for that product alone (such
+ * as the Singapore crypto rules in a pack written for funds). The packs are the ones that run.
  */
-function notCoveredNotes(packs: RulePack[], settings: CheckSettings, products: Product[]): string[] {
-  const notes: string[] = [];
+export function coverageGaps(packs: RulePack[], settings: CheckSettings, products: Product[]): CoverageGap[] {
+  const gaps: CoverageGap[] = [];
   const seen = new Set<string>();
-  const add = (note: string) => {
-    if (!seen.has(note)) notes.push(note), seen.add(note);
+  const add = (gap: CoverageGap) => {
+    if (!seen.has(gap.note)) gaps.push(gap), seen.add(gap.note);
   };
   const productWords = listWords(products.map((p) => PRODUCT_LABELS[p]));
   const wanted = (list: Product[] | undefined) => !!list?.some((x) => products.includes(x));
@@ -160,7 +174,7 @@ function notCoveredNotes(packs: RulePack[], settings: CheckSettings, products: P
     const code = country.toUpperCase();
     const ids = COUNTRY_PACKS[code];
     if (!ids) {
-      add(`FairPromo has no rules for ${countryLabel(code)} yet, so nothing was checked against its rules.`);
+      add({ country: code, place: countryLabel(code).replace(/^the /, ''), products: [], kind: 'none', note: `FairPromo has no rules for ${countryLabel(code)} yet, so nothing was checked against its rules.` });
       continue;
     }
     const here = packs.filter((p) => ids.includes(p.id));
@@ -173,12 +187,32 @@ function notCoveredNotes(packs: RulePack[], settings: CheckSettings, products: P
     const place = PACK_PLACES[here[0]!.id] ?? countryLabel(code);
     // Packs here with at least one rule that still runs for this copy, general or shared with these products.
     const running = here.filter((pack) => pack.rules.some((r) => !r.products || wanted(r.products)));
-    if (running.length) {
-      const covers = listWords([...new Set(running.flatMap((p) => p.products ?? []))].map((p) => PRODUCT_LABELS[p]));
-      add(`FairPromo's ${place} rules are written for ${covers}. This copy looks like ${productWords}, so only a few general ${place} checks ran.`);
-    } else add(`FairPromo has no ${place} rules for ${productWords} yet, so this copy was not checked against them.`);
+    const note = running.length
+      ? `FairPromo's ${place} rules are written for ${listWords([...new Set(running.flatMap((p) => p.products ?? []))].map((p) => PRODUCT_LABELS[p]))}. This copy looks like ${productWords}, so only a few general ${place} checks ran.`
+      : `FairPromo has no ${place} rules for ${productWords} yet, so this copy was not checked against them.`;
+    add({ country: code, place, products: [...products], kind: 'product', note });
   }
-  return notes;
+  return gaps;
+}
+
+/**
+ * Markets the copy itself points to: a currency, a regulator or a product only sold there. Used to
+ * guess where copy will run when the person has not said, and always shown as a guess they can change.
+ * Only clear signals count, so a plain "$KORA" ticker or a passing word is not read as a market.
+ */
+const MARKET_CUES: [string, RegExp][] = [
+  ['GB', /£\s?\d|\bGBP\b|\bFCA\b|\bFSCS\b|\bFinancial Ombudsman\b|\b(?:stocks and shares|cash|lifetime|junior) ISAs?\b|\bSIPPs?\b|\bHMRC\b/i],
+  ['US', /(?<![A-Za-z])\$\s?\d|\bUSD\b|\bUS\$|\bSEC\b|\bFINRA\b|\bSIPC\b|\bFDIC\b|\b401\(?k\)?|\bRoth IRA\b|\bNasdaq\b|\bNYSE\b/],
+  ['AU', /\bA\$|\bAUD\b|\bASIC\b|\bAFSL\b|\bAFCA\b|\bsuperannuation\b|\bASX\b/],
+  ['CA', /\bC\$|\bCAD\b|\bCIRO\b|\bIIROC\b|\bTFSAs?\b|\bRRSPs?\b|\bCIPF\b|\bTSX\b/],
+  ['SG', /\bS\$|\bSGD\b|\bMAS\b|\bCPF\b|\bSGX\b/],
+  ['HK', /\bHK\$|\bHKD\b|\bSFC\b|\bHKMA\b|\bHKEX\b/],
+  ['EU', /€\s?\d|\d\s?€|\bEUR\b|\bMiCA\b|\bESMA\b|\bBaFin\b|\bCySEC\b|\bUCITS\b/],
+  ['AE', /\bAED\b|\bVARA\b|\bDFSA\b|\bFSRA\b|\bADGM\b|\bdirhams?\b/i],
+  ['SA', /\bSAR\b|\bSR\s?\d|\briyals?\b|\bTadawul\b|\bCapital Market Authority\b/i],
+];
+export function guessMarkets(text: string): string[] {
+  return MARKET_CUES.filter(([, cue]) => cue.test(text)).map(([code]) => code);
 }
 
 export function finding(rule: Rule, line: number, start: number, end: number, match: string): Finding {
@@ -324,7 +358,7 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
   const counts: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
   for (const f of findings) counts[f.severity]++;
   const total = findings.length;
-  const notCovered = notCoveredNotes(packs, settings, products);
+  const notCovered = coverageGaps(packs, settings, products).map((g) => g.note);
   // The credit rules are for loans, cards and similar. Mortgages have their own rules, not checked yet.
   if (products.includes('credit') && re(String.raw`\b(?:re)?mortgages?\b|\b(?:secured\s+(?:on|against)|borrow\w*[^.\n]{0,60}\bagainst)\s+your\s+(?:home|property|house)\b|\bequity\s+release\b`).test(text))
     notCovered.push(
@@ -335,7 +369,7 @@ export function check(text: string, allPacks: RulePack[], settings: CheckSetting
   const summary =
     total === 0
       ? notCovered.length
-        ? 'No issues found in the rules that ran, but some of this copy could not be checked. See what was not checked.'
+        ? 'Not fully checked. Some of this copy could not be checked against the rules for its market and product. See what was not checked.'
         : 'No issues found by FairPromo in the packs that ran.'
       : `FairPromo found ${total} possible issue${total === 1 ? '' : 's'}: ${counts.high} high, ${counts.medium} medium and ${counts.low} low.`;
 

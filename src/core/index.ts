@@ -1,5 +1,6 @@
 export * from './types.js';
-export { check, packsForCountries, splitLines, countryLabel, insertAfterLine, longDate, detectProducts, effectiveProducts, ruleApplies, DISCLAIMER, COUNTRY_PACKS, ALWAYS_PACKS } from './engine.js';
+export { check, coverageGaps, guessMarkets, packsForCountries, splitLines, countryLabel, insertAfterLine, longDate, detectProducts, effectiveProducts, ruleApplies, DISCLAIMER, COUNTRY_PACKS, ALWAYS_PACKS } from './engine.js';
+export type { CoverageGap } from './engine.js';
 export { readability } from './readability.js';
 export { PACKS, packIds } from './packs.js';
 export { applyFixes, keepRevisions } from './fixes.js';

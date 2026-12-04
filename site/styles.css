@@ -91,7 +91,10 @@
   color-scheme: light;
 }
 
-/* The paper page is the design everyone sees first. A dark page is a choice in the footer, never automatic. */
+/*
+  The dark page follows the device until the visitor picks one in Reading settings. The script sets .dark or
+  .light from that pick; before it runs, the media query below follows the device, so nothing flashes.
+*/
 :root.dark {
   --shell: #15171b;
   --shell-ink: #ece8df;
@@ -126,6 +129,44 @@
   /* A thin lighter edge, so the same plum tile still stands out on the dark page. */
   --logo-edge: #8a5a90;
   color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --shell: #15171b;
+    --shell-ink: #ece8df;
+    --shell-soft: #b8b2a5;
+    --ground: #15171b;
+    --surface: #1b1e23;
+    --surface-2: #23272d;
+    --paper: #1f2328;
+    --ink: #ece8df;
+    --ink-2: #b8b2a5;
+    --rule: #33373e;
+    --rule-strong: #6d6a63;
+    --primary: #d8a6e0;
+    --primary-hover: #e7c6ec;
+    --primary-ink: #24092a;
+    --go: #7fd3a1;
+    --go-bg: #14301f;
+    --must: #ff9d92;
+    --must-bg: #3a1a17;
+    --should: #f2c06b;
+    --should-bg: #33270f;
+    --check: #a9c6ec;
+    --check-bg: #182a40;
+    --focus: #f2b13a;
+    --ins: #7fd3a1;
+    --del: #ff9d92;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px -10px rgb(0 0 0 / 60%);
+    /* The logo never changes colour: same plum tile, white tag and gold bars on every page. */
+    --logo-tile: #4a1d4f;
+    --logo-mark: #fff;
+    --logo-tick: #f2b233;
+    /* A thin lighter edge, so the same plum tile still stands out on the dark page. */
+    --logo-edge: #8a5a90;
+    color-scheme: dark;
+  }
 }
 
 :root.easy-read {
@@ -582,7 +623,7 @@ a.button {
 }
 
 .button.small {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   font-size: 0.9375rem;
 }
@@ -879,6 +920,12 @@ section.panel[aria-labelledby='log-h'] {
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 26px;
+}
+
+/* On phones and tablets, the two ways to start come straight after the intro, before the list of rules. */
+.hero-start {
+  grid-area: start;
+  display: none;
 }
 
 .proof {
@@ -1425,8 +1472,19 @@ section.panel[aria-labelledby='log-h'] {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas: 'title' 'lede' 'covers' 'cta' 'show' 'proof' 'for';
+    grid-template-areas: 'title' 'lede' 'start' 'covers' 'cta' 'show' 'proof' 'for';
     padding-bottom: 36px;
+  }
+  .hero-start {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-top: 20px;
+  }
+  .hero-start .button {
+    flex: 1 1 10rem;
+    min-height: 48px;
+    padding-inline: 14px;
   }
   .hero .showcase {
     margin-top: 24px;
@@ -1438,6 +1496,19 @@ section.panel[aria-labelledby='log-h'] {
   }
 }
 
+/* Tabs that do not fit on one row sit in even columns (set by the script), never with one left alone. */
+.show-tabs.cols-3,
+.show-tabs.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  column-gap: 20px;
+  justify-content: start;
+}
+
+.show-tabs.cols-2 {
+  grid-template-columns: repeat(2, max-content);
+}
+
 /* On phones the tabs wrap onto a second row, so every kind of copy is named and nothing slides. */
 @media (max-width: 560px) {
   .show-tabs {
@@ -1446,7 +1517,7 @@ section.panel[aria-labelledby='log-h'] {
   }
   .show-tab {
     flex: none;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 0 10px;
   }
 }
@@ -2062,7 +2133,7 @@ section.panel[aria-labelledby='log-h'] {
 }
 
 .item-actions select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 0.9375rem;
   max-width: 100%;
@@ -2579,7 +2650,7 @@ section.panel[aria-labelledby='log-h'] {
 }
 
 .dismiss-box select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 0.9375rem;
   max-width: 100%;
@@ -2834,6 +2905,23 @@ section.step.dropping {
   --go-bg: #1c2b22;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root.calm:not(.light) {
+    --shell: #1d1f23;
+    --ground: #1d1f23;
+    --surface: #222428;
+    --surface-2: #292c31;
+    --paper: #24272b;
+    --ink: #dcd7cd;
+    --ink-2: #b3ada2;
+    --rule: #3a3d43;
+    --must-bg: #33201e;
+    --should-bg: #2f2718;
+    --check-bg: #1f2a36;
+    --go-bg: #1c2b22;
+  }
+}
+
 /* "Step 2 of 4" above each step's heading, so nobody has to work out where they are. */
 .step-of {
   margin: 0 0 6px;
@@ -2907,4 +2995,79 @@ section.step.dropping {
     display: inline-block;
     padding-block: 6px;
   }
+}
+
+/* ---------- Privacy ---------- */
+
+/* "Private" opens a short note on where the copy is kept, with a way to clear it. */
+.privacy > summary.private {
+  font-weight: 400;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.3em;
+}
+
+.privacy > summary.private:hover {
+  color: var(--shell-ink);
+}
+
+.privacy .reading-panel {
+  gap: 8px;
+}
+
+.privacy .reading-panel p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.privacy .reading-panel .button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.kept-note {
+  margin-top: 10px;
+}
+
+.kept-note .button.link.small {
+  min-height: 24px;
+  margin-left: 4px;
+  vertical-align: baseline;
+}
+
+/* ---------- Not fully checked ---------- */
+
+/* A check with no rules for the market and product never looks like a pass: amber, a warning shape, no tick. */
+.all-clear.partial {
+  border-color: var(--should);
+  background: var(--should-bg);
+}
+
+.all-clear.partial .icon {
+  color: var(--should);
+}
+
+.coverage-warn {
+  margin: 20px 0 0;
+}
+
+/* ---------- Repeated problems ---------- */
+
+.count-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.note.repeat-note {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
 }
