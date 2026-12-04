@@ -168,7 +168,7 @@ export function approvalLogPdf(
   }
 
   write(LOG_LIMITS, 8, 'normal', 6);
-  if (pictured) write('Lines in scripts the PDF font cannot show, such as Chinese or Arabic, are printed as pictures of the text. The fingerprints are of the real text.', 8);
+  if (pictured) write('Lines in scripts the PDF font cannot show, such as Chinese or Arabic, are printed as pictures of the text, so they cannot be searched or copied here. The sign-off CSV and sign-off file hold them as text, and the fingerprints are of the real text.', 8);
   if (swapped) write('Emoji and other symbols the PDF font cannot show are printed as [symbol]. The fingerprints are of the real text.', 8);
   write(DISCLAIMER, 8);
   return doc;
