@@ -353,7 +353,7 @@ families:
     patterns:
       - '\b(?:0|zero|nil)\s?(?:%|per\s?cent\b|percent\b)\s*(?:interest|APR|p\.?a\.?|finance|rate)?[^.!?\n]{0,20}?\b(?:forever|for\s+life|for\s+ever|permanently|for\s+good|no\s+matter\s+what)\b'
       - '\b(?:forever|always|permanently|lifetime)\s+(?:0|zero)\s?(?:%|per\s?cent\b|percent\b)|\b(?:interest[- ]free|free\s+credit|zero[- ]interest)\s+(?:forever|for\s+life|for\s+good|always)\b|\b(?:never|no)\s+(?:pay\s+)?(?:any\s+)?interest\s*,?\s*(?:ever|forever|at\s+all)\b'
-      - '\bno\s+(?:fees?|interest|charges?|costs?)\s*[,.!;:-]?\s*(?:and\s+)?no\s+(?:worries|stress|hassle|catch(?:es)?|strings(?:\s+attached)?|problem|pressure)\b'
+      - '\b(?:no|zero|0%)\s+(?:fees?|interest|charges?|costs?)\s*[,.!;:-]?\s*(?:and\s+)?(?:no|zero)\s+(?:worries|stress|hassle|catch(?:es)?|strings(?:\s+attached)?|problem|pressure)\b'
       # Repaying sold as optional: "repay in your own time", "no repayment deadline".
       - '\b(?:pay|paying)\s+(?:it\s+|us\s+|them\s+)?back\s+(?:whenever|when\s+(?:ever\s+)?you\s+(?:like|want|can|fancy|feel\s+like)|in\s+your\s+own\s+time|at\s+your\s+own\s+pace|any\s?time\s+you\s+(?:like|want))\b|\brepay\s+(?:it\s+)?(?:whenever|when\s+you\s+(?:like|want|can|fancy)|in\s+your\s+own\s+time|at\s+your\s+own\s+pace|any\s?time\s+you\s+(?:like|want))\b|\bno\s+(?:fixed\s+)?(?:repayment\s+)?(?:deadline|due\s+date)s?\b|\bnever\s+(?:have|need)\s+to\s+(?:pay\s+(?:it\s+)?back|repay)\b'
 

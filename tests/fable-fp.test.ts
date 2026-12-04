@@ -205,7 +205,7 @@ describe('the right rule on the right words', () => {
 
 describe('MiCA white paper, e-money tokens and the compensation citation', () => {
   it('accepts a white paper sentence with words in between', () => {
-    const copy = 'Buy the Varnet token on Lumora.\nRead the Varnet crypto-asset white paper, published on our website, before you buy. Contact us at hello@lumora.example.';
+    const copy = 'Buy the Varnet token on Lumora.\nRead the Varnet crypto-asset white paper, published on our website, before you buy. Contact us at hello@example.com.';
     expect(rules(copy, ['FR'], { products: ['crypto'] })).not.toContain('eu-mica/white-paper-details');
   });
 

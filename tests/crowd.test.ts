@@ -224,3 +224,12 @@ describe('rule counts shown to people match the rules', () => {
     for (const id of ['covers-total', 'rule-total']) expect(html).toContain(`id="${id}">${total}</span>`);
   });
 });
+
+describe('credit sold as carefree with "zero" wording', () => {
+  it('flags "zero interest, zero stress" on credit and stays quiet on a plain zero-interest offer with terms', () => {
+    const hit = run('Spread the cost with Pellow Pay: zero interest, zero stress.', ['GB'], ['credit']).findings;
+    expect(hit.length).toBeGreaterThan(0);
+    const clean = run('Pellow Pay: 0% interest for 6 months on purchases over £100. Representative 19.9% APR (variable) after that.', ['GB'], ['credit']).findings;
+    expect(clean.some((f) => /free-credit|plays-down/.test(f.ruleId) && f.match.toLowerCase().includes('stress'))).toBe(false);
+  });
+});

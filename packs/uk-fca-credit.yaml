@@ -240,7 +240,7 @@ rules:
     title: An APR not written as "%APR"
     plain: 'Write the APR as "%APR", for example "29.9% APR".'
     check: prominence
-    severity: medium
+    severity: low
     explanation: >-
       The FCA says an APR in a promotion must be shown as "%APR". Writing "APR of 29.9%" or
       "APR: 29.9%" puts it in a different form from the one customers are used to comparing.
