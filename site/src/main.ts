@@ -994,7 +994,7 @@ function setupStatic() {
   $('signoff').addEventListener('submit', onSignoff);
   $('export-pdf').addEventListener('click', exportPdf);
   $('export-handoff').addEventListener('click', exportHandoff);
-  $('export-csv').addEventListener('click', () => download(`${fileBase()}.signoff-record.csv`, logToCsv(log()), 'text/csv'));
+  $('export-csv').addEventListener('click', () => download(`${fileBase()}.signoff-record.csv`, `\ufeff${logToCsv(log())}`, 'text/csv;charset=utf-8'));
   $('clear-log').addEventListener('click', clearLog);
 
   document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go))));
@@ -1170,7 +1170,8 @@ function toggleEdit() {
   area.hidden = !state.editing;
   $('doc').hidden = state.editing;
   $('doc-hint').hidden = state.editing;
-  $('edit').textContent = state.editing ? 'Done editing' : 'Edit';
+  // The hidden words tell a screen reader user what the button edits; sighted users see the panel heading.
+  $('edit').replaceChildren(state.editing ? 'Done editing' : 'Edit', h('span', { class: 'visually-hidden' }, ' your copy'));
   if (state.editing) {
     editStart = fixed.text;
     area.value = editStart;
@@ -1330,7 +1331,7 @@ function renderHead() {
   $('copy-fixed').hidden = fixed.text === state.text;
   $('settings-summary').replaceChildren(
     `${settingsSentence()} ${rulesRun()} of ${PACKS.reduce((n, p) => n + p.rules.length, 0)} rules apply to this copy. `,
-    h('button', { type: 'button', onclick: () => goTo(2) }, 'Change'),
+    h('button', { type: 'button', onclick: () => goTo(2) }, 'Change', h('span', { class: 'visually-hidden' }, ' these answers')),
   );
   $('image-note').hidden = !state.hasImages;
   $('lang-note').hidden = looksEnglish(state.text);
@@ -2019,7 +2020,7 @@ async function exportPdf() {
   // Every problem found in the first check, plus any an edit raised, each with what happened to it.
   const outcome = (f: Finding) =>
     keyOf(f) in state.dismissed ? `Marked not an issue. Reason: ${state.dismissed[keyOf(f)]}.` : isFixed(f) ? 'Fixed in this draft.' : 'Still open.';
-  const row = (f: Finding, out: string) => ({ title: f.title, severity: SEV[f.severity].word, source: f.source.citation, outcome: out });
+  const row = (f: Finding, out: string) => ({ title: f.title, severity: SEV[f.severity].word, source: f.source.citation, outcome: out, words: f.line >= 0 ? f.match.trim() : undefined });
   const changes = [...report.findings.map((f) => row(f, outcome(f))), ...raisedByFixes().map((f) => row(f, 'Still open. Raised by an edit.'))];
   const pdf = approvalLogPdf(log(), await verifyLog(log(), fixed.text), docTitle(), fixed.text, changes);
   download(`${fileBase()}.signoff-record.pdf`, pdf.output('arraybuffer'), 'application/pdf');

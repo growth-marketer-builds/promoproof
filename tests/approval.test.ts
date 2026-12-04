@@ -90,7 +90,8 @@ describe('approval log', () => {
     let log = await fullLog();
     log = await addApproval(log, TEXT, report, { stage: 'marketing', reviewer: '=HYPERLINK("x")', role: 'Writer, "senior"', decision: 'approve' }, at(30));
     const csv = logToCsv(log);
-    expect(csv.split('\r\n')[0]).toMatch(/^index,timestamp,stage,reviewer/);
+    expect(csv.split('\r\n')[0]).toMatch(/^Entry,Time \(UTC\),Stage,Reviewer/);
+    expect(csv).toMatch(/\r\n1,\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,Marketing,/);
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).toContain('"Writer, ""senior"""');
   });
@@ -100,5 +101,18 @@ describe('approval log', () => {
     const pdf = approvalLogPdf(log, await verifyLog(log, TEXT), 'Savings launch');
     const bytes = new Uint8Array(pdf.output('arraybuffer'));
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
+  });
+
+  it('never calls the text approved when a later reviewer asked for changes', async () => {
+    let log = await addApproval([], TEXT, report, { stage: 'marketing', reviewer: 'Łukasz Wójcik', role: 'Head of Marketing', decision: 'approve' }, at(1));
+    log = await addApproval(log, TEXT, report, { stage: 'compliance', reviewer: 'Ana Pérez', role: 'Compliance', decision: 'request-changes', comments: 'Needs the risk line.' }, at(2));
+    const out = approvalLogPdf(log, await verifyLog(log, TEXT), 'Savings launch', TEXT, [{ title: 'Risk claim', severity: 'Must fix', source: 'COBS 4.2.1R', outcome: 'Still open.', words: 'Risk-free' }]).output();
+    expect(out).toContain('Text under review');
+    expect(out).toContain('then asked for changes at Compliance');
+    expect(out).not.toContain('Approved text');
+    // A Polish name prints as plain letters, not as [symbol].
+    expect(out).toContain('Lukasz W');
+    expect(out).not.toContain('[symbol]');
+    expect(out).toContain('Words: "Risk-free"');
   });
 });

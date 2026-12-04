@@ -141,14 +141,17 @@ export function secondReadFindings(items: SecondReadItem[], text: string, report
 async function askAnthropic(key: string, model: string, system: string, user: string): Promise<string> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
   const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: typeof window !== 'undefined' });
+  // Newer Claude models think before they answer and that thinking counts toward max_tokens, so the
+  // limit leaves room for both and the list of problems is never cut off halfway.
   const res = await client.messages.create({
     model,
-    max_tokens: 4000,
+    max_tokens: 16000,
     system,
     messages: [{ role: 'user', content: user }],
     output_config: { format: { type: 'json_schema', schema: SECOND_READ_SCHEMA } },
   } as Parameters<typeof client.messages.create>[0]);
   if ('stop_reason' in res && res.stop_reason === 'refusal') throw new Error('The model declined to read this copy.');
+  if ('stop_reason' in res && res.stop_reason === 'max_tokens') throw new Error('The AI reply was cut off before it finished. Try a shorter piece of copy.');
   return 'content' in res ? res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('') : '';
 }
 

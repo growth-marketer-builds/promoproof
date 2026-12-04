@@ -149,6 +149,8 @@ export function buildDocx(text: string, report: Report, options: DocxOptions = {
     title: 'FairPromo pre-check',
     description: `${report.summary} ${report.disclaimer}`,
     comments: { children: comments },
+    // Without a set font, Word falls back to Times New Roman. Calibri 11 is what Word users expect to see.
+    styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
     sections: [{ children: paragraphs }],
   });
 }

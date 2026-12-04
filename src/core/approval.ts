@@ -136,11 +136,14 @@ export function nextStage(log: ApprovalEntry[], documentHash: string): Stage | '
   return STAGES[stage] ?? 'done';
 }
 
+// Plain headings and words, so the record reads the same in Excel or Google Sheets as it does in the PDF.
 const CSV_COLUMNS = [
-  'index', 'timestamp', 'stage', 'reviewer', 'role', 'decision', 'comments', 'documentVersion',
-  'documentHash', 'audience', 'countries', 'excludedCountries', 'channels', 'contentType', 'high',
-  'medium', 'low', 'firstUse', 'lastUse', 'previousHash', 'entryHash',
+  'Entry', 'Time (UTC)', 'Stage', 'Reviewer', 'Role', 'Decision', 'Comments', 'Document version',
+  'Document fingerprint', 'Audience', 'Countries', 'Must not reach', 'Channels', 'Content type', 'Must fix',
+  'Should fix', 'To check', 'First use', 'Last use', 'Previous entry fingerprint', 'Entry fingerprint',
 ] as const;
+const CSV_STAGE = { marketing: 'Marketing', compliance: 'Compliance', legal: 'Legal' } as const;
+const CSV_DECISION = { approve: 'Approved', reject: 'Rejected', 'request-changes': 'Asked for changes' } as const;
 
 function csvCell(value: unknown): string {
   let s = value === undefined || value === null ? '' : String(value);
@@ -150,32 +153,33 @@ function csvCell(value: unknown): string {
 }
 
 export function logToCsv(log: ApprovalEntry[]): string {
-  const rows = log.map((e) => {
-    const flat: Record<(typeof CSV_COLUMNS)[number], unknown> = {
-      index: e.index + 1,
-      timestamp: e.timestamp,
-      stage: e.stage,
-      reviewer: e.reviewer,
-      role: e.role,
-      decision: e.decision,
-      comments: e.comments,
-      documentVersion: e.documentVersion,
-      documentHash: e.documentHash,
-      audience: e.settings.audience,
-      countries: e.settings.countries.join(' '),
-      excludedCountries: e.settings.excludedCountries.join(' '),
-      channels: e.settings.channels.join(' '),
-      contentType: e.settings.contentType,
-      high: e.findings.high,
-      medium: e.findings.medium,
-      low: e.findings.low,
-      firstUse: e.firstUse,
-      lastUse: e.lastUse,
-      previousHash: e.previousHash,
-      entryHash: e.entryHash,
-    };
-    return CSV_COLUMNS.map((c) => csvCell(flat[c])).join(',');
-  });
+  const rows = log.map((e) =>
+    [
+      e.index + 1,
+      e.timestamp.replace('T', ' ').replace(/\.\d+Z$|Z$/, ''),
+      CSV_STAGE[e.stage] ?? e.stage,
+      e.reviewer,
+      e.role,
+      CSV_DECISION[e.decision] ?? e.decision,
+      e.comments,
+      e.documentVersion,
+      e.documentHash,
+      e.settings.audience,
+      e.settings.countries.join(' '),
+      e.settings.excludedCountries.join(' '),
+      e.settings.channels.join(' '),
+      e.settings.contentType.replace(/-/g, ' '),
+      e.findings.high,
+      e.findings.medium,
+      e.findings.low,
+      e.firstUse,
+      e.lastUse,
+      e.previousHash,
+      e.entryHash,
+    ]
+      .map(csvCell)
+      .join(','),
+  );
   return [CSV_COLUMNS.join(','), ...rows].join('\r\n') + '\r\n';
 }
 

@@ -15,6 +15,8 @@ export interface ChangeRow {
   severity: string;
   source: string;
   outcome: string;
+  /** The words that were flagged, so two cards with the same rule can be told apart. */
+  words?: string;
 }
 
 /** A readable PDF of the approval log, for sharing with an auditor or regulator on request. */
@@ -34,8 +36,17 @@ export function approvalLogPdf(
   // The built-in PDF font only has Western European letters, so an emoji or other symbol would print
   // as junk. Those show as [symbol] instead, and the record says so. The fingerprint is of the real text.
   let swapped = false;
+  // Latin letters the font lacks (Polish, Czech, Turkish and so on) print as the plain letter, so a name like
+  // Łukasz Wójcik stays readable. Only what is left after that becomes [symbol].
+  const FOLD: Record<string, string> = { ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ħ: 'h', Ħ: 'H', ı: 'i', ŀ: 'l', Ŀ: 'L', œ: 'oe', Œ: 'OE' };
+  const fold = (t: string) =>
+    t.replace(/[^\x00-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026\u20ac\u2122]/gu, (ch) => {
+      if (FOLD[ch]) return FOLD[ch];
+      const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return base !== ch && /^[\x20-\x7e\xa0-\xff]+$/.test(base) ? base : ch;
+    });
   const printable = (t: string) =>
-    t.replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026\u20ac\u2122]+/gu, () => {
+    fold(t).replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026\u20ac\u2122]+/gu, () => {
       swapped = true;
       return '[symbol]';
     });
@@ -99,6 +110,7 @@ export function approvalLogPdf(
     write('What FairPromo flagged and what happened', 12, 'bold', 4);
     changes.forEach((c, i) => {
       write(`${i + 1}. ${c.title} (${c.severity})`, 10, 'bold', 1);
+      if (c.words) write(`Words: "${c.words}"`, 9, 'normal', 1);
       write(`Rule: ${c.source}`, 9, 'normal', 1);
       write(`Outcome: ${c.outcome}`, 9, 'normal', 6);
     });
@@ -107,8 +119,16 @@ export function approvalLogPdf(
 
   // Keep the words themselves with the record, not only their fingerprint.
   if (text !== undefined) {
-    const approved = check.matchesLastApproval && log.some((e) => e.decision === 'approve');
-    write(approved ? 'Approved text (matches the last approval fingerprint)' : 'Current text (not the version last approved)', 12, 'bold', 4);
+    // A later "asked for changes" or "rejected" on the same text means it is not approved any more,
+    // so the heading never calls it approved when the latest decision says otherwise.
+    const lastApproval = [...log].reverse().find((e) => e.decision === 'approve');
+    const last = log[log.length - 1];
+    const heading = !(check.matchesLastApproval && lastApproval && last)
+      ? 'Current text (not the version last approved)'
+      : last.decision === 'approve'
+        ? 'Approved text (matches the last approval fingerprint)'
+        : `Text under review (approved at ${STAGE[lastApproval.stage]}, then ${DECISION[last.decision].toLowerCase()} at ${STAGE[last.stage]})`;
+    write(heading, 12, 'bold', 4);
     for (const line of text.split(/\r?\n/)) write(line || ' ', 10, 'normal', 1);
     y += 10;
   }
