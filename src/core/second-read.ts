@@ -86,21 +86,24 @@ export function secondReadPrompt(text: string, report: Report, packs: RulePack[]
 
 /** Pulls the JSON out of a reply, even if the model wrapped it in a code fence or a sentence. */
 export function parseSecondRead(raw: string): SecondReadItem[] {
+  // A reply with no readable list is an error, so it is never reported as "nothing more found".
+  const unreadable = () => new Error('The AI reply could not be read');
   const start = raw.indexOf('{');
   const end = raw.lastIndexOf('}');
-  if (start < 0 || end <= start) return [];
+  if (start < 0 || end <= start) throw unreadable();
+  let data: { problems?: unknown };
   try {
-    const data = JSON.parse(raw.slice(start, end + 1)) as { problems?: unknown };
-    if (!Array.isArray(data.problems)) return [];
-    return data.problems.flatMap((p) => {
-      const o = p as Record<string, unknown>;
-      return typeof o.ruleId === 'string' && typeof o.why === 'string'
-        ? [{ ruleId: o.ruleId.trim(), quote: typeof o.quote === 'string' ? o.quote : '', why: o.why.trim() }]
-        : [];
-    });
+    data = JSON.parse(raw.slice(start, end + 1)) as { problems?: unknown };
   } catch {
-    return [];
+    throw unreadable();
   }
+  if (!Array.isArray(data.problems)) throw unreadable();
+  return data.problems.flatMap((p) => {
+    const o = p as Record<string, unknown>;
+    return typeof o.ruleId === 'string' && typeof o.why === 'string'
+      ? [{ ruleId: o.ruleId.trim(), quote: typeof o.quote === 'string' ? o.quote : '', why: o.why.trim() }]
+      : [];
+  });
 }
 
 const squash = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').toLowerCase();

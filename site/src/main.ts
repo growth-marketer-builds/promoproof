@@ -907,6 +907,13 @@ function setupStatic() {
   editor.addEventListener('input', () => {
     fitEditor();
     if (state.docId !== 'custom') {
+      // An example's settings (its channels, places it must not reach, audience) never carry over to your own copy.
+      if (SAMPLES.some((x) => x.id === state.docId)) {
+        state.settings = { ...DEFAULT_SETTINGS, countries: [...DEFAULT_SETTINGS.countries], excludedCountries: [], channels: [] };
+        state.typeTouched = false;
+        state.productsTouched = false;
+        syncSettingsForm();
+      }
       state.docId = 'custom';
       state.title = 'Your copy';
     }
@@ -1058,8 +1065,10 @@ function syncSettingsForm() {
 
 function toStep2() {
   // Too little copy to check is said up front, rather than letting it through to an empty result.
-  const words = state.text.trim().split(/\s+/).filter(Boolean).length;
-  if (!SAMPLES.some((s) => s.id === state.docId) && words < 3) {
+  // Words, or for scripts written without spaces (Chinese, Japanese, Thai), characters.
+  const spaced = state.text.trim().split(/\s+/).filter(Boolean).length;
+  const words = Math.max(spaced, Math.floor((state.text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/gu) ?? []).length / 2));
+  if (!SAMPLES.some((s) => s.id === state.docId) && words < 2) {
     const status = $('file-status');
     status.textContent = words ? 'That is very short. Paste the full copy so nothing is missed.' : 'Paste your copy first, or upload a file.';
     status.classList.add('error');
@@ -1103,6 +1112,8 @@ function setText(text: string) {
 }
 
 function setDocument(id: string, title: string, text: string, hasImages: boolean, settings?: CheckSettings) {
+  // A file opened after an example starts from the usual settings, not the example's.
+  if (!settings && SAMPLES.some((x) => x.id === state.docId)) settings = DEFAULT_SETTINGS;
   state.docId = id;
   state.title = title;
   state.hasImages = hasImages;
@@ -1230,15 +1241,27 @@ function settingsSentence() {
 }
 
 // A rough guess at copy in another language: common small words from other European languages
-// outnumber English ones, or most letters are outside the Latin alphabet. Terse English ad copy passes.
-const EN_WORDS = new Set('the and or of to in on for with is are be was it you your our we this that at by from can will not no get all more'.split(' '));
-const OTHER_WORDS = new Set('de la el los las y con para por del que una le les des et du pour avec sur est der die das und mit für ist nicht ein eine zu von os do da em com il di che per het een van voor met'.split(' '));
+// outnumber English ones, or most letters are outside the Latin alphabet, or the copy has accented
+// letters and not one common English word. Terse English ad copy passes.
+const EN_WORDS = new Set('the and or of to in on for with is are be was it you your our we this that at by from can will not no get all more now today up per a an'.split(' '));
+const OTHER_WORDS = new Set(
+  ('de la el los las y con para por del que una ya sin hoy ahora tu su nuestro le les des et du pour avec sur est sans dès aujourd votre vos nous ' +
+    'der die das und mit für ist nicht ein eine zu von ohne bei uns jetzt ihr ihre sie wir auf noch ' +
+    'os do da em com sem hoje seu sua você nosso não ' +
+    'il di che per gli con senza oggi nostro ' +
+    'het een van voor met zonder bij nu uw ons ' +
+    'się nie na jest bez dla już twoje')
+    .split(' '),
+);
 function looksEnglish(text: string): boolean {
   const letters = text.match(/\p{L}/gu) ?? [];
-  if (letters.length >= 20 && letters.filter((c) => !/[a-zà-ÿ]/i.test(c)).length / letters.length > 0.3) return false;
+  if (letters.length >= 6 && letters.filter((c) => !/[a-zà-ÿ]/i.test(c)).length / letters.length > 0.3) return false;
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const english = words.filter((w) => EN_WORDS.has(w)).length;
   const other = words.filter((w) => OTHER_WORDS.has(w)).length;
-  return other < 3 || other <= words.filter((w) => EN_WORDS.has(w)).length;
+  if (other >= 2 && other > english) return false;
+  if (words.length >= 3 && english === 0 && (other >= 1 || /[^\x00-\x7f£€¥’‘“”\u2013\u2014•…]/.test(text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')))) return false;
+  return true;
 }
 
 function renderHead() {
@@ -1926,6 +1949,8 @@ async function onSignoff(e: Event) {
   err.textContent = '';
   // Errors scroll into view, so a message under the fold is never missed.
   const say = (m: string) => {
+    // A new error replaces the last "decision saved" note, so the two never sit side by side.
+    $('log-status').querySelector(':scope > strong')?.remove();
     err.textContent = m;
     err.scrollIntoView({ block: 'nearest' });
   };
@@ -2091,9 +2116,9 @@ function exportHandoff() {
     save('logs', state.logs);
   }
   const file = { fairpromo: 1, saved: new Date().toISOString(), usFirm, work: work(), log: log() };
-  download(`${fileBase()}.sign-off.json`, JSON.stringify(file, null, 2), 'application/json');
+  download(`${fileBase()}.signoff-record.json`, JSON.stringify(file, null, 2), 'application/json');
   const next = log().length ? 'Send it to the next reviewer. They open it in FairPromo, by uploading it or dropping it on the first page.' : 'Send it to the first reviewer. They open it in FairPromo, by uploading it or dropping it on the first page.';
-  $('handoff-status').textContent = `Saved ${fileBase()}.sign-off.json. ${next}`;
+  $('handoff-status').textContent = `Saved ${fileBase()}.signoff-record.json. ${next}`;
 }
 
 function openHandoff(raw: string): boolean {
@@ -2188,9 +2213,13 @@ function setupSecondRead() {
         ? 'The AI second read did not run: the key was not accepted. Check that you copied the whole key, and that it belongs to the company picked above.'
         : /\b429\b|rate|quota|credit|billing/i.test(msg)
           ? 'The AI second read did not run: that key has hit its usage limit or has no credit left. Try again later or use another key.'
-          : /failed to fetch|network|load failed/i.test(msg)
+          : /failed to fetch|network|load failed|connection|timed?\s?out/i.test(msg)
             ? 'The AI second read did not run: the connection failed. Check you are online and try again.'
-            : `The AI second read did not run: ${msg}`;
+            : /\b5\d\d\b|server error|overloaded|unavailable/i.test(msg)
+              ? 'The AI second read did not run: the AI company\'s service had a problem. Try again in a few minutes.'
+              : /could not be read/i.test(msg)
+                ? 'The AI second read did not finish: its reply could not be read. Try again.'
+                : `The AI second read did not run: ${msg}`;
     } finally {
       run.disabled = false;
     }

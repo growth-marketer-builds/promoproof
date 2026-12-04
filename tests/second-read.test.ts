@@ -18,8 +18,9 @@ describe('AI second read', () => {
 
   it('reads JSON even inside a code fence', () => {
     expect(parseSecondRead('```json\n{"problems":[{"ruleId":"a","quote":"b","why":"c"}]}\n```')).toEqual([{ ruleId: 'a', quote: 'b', why: 'c' }]);
-    expect(parseSecondRead('no json here')).toEqual([]);
-    expect(parseSecondRead('{"problems": "nope"}')).toEqual([]);
+    expect(parseSecondRead('{"problems": []}')).toEqual([]);
+    expect(() => parseSecondRead('no json here')).toThrow('could not be read');
+    expect(() => parseSecondRead('{"problems": "nope"}')).toThrow('could not be read');
   });
 
   it('keeps a real catch and marks it as from the AI', () => {
