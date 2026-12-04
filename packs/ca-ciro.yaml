@@ -782,7 +782,7 @@ rules:
     patterns:
       - '\b(?:no|zero|0)\s+(?:hidden\s+)?(?:fees|charges|commissions?)\b'
       - '\b(?:commission|fee)[- ]free\b'
-      - '\bfree\s+of\s+(?:all\s+)?(?:fees|charges|commissions?)\b'
+      - '(?<![-\w])free\s+of\s+(?:all\s+)?(?:fees|charges|commissions?)\b'
     unless:
       - '\b(?:management\s+fees?|MER|management\s+expense\s+ratio|trailing\s+commissions?|operating\s+expenses)\b'
     skipIfFound: [ca-ciro/crypto-unbalanced-claims]
@@ -965,7 +965,7 @@ rules:
       - '\b(?:sign[- ]?up|welcome|trading|deposit|first[- ]trade)\s+bonus(?:es)?\b'
       - '\b(?:contest|giveaway|sweepstakes|prize\s+draw)s?\b'
       - '\btrade\s+[$]?\d[\d,]*\s*(?:CAD|USD|\$)?[^.\n]{0,20}\bget\s+[$]?\d'
-      - '\bfree\s+[$]\s?\d[\d,]*\s+(?:in|of|worth\s+of)\s+(?:bitcoin|BTC|crypto|ETH|ether|tokens?|coins?)\b'
+      - '(?<![-\w])free\s+[$]\s?\d[\d,]*\s+(?:in|of|worth\s+of)\s+(?:bitcoin|BTC|crypto|ETH|ether|tokens?|coins?)\b'
       - '\b(?:sign\s?up|join|register|open\s+an\s+account|deposit)\b[^.\n]{0,40}\b(?:get|receive|earn|we(?:''|’)?ll\s+give\s+you)\s+[$]\s?\d'
       - '\b(?:offer|bonus|promo(?:tion)?)\s+(?:ends|expires)\s+(?:tonight|today|soon|at\s+midnight|in\s+\d+\s+(?:hours|days))\b'
       - '@family:referral-reward'

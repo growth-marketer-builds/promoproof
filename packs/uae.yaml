@@ -564,7 +564,7 @@ rules:
     patterns:
       - '\b(?:sign[- ]?up|welcome|joining|deposit|trading|referral|first[- ]trade)\s+(?:bonus|reward|gift|credit)(?:es|s)?\b'
       - '\b(?:get|earn|receive|claim|win)\s+(?:[£$€]|AED\s?|USD\s?)?\d[\d,.]*\s*(?:AED|USD|USDT|USDC)?\s+(?:in\s+)?(?:free|bonus)\b'
-      - '\bfree\s+(?:crypto|bitcoin|BTC|ETH|coins?|(?<!(?:security|access|account|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?(?!\s+of\s+(?:appreciation|thanks|gratitude))|shares?|trades?)\b'
+      - '(?<![-\w])free\s+(?:crypto|bitcoin|BTC|ETH|coins?|(?<!(?:security|access|account|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?(?!\s+of\s+(?:appreciation|thanks|gratitude))|shares?|trades?)\b'
       - '\b(?:cash\s?back|airdrops?|refer\s+a\s+friend)\b'
       - '\b(?:zero|no)\s+fees?\s+(?:for|on)\s+(?:your\s+)?first\b'
       - '\b(?:\d{1,3}\s*%|half)\s+off\s+(?:(?:trading|your|all)\s+)?fees\b|\bfee[- ]free\s+(?:for|until)\b|\bdeposit\s+match\b'
@@ -735,7 +735,7 @@ rules:
     patterns:
       - '\b(?:sign[- ]?up|welcome|joining|deposit|trading|referral|first[- ]trade|loyalty)\s+(?:bonus|reward|gift|credit)(?:es|s)?\b'
       - '\bmatch(?:es|ing)?\s+(?:your\s+|every\s+|each\s+)?(?:first\s+)?(?:deposit|top[- ]up|purchase)s?\b|\bdeposit\s+match\b'
-      - '\bfree\s+(?:crypto|bitcoin|BTC|ETH|coins?|tokens?|trades?)\b|\b(?:cash\s?back|airdrops?|refer\s+a\s+friend)\b'
+      - '(?<![-\w])free\s+(?:crypto|bitcoin|BTC|ETH|coins?|tokens?|trades?)\b|\b(?:cash\s?back|airdrops?|refer\s+a\s+friend)\b'
       - '\b(?:going|go|goes)\s+live\b[^.\n]{0,40}\banyway\b|\b(?:pending|not\s+yet)\b[^.\n]{0,60}\banyway\b'
     fix: >-
       Hold "{match}" until VARA has given its compliance confirmation, then show the charges that apply

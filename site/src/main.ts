@@ -147,7 +147,7 @@ const REGIONS: [string, string][] = [
   ['AE', 'United Arab Emirates'],
   ['SA', 'Saudi Arabia'],
 ];
-const EXCLUDABLE = ['US', 'GB', 'CA', 'AU', 'SG', 'HK', 'AE', 'SA', 'JP'];
+const EXCLUDABLE = ['US', 'GB', 'EU', 'CA', 'AU', 'SG', 'HK', 'AE', 'SA', 'JP'];
 const STAGE_TEXT: Record<Stage, string> = { marketing: 'Marketing', compliance: 'Compliance', legal: 'Legal' };
 const DECISIONS: [Decision, string][] = [
   ['approve', 'Approve'],
@@ -316,12 +316,26 @@ function isFixed(f: Finding) {
   }
   if (fixed.report === report) return false;
   const same = fixed.report.findings.filter((x) => x.ruleId === f.ruleId);
-  return isInline(f) ? !same.some((x) => x.line === fixed.lineMap[f.line]) : same.length === 0;
+  return isInline(f) ? !same.some((x) => sameSpot(f, x)) : same.length === 0;
 }
+// The same words on the same line, so rewriting one of two problems on a line counts as fixing that one.
+const sameSpot = (f: Finding, x: Finding) => x.line === fixed.lineMap[f.line] && norm(x.match) === norm(f.match);
+// A problem in the fixed copy is new unless an original finding of the same rule flagged the same
+// words on the same line (or, for a missing warning, anywhere). So a rewrite that brings in fresh risky words on
+// another rule's line is flagged straight away, even when that rule fired elsewhere in the copy.
 function raisedByFixes() {
   if (fixed.report === report) return [];
-  const known = new Set(report.findings.map((f) => f.ruleId));
-  return fixed.report.findings.filter((f) => !known.has(f.ruleId));
+  return fixed.report.findings.filter(
+    (x) => !report.findings.some((f) => f.ruleId === x.ruleId && (!isInline(f) || !isInline(x) || sameSpot(f, x))),
+  );
+}
+// Where each new problem sits in the original copy, for the Word file, which is built on the original with tracked changes.
+function raisedOnOriginal() {
+  return raisedByFixes().map((finding) => {
+    const at = fixed.lineMap.findIndex((l) => l === finding.line);
+    const before = fixed.lineMap.reduce((best, l, i) => (l !== undefined && l <= finding.line ? i : best), 0);
+    return { line: finding.line < 0 ? 0 : at >= 0 ? at : before, finding };
+  });
 }
 const actedOn = (f: Finding) => state.rewrites[keyOf(f)] !== undefined || !!state.added[keyOf(f)];
 
@@ -738,9 +752,11 @@ function setupShow() {
   const pause = $('show-pause');
   const setPaused = (on: boolean) => {
     showPaused = on;
-    pause.setAttribute('aria-pressed', String(on));
-    // One fixed name with a pressed state, so screen readers hear "Pause the examples, pressed".
-    pause.title = on ? 'Paused. Press to play the examples' : 'Pause the examples';
+    // The name says what the button will do next, matching the icon it shows.
+    pause.removeAttribute('aria-pressed');
+    pause.title = on ? 'Play the examples' : 'Pause the examples';
+    const label = pause.querySelector('.visually-hidden');
+    if (label) label.textContent = pause.title;
     armShow();
   };
   pause.addEventListener('click', () => setPaused(!showPaused));
@@ -971,7 +987,7 @@ function setupStatic() {
   $('signoff').addEventListener('submit', onSignoff);
   $('export-pdf').addEventListener('click', exportPdf);
   $('export-handoff').addEventListener('click', exportHandoff);
-  $('export-csv').addEventListener('click', () => download(`${fileBase()}.approval-record.csv`, logToCsv(log()), 'text/csv'));
+  $('export-csv').addEventListener('click', () => download(`${fileBase()}.signoff-record.csv`, logToCsv(log()), 'text/csv'));
   $('clear-log').addEventListener('click', clearLog);
 
   document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.go))));
@@ -1127,7 +1143,7 @@ async function readFile(file: File) {
     if (!parsed.text.trim()) throw new Error('No text was found in that file. If it is a scanned PDF, its text is a picture FairPromo cannot read.');
     state.typeTouched = false;
     setDocument(`file:${file.name}`, file.name, parsed.text, parsed.hasImages);
-    status.textContent = `Read ${file.name}. Nothing was uploaded. The text is in the box below. Select Next when it looks right.`;
+    status.textContent = `Read ${file.name}. Nothing was uploaded. The text is in the box above. Select Next when it looks right.`;
   } catch (e) {
     status.textContent = (e as Error).message;
   }
@@ -1148,10 +1164,20 @@ function toggleEdit() {
     area.rows = Math.min(24, Math.max(8, splitLines(editStart).length + 2));
     area.focus();
   } else {
+    // Items you marked "not a problem" stay marked, with your reason, when the same rule still
+    // fires on the same words after the edit. Line numbers move when you edit, words do not.
+    const kept = report.findings
+      .filter((f) => keyOf(f) in state.dismissed)
+      .map((f) => ({ ruleId: f.ruleId, words: norm(f.match), reason: state.dismissed[keyOf(f)]! }));
     if (area.value !== editStart) {
       setText(area.value);
       $<HTMLTextAreaElement>('editor').value = area.value;
       state.reached = 3;
+    }
+    report = withAi(runCheck(state.text));
+    for (const f of report.findings) {
+      const k = kept.find((d) => d.ruleId === f.ruleId && d.words === norm(f.match));
+      if (k && !(keyOf(f) in state.dismissed)) state.dismissed[keyOf(f)] = k.reason;
     }
     rerun();
     $('edit').focus();
@@ -1194,10 +1220,25 @@ function listAnd(items: string[]): string {
 function settingsSentence() {
   const s = state.settings;
   const aud = AUDIENCES.find((a) => a[0] === s.audience)?.[1].toLowerCase() ?? s.audience;
-  const names = [...new Set(s.countries.map((c) => (COUNTRY_PACKS[c]?.includes('eu-mica') ? 'the EU' : countryLabel(c))))];
-  const places = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? '');
-  const about = report.products.length < PRODUCTS.length ? ` about ${listAnd(report.products.map((p, i, all) => (all.length > 1 && i < all.length - 1 ? PRODUCT_LABELS[p].replace(' and ', ', ') : PRODUCT_LABELS[p])))}` : '';
+  const firmNote = usFirm === 'adviser' ? ' (as an investment adviser)' : usFirm === 'broker' ? ' (as a broker-dealer)' : ' (adviser and broker-dealer rules)';
+  const names = [...new Set(s.countries.map((c) => (COUNTRY_PACKS[c]?.includes('eu-mica') ? 'the European Union' : c === 'US' ? countryLabel(c) + firmNote : countryLabel(c))))];
+  const places = listAnd(names);
+  // One product reads in full ("investments and funds"); several read short, so the list never doubles up its "and".
+  const SHORT: Record<Product, string> = { investments: 'investments', crypto: 'crypto', savings: 'savings', payments: 'payments', credit: 'credit' };
+  const about = report.products.length < PRODUCTS.length ? ` about ${report.products.length === 1 ? PRODUCT_LABELS[report.products[0]!] : listAnd(report.products.map((p) => SHORT[p]))}` : '';
   return `Checked as ${typePhrase(s.contentType)}${about} for ${aud} in ${places || 'no country'}.`;
+}
+
+// A rough guess at copy in another language: common small words from other European languages
+// outnumber English ones, or most letters are outside the Latin alphabet. Terse English ad copy passes.
+const EN_WORDS = new Set('the and or of to in on for with is are be was it you your our we this that at by from can will not no get all more'.split(' '));
+const OTHER_WORDS = new Set('de la el los las y con para por del que una le les des et du pour avec sur est der die das und mit für ist nicht ein eine zu von os do da em com il di che per het een van voor met'.split(' '));
+function looksEnglish(text: string): boolean {
+  const letters = text.match(/\p{L}/gu) ?? [];
+  if (letters.length >= 20 && letters.filter((c) => !/[a-zà-ÿ]/i.test(c)).length / letters.length > 0.3) return false;
+  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const other = words.filter((w) => OTHER_WORDS.has(w)).length;
+  return other < 3 || other <= words.filter((w) => EN_WORDS.has(w)).length;
 }
 
 function renderHead() {
@@ -1265,6 +1306,7 @@ function renderHead() {
     h('button', { type: 'button', onclick: () => goTo(2) }, 'Change'),
   );
   $('image-note').hidden = !state.hasImages;
+  $('lang-note').hidden = looksEnglish(state.text);
   // Say plainly what was not checked, so a clean result is never read as a clean bill of health.
   const crypto = /\b(?:crypto\w*|bitcoin|BTC|ethereum|ETH|solana|SOL|tokens?|stablecoins?|memecoins?|altcoins?|DeFi|staking)\b/i.test(state.text);
   // The engine names places and products with no rules. The notes below add what each pack leaves out.
@@ -1693,7 +1735,7 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
   const showPreview = () => {
     preview.textContent = `It will read: ${line.slice(0, f.start)}${area.value.replace(/\n/g, ' ')}${line.slice(rwEnd(f))}`.trim();
   };
-  area.addEventListener('input', showPreview);
+  area.addEventListener('input', () => { showPreview(); delete same.dataset.confirm; });
   showPreview();
   const same = h('p', { class: 'error', role: 'alert' });
   const box = h(
@@ -1711,6 +1753,13 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
         // The same words again is not a fix, so it is not saved as one.
         if (value.trim() === f.match.trim()) {
           same.textContent = 'That is the same as the original. Change the words, or press Cancel.';
+          area.focus();
+          return;
+        }
+        // An empty box deletes the words, so it asks once before doing that.
+        if (!value.trim() && same.dataset.confirm !== 'delete') {
+          same.dataset.confirm = 'delete';
+          same.textContent = `The box is empty, so this deletes "${f.match}". Press Save rewrite again to delete it, or type the new words.`;
           area.focus();
           return;
         }
@@ -1782,7 +1831,7 @@ async function exportDocx() {
   btn.disabled = true;
   try {
     const { docxBlob } = await import('../../src/export/docx.js');
-    download(`${fileBase()}.fairpromo.docx`, await docxBlob(state.text, effectiveReport(draftLead()), { revisions: revisions(), added: (f) => !!state.added[keyOf(f)], resolved: isFixed }), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    download(`${fileBase()}.fairpromo.docx`, await docxBlob(state.text, effectiveReport(draftLead()), { revisions: revisions(), added: (f) => !!state.added[keyOf(f)], resolved: isFixed, raised: raisedOnOriginal() }), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   } finally {
     btn.disabled = false;
   }
@@ -1944,7 +1993,7 @@ async function exportPdf() {
   const row = (f: Finding, out: string) => ({ title: f.title, severity: SEV[f.severity].word, source: f.source.citation, outcome: out });
   const changes = [...report.findings.map((f) => row(f, outcome(f))), ...raisedByFixes().map((f) => row(f, 'Still open. Raised by an edit.'))];
   const pdf = approvalLogPdf(log(), await verifyLog(log(), fixed.text), docTitle(), fixed.text, changes);
-  download(`${fileBase()}.approval-record.pdf`, pdf.output('arraybuffer'), 'application/pdf');
+  download(`${fileBase()}.signoff-record.pdf`, pdf.output('arraybuffer'), 'application/pdf');
 }
 
 let clearArmed = false;
@@ -2019,7 +2068,9 @@ function restoreWork(): boolean {
     const w = raw ? (JSON.parse(raw) as Partial<Work>) : null;
     if (!w || !applyWork(w)) return false;
     goTo(Math.max(1, Math.min(state.reached, Number(w.step) || 1)), false, false);
-    history.replaceState({ step: state.step }, '');
+    // Rebuild the step history, so Back after a reload goes to the step before, not off the site.
+    history.replaceState({ step: 1 }, '');
+    for (let s = 2; s <= state.step; s++) history.pushState({ step: s }, '');
     return true;
   } catch {
     return false;
@@ -2090,6 +2141,11 @@ if (!restoreWork()) {
   history.replaceState({ step: 1 }, '');
   goTo(1, false, false);
 }
+// A shared link to the rule list opens it.
+if (location.hash === '#all-rules') {
+  $<HTMLDetailsElement>('all-rules').open = true;
+  $('all-rules').scrollIntoView();
+}
 
 // The optional AI second read panel. Off unless the user runs it. The key is kept only in this page's
 // memory for this visit and goes only to the company that issued it.
@@ -2126,7 +2182,15 @@ function setupSecondRead() {
         ? `The AI found ${plural(found.length, 'more thing', 'more things')} to check. ${found.length === 1 ? 'It is' : 'They are'} in the list, marked AI read.`
         : 'The AI found nothing more than the rules did.';
     } catch (e) {
-      status.textContent = `The AI second read did not run: ${(e as Error).message}`;
+      const msg = (e as Error).message;
+      // Plain words for the usual failures, the raw detail only when it is something else.
+      status.textContent = /\b401\b|\b403\b|api[- _]?key|authentication|unauthori[sz]ed|permission/i.test(msg)
+        ? 'The AI second read did not run: the key was not accepted. Check that you copied the whole key, and that it belongs to the company picked above.'
+        : /\b429\b|rate|quota|credit|billing/i.test(msg)
+          ? 'The AI second read did not run: that key has hit its usage limit or has no credit left. Try again later or use another key.'
+          : /failed to fetch|network|load failed/i.test(msg)
+            ? 'The AI second read did not run: the connection failed. Check you are online and try again.'
+            : `The AI second read did not run: ${msg}`;
     } finally {
       run.disabled = false;
     }

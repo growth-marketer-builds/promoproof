@@ -81,9 +81,9 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     if (!(await page.evaluate(() => document.getElementById('all-rules').open))) problems.push(`${where}: See all rules did not open the list`);
     await page.evaluate(() => { document.getElementById('all-rules').open = false; window.scrollTo(0, 0); });
     // The examples never move on their own; the button starts and stops them.
-    if ((await page.getAttribute('#show-pause', 'aria-pressed')) !== 'true') problems.push(`${where}: the examples started moving on their own`);
+    if ((await page.getAttribute('#show-pause', 'title')) !== 'Play the examples') problems.push(`${where}: the examples started moving on their own`);
     await page.click('#show-pause');
-    if ((await page.getAttribute('#show-pause', 'aria-pressed')) !== 'false') problems.push(`${where}: the play button did not start the examples`);
+    if ((await page.getAttribute('#show-pause', 'title')) !== 'Pause the examples') problems.push(`${where}: the play button did not start the examples`);
     await page.click('#show-pause');
 
     // Every example goes straight to its results.

@@ -36,11 +36,11 @@ rules:
         to use the product (Example 32). Care should be taken when using certain terms and phrases
         in an advertisement (e.g. 'free', 'secure' and 'guaranteed') (RG 234.120).
     patterns:
-      - '\bfree\s+(?:trading|trades|transactions|brokerage|account|accounts|transfers|investing|deposits|withdrawals|share\s+trading|ETF\s+trading)\b(?!\s+(?:course|class|guide|webinar|workshop|e-?book|tool|calculator|tips))'
+      - '(?<![-\w])free\s+(?:trading|trades|transactions|brokerage|account|accounts|transfers|investing|deposits|withdrawals|share\s+trading|ETF\s+trading)\b(?!\s+(?:course|class|guide|webinar|workshop|e-?book|tool|calculator|tips))'
       - '\b(?:trade|invest|transact|bank)\s+(?:for\s+)?free\b'
       - '\b(?:commission|brokerage|fee)[- ]free\s+(?:trading|trades|investing|transactions|transfers|account|share\s+trading|ETF\s+trading)\b'
       - '(?:\$0|\bzero|\bno)\s+(?:brokerage|account[- ]keeping\s+fees?|trading\s+fees?|commissions?)\b'
-      - '\bfree\s+(?:\$\s?\d[\d,]*\s+)?(?:bonus|cash|credit|shares?|stocks?|money|units)\b'
+      - '(?<![-\w])free\s+(?:\$\s?\d[\d,]*\s+)?(?:bonus|cash|credit|shares?|stocks?|money|units)\b'
     unless:
       - '\b(?:other|some)\s+(?:fees|costs|charges)(?:\s+and\s+(?:fees|costs|charges))?\s+(?:may\s+|still\s+|will\s+)?apply\b'
       - '\b(?:brokerage|fees?|costs?|charges?)\b[^\n]{0,25}\b(?:applies|apply)\b'

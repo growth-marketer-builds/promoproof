@@ -32,6 +32,11 @@ export interface DocxOptions {
   date?: Date;
   /** Findings the writer has already fixed in this draft. Their comments say so instead of asking for a fix. */
   resolved?: (f: Finding) => boolean;
+  /**
+   * New problems that the writer's own rewrites brought in, with the line of this text they sit on.
+   * Each gets a comment on that line, so the Word file lists every open issue the summary counts.
+   */
+  raised?: { line: number; finding: Finding }[];
 }
 
 const SEV = { high: 'Must fix', medium: 'Should fix', low: 'Check' } as const;
@@ -94,6 +99,17 @@ export function buildDocx(text: string, report: Report, options: DocxOptions = {
       onLine.set(key, [...(onLine.get(key) ?? []), f]);
     }
   }
+  const raised = new Set<Finding>();
+  for (const { line, finding } of options.raised ?? []) {
+    const key = Math.min(Math.max(line, 0), lines.length - 1);
+    raised.add(finding);
+    onLine.set(key, [...(onLine.get(key) ?? []), finding]);
+  }
+  const lineComment = (f: Finding) => {
+    if (!raised.has(f)) return commentText(f, resolved(f), false);
+    const [head, ...rest] = commentText(f, false, false);
+    return [`Raised by an edit. ${head}`, ...rest];
+  };
 
   const paragraphs: Paragraph[] = [];
   const insertParagraphs = (key: number) => {
@@ -118,7 +134,7 @@ export function buildDocx(text: string, report: Report, options: DocxOptions = {
       author,
       date,
     );
-    const anchors = [...(i === 0 ? [summaryId] : []), ...(onLine.get(i) ?? []).map((f) => addComment(commentText(f, resolved(f), false)))];
+    const anchors = [...(i === 0 ? [summaryId] : []), ...(onLine.get(i) ?? []).map((f) => addComment(lineComment(f)))];
     for (const id of anchors) {
       children.unshift(new CommentRangeStart(id));
       children.push(new CommentRangeEnd(id), new TextRun({ children: [new CommentReference(id)] }));

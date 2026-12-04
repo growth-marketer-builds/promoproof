@@ -49,6 +49,8 @@ rules:
       - '\b(?:FCA|Financial\s+Conduct\s+Authority)[- ](?:approved|backed|guaranteed|endorsed)\b'
       - '\b(?:safe|secure)\s+and\s+regulated\b'
       - '\b(?:exchange|platform|app|wallet|custody)\s+is\s+(?:fully\s+|completely\s+|totally\s+|100%\s+)?(?:safe|secure)\b'
+      # "A safe, FCA authorised exchange", "the safest platform to buy bitcoin".
+      - '\b(?:a|an|the|our|most)\s+(?:very\s+|really\s+|totally\s+|completely\s+)?safe(?:st)?\s*,?\s+(?:[\w-]+\s+){0,3}(?:exchange|platform|app|wallet|broker|place\s+to\s+(?:invest|trade|buy|save))\b'
       # Similar terms: "low risk", "kept safe" and "never worry" tell people the same thing.
       - '\b(?:low|lower|minimal|little)[- ]risk\s+(?:investment|option|choice|(?:way|route|path|approach)\s+to\s+(?:grow|invest|build|save))\b'
       - '\b(?:coins?|crypto(?:assets?)?|bitcoin|BTC|money|funds|savings|investments?)\s+(?:is|are)\s+(?:kept|held|stored)\s+(?:safe(?:ly)?|secure(?:ly)?)\b'
@@ -693,7 +695,7 @@ rules:
     when:
       - '\btax[- ](?:free|efficient|exempt|wrapper)\b'
       - '\btax\s+relief\b'
-      - '\bfree\s+(?:of|from)\s+(?:income\s+|capital\s+gains\s+)?tax\b'
+      - '(?<![-\w])free\s+(?:of|from)\s+(?:income\s+|capital\s+gains\s+)?tax\b'
       - '\bno\s+(?:income\s+|capital\s+gains\s+)?tax\s+(?:on|to\s+pay)\b'
       - '\b(?:government\s+)?(?:top[- ]up|bonus)\s+of\s+25%'
     requires:
@@ -730,14 +732,14 @@ rules:
       - '\b(?:sign[- ]?up|welcome|joining|deposit|trading|first[- ]trade)\s+bonus(?:es)?\b'
       - '\brefer[- ]a[- ]friend\b[^.!?\n]{0,80}|\breferral\s+(?:bonus|reward|code)\b|\bwhen\s+(?:you\s+)?refer\b'
       - '\bcash\s?back\b'
-      - '\bfree\s+(?:bitcoin|crypto\w*|BTC|ETH|ether(?:eum)?|solana|SOL|XRP|doge(?:coin)?|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|shares?|stocks?|£\d+|\$\d+|gifts?|iphone|laptop)\b'
+      - '(?<![-\w])free\s+(?:bitcoin|crypto\w*|BTC|ETH|ether(?:eum)?|solana|SOL|XRP|doge(?:coin)?|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|shares?|stocks?|£\d+|\$\d+|gifts?|iphone|laptop)\b'
       # "£25 of free ether", "twenty quid of free bitcoin", "bitcoin on us", "we add a 10% bonus".
       - '(?:£|\$|€)\s?\d[\d,.]*\s+(?:worth\s+)?of\s+free\b|\b(?:\d+|five|ten|twenty|fifty|a\s+hundred)\s+(?:quid|pounds?)\s+(?:worth\s+)?of\s+free\b'
       - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|crypto\w*|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?)\s+(?:is\s+|are\s+)?on\s+us\b'
       - "\\b(?:add|give\\s+you|get|earn|receive|claim|bag|grab)\\s+(?:a\\s+|an\\s+(?:extra\\s+)?)?\\d+(?:\\.\\d+)?\\s*%\\s+(?:bonus|extra|top[- ]?up|boost)\\b"
       - '\b(?:get|earn|receive|claim|win)\s+(?:a\s+)?(?:£|\$|€)\s?\d+[^.\n]{0,40}\b(?:when|after|if)\s+you\s+(?:invest|buy|trade|deposit|sign\s+up)\b'
       - '\bairdrops?\b'
-      - '\bfree\s+spins?\b'
+      - '(?<![-\w])free\s+spins?\b'
       - '\b(?:zero|no|free\s+of)\s+(?:fees?|commission|charges?)\s+(?:on|for)\s+(?:your\s+)?first\b'
       - '\b(?:discount|rebate)s?\s+on\s+(?:fees|trading)\b[^.\n]{0,40}\b(?:volume|trade\s+more|the\s+more\s+you\s+trade)\b'
       # Refer-a-friend rewards in other words: "you both get", "for every friend you refer".
@@ -808,7 +810,7 @@ rules:
     patterns:
       - '\b(?:zero|no|nil|0%?)\s+(?:trading\s+|transaction\s+|platform\s+|account\s+|dealing\s+|exchange\s+)?(?:fees?|commissions?|charges)\b(?!\s+(?:from|to\s+(?:us|advisers?)|is\s+paid))(?:,?\s+(?:ever|at\s+all|whatsoever|of\s+any\s+kind))?'
       - '\b(?:fee|commission|charge)[- ]free\b'
-      - '\bfree\s+(?:trading|trades|investing)\b|\b(?:trade|invest|buy\s+crypto|buy\s+bitcoin)\s+for\s+free\b'
+      - '(?<![-\w])free\s+(?:trading|trades|investing)\b|\b(?:trade|invest|buy\s+crypto|buy\s+bitcoin)\s+for\s+free\b'
     unless:
       # The line says what the claim covers or that other charges apply.
       - '\b(?:fees?|charges?|costs?)\s+(?:may\s+|still\s+|will\s+|can\s+)?apply\b|\bspreads?\b|\bmark[- ]?ups?\b|\bsee\s+(?:our\s+|all\s+)?(?:fees|charges|pricing|costs)\b|\bexcept\b|\bexcluding\b'

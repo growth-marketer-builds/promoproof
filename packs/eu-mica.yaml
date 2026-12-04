@@ -61,7 +61,7 @@ rules:
       - '\bsafe\s+(?:investment|bet)\b'
       - '\bsure\s+(?:thing|bet|win)\b'
       - "\\bcan(?:'|’)?t\\s+go\\s+wrong\\b"
-      - '\bfree\s+money\b(?!\s+transfers?)|\beasy\s+money\b'
+      - '(?<![-\w])free\s+money\b(?!\s+transfers?)|\beasy\s+money\b'
       - '\bzero\s+effort\b[^.\n]{0,40}\b(?:upside|gains?|profits?|returns?)\b'
       - '\bwill\s+(?:\d+(?:\.\d+)?\s*x|double|triple|quadruple)\b'
       - '\b\d+(?:\.\d+)?x\s+(?:by|in|this|before|within)\b'

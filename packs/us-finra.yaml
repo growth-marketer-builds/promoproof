@@ -192,11 +192,11 @@ rules:
     audiences: [retail]
     when:
       - '\btax[- ](?:free|exempt)\b'
-      - '\bfree\s+(?:of|from)\s+(?:income\s+)?tax(?:es)?\b'
+      - '(?<![-\w])free\s+(?:of|from)\s+(?:income\s+)?tax(?:es)?\b'
     requires:
       - '\b(?:federal|state|local)\b[^.\n]{0,40}\btax'
       - '\btax(?:es)?\b[^.\n]{0,40}\b(?:federal|state|local)\b'
-      - '\bfree\s+(?:from|of)\s+all\s+(?:applicable\s+)?taxes\b'
+      - '(?<![-\w])free\s+(?:from|of)\s+all\s+(?:applicable\s+)?taxes\b'
     unlessAnywhere:
       - '\btax[- ](?:free|exempt)\?\s+no\b|\b(?:is|are)\s+not\s+tax[- ](?:free|exempt)\b|\bnot\s+free\s+(?:of|from)\s+tax'
     fix: >-

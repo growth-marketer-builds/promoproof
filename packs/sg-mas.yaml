@@ -159,7 +159,7 @@ rules:
     patterns:
       - '\b(?:sign[- ]?up|welcome|joining|new[- ]user|deposit|trading|referral|first[- ]trade)\s+(?:bonus(?:es)?|rewards?|gifts?|credits?|cash\s?back|vouchers?|perks?)\b'
       - '\b(?:get|earn|receive|claim|win|bag|score)\s+(?:up\s+to\s+)?(?:S?\$|US\$|USD\s?|SGD\s?)?(?:\d[\d,.]*|five|ten|twenty|fifty|a\s+hundred|one\s+hundred)\s*(?:dollars?|SGD|USD|USDT|USDC)?\s+(?:worth\s+of\s+|in\s+)?(?:free\s+)?(?:BTC|bitcoin|ETH|ether|crypto|USDT|USDC|tokens?|coins?|bonus)\b'
-      - '\bfree\s+(?:crypto|bitcoin|BTC|ETH|coins?|tokens?|trades?|USDT|USDC)\b'
+      - '(?<![-\w])free\s+(?:crypto|bitcoin|BTC|ETH|coins?|tokens?|trades?|USDT|USDC)\b'
       - '\b(?:refer[- ]a[- ]friend|learn[- ](?:and|&|to)[- ]earn|deposit\s+match(?:ing)?|cash\s?back\s+on\s+(?:your\s+)?(?:first\s+)?trades?|trading\s+competition|airdrops?\s+for\s+new\s+users)\b'
       - '\b(?:zero|no)[- ]fee\s+(?:trading\s+)?(?:bonus|offer|promo(?:tion)?)\b'
       - '\b(?:lucky\s+draw|giveaway)\b'
@@ -626,7 +626,7 @@ rules:
         service is not in fact or will not in fact be furnished in its entirety without any condition
         or obligation.
     patterns:
-      - '\bfree\s+(?:\w+\s+)?(?:reports?|analysis|research|stock\s+picks|trading\s+signals|signals|portfolio\s+(?:review|health\s+check|analysis)|consultations?|market\s+outlook)\b'
+      - '(?<![-\w])free\s+(?:\w+\s+)?(?:reports?|analysis|research|stock\s+picks|trading\s+signals|signals|portfolio\s+(?:review|health\s+check|analysis)|consultations?|market\s+outlook)\b'
       - '\b(?:reports?|analysis|research|stock\s+picks|signals|portfolio\s+reviews?)\s+(?:for\s+free|free\s+of\s+charge|at\s+no\s+(?:cost|charge))\b'
     unless:
       - '\bno\s+(?:strings|conditions|obligations?|sign[- ]?up\s+needed|account\s+needed)\b|\bwithout\s+(?:any\s+)?(?:condition|obligation)s?\b'

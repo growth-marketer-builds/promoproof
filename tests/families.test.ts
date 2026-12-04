@@ -525,3 +525,19 @@ describe('rules added for the gaps', () => {
     expect(fires('Tell a friend and you each get HK$500.', 'hk-sfc/referral-reward', ['investments'])).toBe(true);
   });
 });
+
+// Added after the 4 December end-to-end review.
+describe('end-to-end review lines', () => {
+  it('does not read "risk-free investing" as a no-fees claim', () => {
+    expect(fires('Risk-free investing for everyone.', 'uk-fca/no-fees-claim')).toBe(false);
+    expect(fires('Free investing for everyone.', 'uk-fca/no-fees-claim')).toBe(true);
+  });
+  it('catches a product that never loses', () => {
+    expect(fires('We are the best broker in the UK, powered by AI that never loses.', 'uk-fca/risk-free-language')).toBe(true);
+    expect(fires('An app that never loses track of your spending.', 'uk-fca/risk-free-language')).toBe(false);
+  });
+  it('catches a safe exchange', () => {
+    expect(fires('Kestrova is a safe, FCA authorised exchange.', 'uk-fca/guaranteed-protected-secure', ['crypto'])).toBe(true);
+    expect(fires('No exchange is a safe place to keep all your savings.', 'uk-fca/guaranteed-protected-secure', ['crypto'])).toBe(false);
+  });
+});

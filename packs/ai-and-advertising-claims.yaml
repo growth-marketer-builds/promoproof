@@ -19,7 +19,7 @@ rules:
       reliability no model has. The SEC fined an investment adviser that claimed to offer "expert
       AI-driven forecasts" it could not back up.
     source:
-      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024)
+      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024; a US case, and in the UK the same idea sits in FCA COBS 4.2.1R)
       url: https://www.sec.gov/newsroom/press-releases/2024-36
       checked: '2026-12-02'
       basis: >-
@@ -43,7 +43,7 @@ rules:
       "First" and "only" claims need proof at the time they are made. The SEC found an adviser's claim
       to be the "first regulated AI financial advisor" was false.
     source:
-      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024)
+      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024; a US case, and in the UK the same idea sits in FCA COBS 4.2.1R)
       url: https://www.sec.gov/newsroom/press-releases/2024-36
       checked: '2026-12-02'
       basis: >-
@@ -64,7 +64,7 @@ rules:
       The FTC's Operation AI Comply targeted firms that claimed AI could help people make money.
       There is no AI exemption from the rules on misleading claims.
     source:
-      citation: FTC Act section 5, 15 U.S.C. 45(a)(1), as enforced in Operation AI Comply (FTC press release, September 2024)
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1), as enforced in Operation AI Comply (FTC press release, September 2024; a US case, and in the UK the same idea sits in CAP Code rule 3.1)
       url: https://www.ftc.gov/news-events/news/press-releases/2024/09/ftc-announces-crackdown-deceptive-ai-claims-schemes
       checked: '2026-12-02'
       basis: >-
@@ -114,7 +114,7 @@ rules:
       Saying a product or process uses AI is a factual claim. Regulators have fined firms for saying
       they used AI when they did not. Keep a record of what the AI does and where.
     source:
-      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024)
+      citation: 17 CFR 275.206(4)-1(a)(1), as enforced in SEC press release 2024-36 (Delphia and Global Predictions, 18 March 2024; a US case, and in the UK the same idea sits in FCA COBS 4.2.1R)
       url: https://www.sec.gov/newsroom/press-releases/2024-36
       checked: '2026-12-02'
       basis: >-

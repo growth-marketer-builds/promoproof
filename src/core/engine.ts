@@ -214,6 +214,7 @@ const COUNTRY_NAMES: Record<string, string> = {
   AE: String.raw`(the\s+)?(united\s+arab\s+emirates|u\.?a\.?e\.?)`,
   SA: String.raw`saudi\s+arabia`,
   JP: String.raw`japan`,
+  EU: String.raw`(the\s+)?(european\s+union|e\.?u\.?|eea|european\s+economic\s+area)`,
 };
 
 export function splitLines(text: string): string[] {
@@ -425,6 +426,7 @@ const COUNTRY_LABELS: Record<string, string> = {
   AE: 'the United Arab Emirates',
   SA: 'Saudi Arabia',
   JP: 'Japan',
+  EU: 'the European Union',
 };
 export function countryLabel(code: string): string {
   return COUNTRY_LABELS[code.toUpperCase()] ?? code.toUpperCase();
