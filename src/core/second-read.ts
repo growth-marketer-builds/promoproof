@@ -138,6 +138,9 @@ export function secondReadFindings(items: SecondReadItem[], text: string, report
   return out;
 }
 
+const DECLINED = 'The model declined to read this copy.';
+const CUT_OFF = 'The AI reply was cut off before it finished. Try a shorter piece of copy.';
+
 async function askAnthropic(key: string, model: string, system: string, user: string): Promise<string> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
   const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: typeof window !== 'undefined' });
@@ -150,8 +153,8 @@ async function askAnthropic(key: string, model: string, system: string, user: st
     messages: [{ role: 'user', content: user }],
     output_config: { format: { type: 'json_schema', schema: SECOND_READ_SCHEMA } },
   } as Parameters<typeof client.messages.create>[0]);
-  if ('stop_reason' in res && res.stop_reason === 'refusal') throw new Error('The model declined to read this copy.');
-  if ('stop_reason' in res && res.stop_reason === 'max_tokens') throw new Error('The AI reply was cut off before it finished. Try a shorter piece of copy.');
+  if ('stop_reason' in res && res.stop_reason === 'refusal') throw new Error(DECLINED);
+  if ('stop_reason' in res && res.stop_reason === 'max_tokens') throw new Error(CUT_OFF);
   return 'content' in res ? res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('') : '';
 }
 
@@ -168,6 +171,10 @@ async function askOpenAI(key: string, model: string, system: string, user: strin
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.message ?? `OpenAI returned ${res.status}.`);
+  // A stop or a refusal is named for what it is, since trying the same request again would not help.
+  if (data?.status === 'incomplete') throw new Error(data?.incomplete_details?.reason === 'content_filter' ? DECLINED : CUT_OFF);
+  const msg: { type?: string; content?: { type?: string }[] }[] = data?.output ?? [];
+  if (msg.some((o) => (o.content ?? []).some((c) => c.type === 'refusal'))) throw new Error(DECLINED);
   if (typeof data?.output_text === 'string') return data.output_text;
   const out: { type?: string; content?: { type?: string; text?: string }[] }[] = data?.output ?? [];
   return out
@@ -190,7 +197,11 @@ async function askGoogle(key: string, model: string, system: string, user: strin
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.message ?? `Google returned ${res.status}.`);
-  const parts: { text?: string }[] = data?.candidates?.[0]?.content?.parts ?? [];
+  const cand = data?.candidates?.[0];
+  if (data?.promptFeedback?.blockReason) throw new Error(DECLINED);
+  if (cand?.finishReason === 'MAX_TOKENS') throw new Error(CUT_OFF);
+  if (/^(?:SAFETY|PROHIBITED_CONTENT|BLOCKLIST|SPII|RECITATION)$/.test(cand?.finishReason ?? '')) throw new Error(DECLINED);
+  const parts: { text?: string; thought?: boolean }[] = (cand?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought);
   return parts.map((p) => p.text ?? '').join('');
 }
 

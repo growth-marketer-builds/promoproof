@@ -6,6 +6,7 @@ import type { ApprovalEntry, Decision, Stage } from '../../src/core/approval.js'
 import { SAMPLES } from './samples.js';
 import { SECOND_READ_PROVIDERS, secondRead } from '../../src/core/second-read.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
+import type { TextImage } from '../../src/export/approval-pdf.js';
 import { ACCEPT, parseFile } from './parse.js';
 
 // ---------- Small DOM helpers. User text is only ever set with textContent, never as HTML. ----------
@@ -23,6 +24,8 @@ function h<K extends keyof HTMLElementTagNameMap>(
     else if (v !== false) el.setAttribute(k, v);
   }
   for (const c of children) if (c !== null && c !== undefined && c !== false) el.append(c);
+  // A screen reader user is told before a link opens a new tab.
+  if (tag === 'a' && props.target === '_blank') el.append(h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'));
   return el;
 }
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -162,6 +165,7 @@ const DISMISS_REASONS = [
   'False flag: the wording is accurate',
 ];
 // The same names on every screen, so the steps never change shape as you move through them.
+const HOME_TITLE = document.title;
 const STEPS: [string, string][] = [
   ['Your copy', 'Your copy'],
   ['Questions', 'Questions'],
@@ -458,6 +462,8 @@ function goTo(step: number, focus = true, push = true) {
     fitEditor();
     fitShow();
   }
+  // A screen reader reads the page title on each change, so it names the step the visitor is on.
+  document.title = step === 1 ? HOME_TITLE : `${STEPS[step - 1]![1]}, step ${step} of 4: FairPromo`;
   renderStepper();
   if (focus) {
     window.scrollTo({ top: 0 });
@@ -906,6 +912,7 @@ function setupStatic() {
   const editor = $<HTMLTextAreaElement>('editor');
   editor.addEventListener('input', () => {
     fitEditor();
+    editor.removeAttribute('aria-invalid');
     if (state.docId !== 'custom') {
       // An example's settings (its channels, places it must not reach, audience) never carry over to your own copy.
       if (SAMPLES.some((x) => x.id === state.docId)) {
@@ -992,6 +999,7 @@ function setupStatic() {
 
   // Step 4
   $('signoff').addEventListener('submit', onSignoff);
+  for (const id of ['reviewer', 'role']) $(id).addEventListener('input', () => $(id).removeAttribute('aria-invalid'));
   $('export-pdf').addEventListener('click', exportPdf);
   $('export-handoff').addEventListener('click', exportHandoff);
   $('export-csv').addEventListener('click', () => download(`${fileBase()}.signoff-record.csv`, `\ufeff${logToCsv(log())}`, 'text/csv;charset=utf-8'));
@@ -1072,10 +1080,14 @@ function toStep2() {
     const status = $('file-status');
     status.textContent = words ? 'That is very short. Paste the full copy so nothing is missed.' : 'Paste your copy first, or upload a file.';
     status.classList.add('error');
+    $('editor').setAttribute('aria-invalid', 'true');
+    $('editor').setAttribute('aria-describedby', 'editor-hint file-status');
     $('editor').focus();
     return;
   }
   $('file-status').classList.remove('error');
+  $('editor').removeAttribute('aria-invalid');
+  $('editor').setAttribute('aria-describedby', 'editor-hint');
   state.typeNeeded = false;
   if (state.text.trim() && !state.typeTouched && !SAMPLES.some((s) => s.id === state.docId)) {
     const guess = guessType(state.text);
@@ -1642,14 +1654,16 @@ function item(f: Finding): HTMLElement {
       ),
     );
   }
+  // Each card has the same buttons, so hidden words tell a screen reader user which finding each one is for.
+  const about = () => h('span', { class: 'visually-hidden' }, isInline(f) ? `: \u201C${f.match}\u201D` : `: ${f.title}`);
   if (isInline(f)) {
-    actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words'));
+    actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words', about()));
     if (rewrite !== undefined) {
       actions.append(h('button', { type: 'button', class: 'button ghost small', onclick: () => {
         delete state.rewrites[key];
         delete rewriteEnds[key];
         refresh();
-      } }, 'Undo rewrite'));
+      } }, 'Undo rewrite', about()));
     }
   } else if (!f.insert && !done) {
     actions.append(h('button', { type: 'button', class: 'button secondary small', onclick: () => {
@@ -1693,7 +1707,7 @@ function item(f: Finding): HTMLElement {
       why.hidden = !why.hidden;
       b.setAttribute('aria-expanded', String(!why.hidden));
       if (!why.hidden) select.focus();
-    } }, 'Mark as not a problem'),
+    } }, 'Mark as not a problem', about()),
   );
   // The reason and the rule sit one click away, so the fix is the first thing anyone reads.
   body.append(
@@ -1702,7 +1716,7 @@ function item(f: Finding): HTMLElement {
     h(
       'details',
       { class: 'why' },
-      h('summary', {}, 'Why it is flagged, and the rule'),
+      h('summary', {}, 'Why it is flagged, and the rule', about()),
       h('p', { class: 'rule-name' }, h('strong', {}, f.title)),
       h('p', {}, f.explanation),
       h(
@@ -1801,6 +1815,12 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void) {
     ),
     h('p', { class: 'hint' }, 'FairPromo checks your rewrite straight away. It shows as a tracked change in the Word file.'),
   );
+  // Escape closes the box, the same as Cancel, and puts focus back on the button that opened it.
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    box.querySelector<HTMLButtonElement>('.item-actions .ghost')?.click();
+  });
   body.querySelector(':scope > .item-actions')?.before(box);
   area.focus();
   area.select();
@@ -1961,8 +1981,15 @@ async function onSignoff(e: Event) {
   };
   const val = (id: string) => $<HTMLInputElement>(id).value.trim();
   const missing = (['reviewer', 'role'] as const).find((id) => !val(id));
+  for (const id of ['reviewer', 'role']) {
+    $(id).removeAttribute('aria-invalid');
+    $(id).removeAttribute('aria-describedby');
+  }
   if (missing) {
     say(missing === 'reviewer' ? 'Add your name.' : 'Add your role.');
+    // The field is marked as wrong and linked to the message, so a screen reader reads both together.
+    $(missing).setAttribute('aria-invalid', 'true');
+    $(missing).setAttribute('aria-describedby', 'signoff-error');
     $(missing).focus();
     return;
   }
@@ -2015,14 +2042,47 @@ async function onSignoff(e: Event) {
   }
 }
 
+/**
+ * Draws a line the PDF font cannot show (for example a reviewer named 王伟) as a picture, using the fonts on
+ * this device, so the record keeps every name as it was typed. Text wraps at spaces, or between characters
+ * in scripts written without them.
+ */
+function drawText(text: string, sizePt: number, bold: boolean, maxWidthPt: number): TextImage[] | null {
+  const scale = 4;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const font = `${bold ? '700 ' : ''}${sizePt * scale}px Helvetica, Arial, "Noto Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif`;
+  ctx.font = font;
+  const max = maxWidthPt * scale;
+  const lines: string[] = [];
+  let cur = '';
+  for (const token of text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]|\S+\s*|\s+/gu) ?? []) {
+    if (cur && ctx.measureText(cur + token).width > max) {
+      lines.push(cur.trimEnd());
+      cur = token.trimStart();
+    } else cur += token;
+  }
+  if (cur.trim()) lines.push(cur.trimEnd());
+  return lines.map((line) => {
+    canvas.width = Math.max(1, Math.ceil(ctx.measureText(line).width) + 2);
+    canvas.height = Math.ceil(sizePt * 1.3 * scale);
+    ctx.font = font;
+    ctx.fillStyle = '#000000';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(line, 0, sizePt * scale);
+    return { data: canvas.toDataURL('image/png'), w: canvas.width / scale, h: canvas.height / scale };
+  });
+}
+
 async function exportPdf() {
   const { approvalLogPdf } = await import('../../src/export/approval-pdf.js');
   // Every problem found in the first check, plus any an edit raised, each with what happened to it.
   const outcome = (f: Finding) =>
     keyOf(f) in state.dismissed ? `Marked not an issue. Reason: ${state.dismissed[keyOf(f)]}.` : isFixed(f) ? 'Fixed in this draft.' : 'Still open.';
-  const row = (f: Finding, out: string) => ({ title: f.title, severity: SEV[f.severity].word, source: f.source.citation, outcome: out, words: f.line >= 0 ? f.match.trim() : undefined });
+  const row = (f: Finding, out: string) => ({ title: f.title, severity: SEV[f.severity].word, source: f.source.citation, outcome: out, words: f.line >= 0 && !f.missing && !f.insert ? f.match.trim() : undefined });
   const changes = [...report.findings.map((f) => row(f, outcome(f))), ...raisedByFixes().map((f) => row(f, 'Still open. Raised by an edit.'))];
-  const pdf = approvalLogPdf(log(), await verifyLog(log(), fixed.text), docTitle(), fixed.text, changes);
+  const pdf = approvalLogPdf(log(), await verifyLog(log(), fixed.text), docTitle(), fixed.text, changes, drawText);
   download(`${fileBase()}.signoff-record.pdf`, pdf.output('arraybuffer'), 'application/pdf');
 }
 
@@ -2214,7 +2274,9 @@ function setupSecondRead() {
     } catch (e) {
       const msg = (e as Error).message;
       // Plain words for the usual failures, the raw detail only when it is something else.
-      status.textContent = /\b401\b|\b403\b|api[- _]?key|authentication|unauthori[sz]ed|permission/i.test(msg)
+      status.textContent = /\b404\b|not[_\s-]?found|does not exist|unknown model/i.test(msg)
+        ? `The AI second read did not run: ${SECOND_READ_PROVIDERS.find((p) => p.id === provider)?.label ?? 'that company'} did not recognise the model name "${model.value.trim()}". Check the Model box.`
+        : /\b401\b|\b403\b|api[- _]?key|authentication|unauthori[sz]ed|permission/i.test(msg)
         ? 'The AI second read did not run: the key was not accepted. Check that you copied the whole key, and that it belongs to the company picked above.'
         : /\b429\b|rate|quota|credit|billing/i.test(msg)
           ? 'The AI second read did not run: that key has hit its usage limit or has no credit left. Try again later or use another key.'

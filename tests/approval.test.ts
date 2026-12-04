@@ -114,5 +114,18 @@ describe('approval log', () => {
     expect(out).toContain('Lukasz W');
     expect(out).not.toContain('[symbol]');
     expect(out).toContain('Words: "Risk-free"');
+    expect(out).toContain('but Compliance then asked for changes');
+  });
+
+  it('keeps a Chinese name by drawing it, when the page can draw', async () => {
+    const log = await addApproval([], TEXT, report, { stage: 'marketing', reviewer: '王伟 (Wang Wei)', role: '合规', decision: 'approve' }, at(1));
+    // A 1x1 PNG stands in for the browser's drawing of the line.
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    const drawn: string[] = [];
+    const out = approvalLogPdf(log, await verifyLog(log, TEXT), 'Launch', TEXT, [], (t) => (drawn.push(t), [{ data: png, w: 40, h: 12 }])).output();
+    expect(drawn.some((t) => t.startsWith('王伟 (Wang Wei)'))).toBe(true);
+    expect(out).not.toContain('[symbol]');
+    expect(out).toContain('printed as pictures of the text');
+    expect(out).toContain('/Subtype /Image');
   });
 });

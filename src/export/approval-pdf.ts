@@ -19,6 +19,19 @@ export interface ChangeRow {
   words?: string;
 }
 
+/** One line of text drawn as a picture: a PNG data URL and its size in points. */
+export interface TextImage {
+  data: string;
+  w: number;
+  h: number;
+}
+
+/**
+ * Draws text the built-in PDF font cannot show (Chinese, Arabic, Greek, emoji) as pictures, one per line
+ * that fits the given width. The page supplies it, using the fonts on the reader's own device.
+ */
+export type DrawText = (text: string, sizePt: number, bold: boolean, maxWidthPt: number) => TextImage[] | null;
+
 /** A readable PDF of the approval log, for sharing with an auditor or regulator on request. */
 export function approvalLogPdf(
   log: ApprovalEntry[],
@@ -26,6 +39,7 @@ export function approvalLogPdf(
   title = 'Untitled document',
   text?: string,
   changes?: ChangeRow[],
+  draw?: DrawText,
 ): jsPDF {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const margin = 48;
@@ -45,12 +59,29 @@ export function approvalLogPdf(
       const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       return base !== ch && /^[\x20-\x7e\xa0-\xff]+$/.test(base) ? base : ch;
     });
+  const UNPRINTABLE = /[^\x09\x0a\x0d\x20-\x7e\xa0-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026\u20ac\u2122]/u;
+  let pictured = false;
   const printable = (t: string) =>
     fold(t).replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u2026\u20ac\u2122]+/gu, () => {
       swapped = true;
       return '[symbol]';
     });
   const write = (raw: string, size = 10, style: 'normal' | 'bold' = 'normal', gap = 4) => {
+    // A name like 王伟 or a comment in Arabic is kept as the reviewer wrote it, drawn as a picture of the text.
+    const images = draw && UNPRINTABLE.test(fold(raw)) ? draw(raw, size, style === 'bold', width) : null;
+    if (images?.length) {
+      pictured = true;
+      for (const im of images) {
+        if (y + size > bottom) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.addImage(im.data, 'PNG', margin, y + size * 0.15, im.w, im.h);
+        y += size * 1.35;
+      }
+      y += gap;
+      return;
+    }
     const text = printable(raw);
     doc.setFont('helvetica', style).setFontSize(size);
     for (const line of doc.splitTextToSize(text, width) as string[]) {
@@ -74,11 +105,14 @@ export function approvalLogPdf(
     10,
     'bold',
   );
+  const lastEntry = log[log.length - 1];
   if (log.some((e) => e.decision === 'approve')) {
     write(
-      check.matchesLastApproval
-        ? 'The current text matches the version last approved.'
-        : 'The current text does not match the version last approved, or was not supplied.',
+      !check.matchesLastApproval
+        ? 'The current text does not match the version last approved, or was not supplied.'
+        : lastEntry && lastEntry.decision !== 'approve'
+          ? `The current text matches the version last approved, but ${STAGE[lastEntry.stage]} then ${DECISION[lastEntry.decision].toLowerCase()}.`
+          : 'The current text matches the version last approved.',
       10,
     );
   }
@@ -134,6 +168,7 @@ export function approvalLogPdf(
   }
 
   write(LOG_LIMITS, 8, 'normal', 6);
+  if (pictured) write('Lines in scripts the PDF font cannot show, such as Chinese or Arabic, are printed as pictures of the text. The fingerprints are of the real text.', 8);
   if (swapped) write('Emoji and other symbols the PDF font cannot show are printed as [symbol]. The fingerprints are of the real text.', 8);
   write(DISCLAIMER, 8);
   return doc;
