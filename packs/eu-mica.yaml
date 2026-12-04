@@ -42,6 +42,8 @@ rules:
         Crypto-asset service providers shall not, deliberately or negligently, mislead a client in
         relation to the real or perceived advantages of any crypto-assets.
     patterns:
+      # The best way to grow money, with nothing to weigh it: "the easiest way to build wealth".
+      - '\bthe\s+(?:smartest|best|easiest|safest|surest|fastest|simplest|cleverest|only)\s+way\s+to\s+(?:grow|build|make|double|multiply|earn|invest|save|protect)\b'
       - '\bguaranteed?\s+(?:[\w%.$£€-]+\s+){0,3}(?:returns?|income|profits?|gains?|growth|results?|yield|performance|payouts?|rewards?|interest|APY)\b'
       - '\bguarantee(?:s|ing)\s+(?:[\w%.$£€-]+\s+){0,3}(?:returns?|income|profits?|gains?|growth|yield|payouts?|rewards?|interest|APY)\b'
       - '\b(?:returns?|income|profits?|gains?|growth|results?|yield|performance|payouts?|rewards?|interest|APY)\b[^.\n]{0,25}\bguaranteed\b'
@@ -111,6 +113,7 @@ rules:
       - '@family:ease'
       - '@family:deposit-comparison'
       - '@family:outcome-promise'
+      - '@family:guaranteed-return'
     unless:
       - 'not\s+(?:be\s+)?guaranteed'
       - 'no\s+guarantee'
@@ -785,6 +788,7 @@ rules:
       - '(?:\b(?:returned|gained|grew|rose|climbed|jumped|soared|surged|rallied|delivered|made|earned|received|paid\s+out|banked|pocketed|netted|posted|clocked|generated|yielded|got|saw)\s+(?:(?:a|an|by|over|nearly|almost|about|around|roughly|more\s+than|an\s+average\s+of|a\s+(?:solid|whopping|cool|tidy|healthy))\s+)*\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b)(?!\s*(?:off|discount|cash\s?back|fee|of\s+(?:the|our|all|their)))|(?<!\b(?:inflation|prices?|costs?|fees?|charges?|rates?|bills?|rents?|wages?|salar(?:y|ies)|sign[- ]?ups?|users?|customers?|traffic|downloads?|revenue|sales|headcount|membership)\s+(?:is\s+|are\s+|was\s+|were\s+|has\s+been\s+|have\s+been\s+)?)\bup\s+(?:by\s+)?(?:over\s+|nearly\s+|almost\s+|more\s+than\s+|a\s+(?:solid|whopping|cool|tidy)\s+)?\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b))[^.\n]{0,30}?\b(?:(?:in|over|during)\s+(?:just\s+|only\s+)?(?:the\s+)?(?:last|past|previous)\s+(?:month|quarter|week|(?:few|couple\s+of|\d|two|three|four|five|six|seven|eight|nine)\s+(?:weeks|months))|(?:last|this)\s+(?:month|quarter|week)|since\s+(?:(?:Jan(?:uary)?|Feb(?:ruary)?|March|Apr(?:il)?|May|June|July|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)|the\s+start\s+of\s+(?:the\s+)?year|New\s+Year)\b|(?:so\s+far\s+)?this\s+year|year[- ]to[- ]date|YTD|in\s+(?:just\s+|only\s+)?(?:\d|a\s+few|two|three|four|five|six)\s+(?:weeks|months))'
       - '@family:gains-anecdote'
       - '@family:short-period'
+      - '@family:past-as-promise'
     unless:
       - '\bsource\b|\bnot\s+(?:a\s+)?(?:reliable\s+)?(?:guide|indicator)\b'
     fix: >-
@@ -823,6 +827,7 @@ rules:
       - '\bbefore\s+(?:it|the\s+price|prices?|bitcoin|BTC|ETH|this\s+(?:coin|token))\s+(?:pumps?|moons?|rall(?:y|ies)|explodes?|takes\s+off|skyrockets?|rockets?|goes\s+(?:up|parabolic)|rises?|jumps?)\b|\bbefore\s+the\s+(?:next\s+)?(?:bull\s+run|run|rally|surge|boom|breakout|pump)\b|\b(?:buy|get\s+in|grab|load\s+up|stack|ape\s+in)\b[^.\n]{0,25}?\bbefore\s+the\s+(?:listing|launch)\b'
       - '\b(?:spots?|places?|seats?|slots?|allocations?|spaces?|whitelist(?:\s+spots?)?)\s+(?:are\s+|is\s+)?(?:filling\s+(?:up\s+)?(?:fast|quickly)|going\s+fast|running\s+out|almost\s+gone|nearly\s+gone|selling\s+out)\b|\b(?:filling\s+up|going|selling)\s+fast\b|\bonly\s+(?:\d+|one|two|three|four|five|a\s+(?:few|handful\s+of))\s+(?:days?|hours?|spots?|places?|seats?|slots?)\s+(?:left|remaining|to\s+go)\b|\bape\s+in(?:\s+before\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?)?\b|\bbefore\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?\b|\b(?:ends|closes|expires)\s+in\s+(?:\d+|one|two|three)\s+(?:days?|hours?)\b|\bclock\s+is\s+ticking\b'
       - '@family:urgency'
+      - '@family:deadline-pressure'
     fix: Remove "{match}" unless it is literally true, and give people time to read the white paper and the risks.
 
   # Note: MiCA has no article on referral rewards. This rule rests on the general duty that crypto

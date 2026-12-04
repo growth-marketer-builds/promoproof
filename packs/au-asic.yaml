@@ -41,6 +41,7 @@ rules:
       - '\b(?:commission|brokerage|fee)[- ]free\s+(?:trading|trades|investing|transactions|transfers|account|share\s+trading|ETF\s+trading)\b'
       - '(?:\$0|\bzero|\bno)\s+(?:brokerage|account[- ]keeping\s+fees?|trading\s+fees?|commissions?)\b'
       - '(?<![-\w])free\s+(?:\$\s?\d[\d,]*\s+)?(?:bonus|cash|credit|shares?|stocks?|money|units)\b'
+      - '@family:free-claim'
     unless:
       - '\b(?:other|some)\s+(?:fees|costs|charges)(?:\s+and\s+(?:fees|costs|charges))?\s+(?:may\s+|still\s+|will\s+)?apply\b'
       - '\b(?:brokerage|fees?|costs?|charges?)\b[^\n]{0,25}\b(?:applies|apply)\b'
@@ -130,6 +131,7 @@ rules:
       - '\b(?:ASIC|the\s+regulator)\s+(?:has\s+)?(?:approved|endorsed|recommends?|vetted)\s+(?:us|our|this|the\s+(?:fund|product|app|platform|loan))\b'
       - '\b(?:(?:ASIC|APRA|AFSL?|AFS\s+licen[cs]ee?|Australian\s+(?:financial\s+services|credit)\s+licen[cs]ee?)[- ]?(?:registered|regulated|licen[sc]ed|authori[sz]ed|supervised|approved|overseen)|(?:registered|regulated|licen[sc]ed|authori[sz]ed|supervised|overseen)\s+(?:by|with|under)\s+(?:the\s+)?(?:ASIC|APRA|AFSL?|AFS\s+licen[cs]ee?|Australian\s+(?:financial\s+services|credit)\s+licen[cs]ee?))\b[^.\n]{0,25}?\b(?:so|which\s+means|meaning|that\s+means|so\s+that)\b[^.\n]{0,50}?\b(?:legit(?:imate)?|safe(?:ty)?|secure|trust(?:ed|worthy)?|peace\s+of\s+mind|protected|sound|worry|worries|nothing\s+to\s+(?:worry|fear)|vetted|guaranteed|risk[- ]free|covered|good\s+hands|rest\s+easy|sleep\s+(?:well|easy|soundly)|reliable|above\s+board|kosher)\b'
       - '@family:regulator-halo'
+      - '@family:licence-pending'
     unless:
       - '\bFinancial\s+Claims\s+Scheme\b'
       - '\b(?:not|never)\s+(?:been\s+)?(?:approved|endorsed|backed|guaranteed|recommended)\b|\bdoes\s+not\s+(?:endorse|approve|guarantee)\b'
@@ -353,6 +355,7 @@ rules:
       - '\b(?:leaving|leave)\s+money\s+on\s+the\s+table\b'
       - '\bjoin\s+the\s+(?:thousands|many|hundreds)\s+(?:of\s+\w+\s+)?who\s+(?:retired|got\s+rich|made|doubled|beat)\b'
       - '\bnever\s+had\s+a\s+(?:bad|losing|down|negative)\s+(?:day|week|month|quarter|year|decade)\b'
+      - '@family:past-as-promise'
     fix: >-
       Remove "{match}". Show past performance over standard periods with the warning, and do not
       suggest it will continue.
@@ -502,6 +505,7 @@ rules:
       - '(?<!\b(?:will|to|could|should|can|may|might|would)\s)\b(?:beat|beaten|beating|beats|crushed|crushing|crushes|smashed|smashing|smashes|trounced|thrashed|outperformed|outperforming|outperforms|outpaced|outstripped)\s+(?:the\s+|its\s+|their\s+|our\s+|every\s+|all\s+(?:of\s+)?(?:its\s+|their\s+)?)?(?:S&P(?:\s*500)?|FTSE(?:\s*(?:100|250|All[- ]Share))?|Nasdaq|Dow(?:\s+Jones)?|ASX(?:\s*200)?|TSX|Hang\s+Seng|STI|TASI|MSCI(?:\s+\w+)?|benchmark|index|market|peers|sector(?:\s+average)?|peer\s+group|average\s+fund|competition|rivals|competitors)\b'
       - '\b(?:better|safer|smarter|higher|more\s+rewarding)\s+than\s+(?:leaving|keeping|putting|holding|parking|sticking|letting)\s+(?:\w+\s+){0,3}?(?:in|at|sit\s+in)\s+(?:a\s+|the\s+|your\s+)?(?:bank|(?:time|fixed|term|bank)\s+deposits?|savings\s+accounts?|deposit\s+accounts?|current\s+accounts?|cash\s+ISAs?|GICs?|CDs?|mattress)\b|\b(?:beats?|beating|outperforms?|trounces?|better\s+than|more\s+than|double|twice|triple)\s+(?:what\s+)?(?:\w+\s+){0,2}?(?:time|fixed|term|bank)\s+deposits?\b|\bwhy\s+settle\s+for\s+(?:\w+\s+)?(?:bank|deposit|savings)\s+(?:interest|rates?)\b|\b(?:bank|deposit|savings)\s+(?:interest|rates?)\s+(?:can(?:''|’)?t|won(?:''|’)?t|don(?:''|’)?t|doesn(?:''|’)?t)\s+(?:compete|match|beat|keep\s+up|come\s+close)\b|\bbeats?\s+(?:keeping|leaving|holding)\s+(?:your\s+)?(?:money|cash|savings)\s+in\s+(?:a\s+|the\s+)?(?:bank|savings\s+account|deposit)\b'
       - '@family:benchmark-boast'
+      - '@family:rival-comparison'
     unless:
       - '\b(?:source|according\s+to|based\s+on|as\s+at|rated\s+by|ranked\s+by|compared\s+with|published\s+by|peer\s+group)\b'
     fix: >-
@@ -669,6 +673,7 @@ rules:
       - '\binstant(?:ly)?\s+(?:approval|approved|decisions?|yes)\b|\bapproved\s+(?:instantly|in\s+(?:minutes|seconds|\d+\s+(?:minutes|seconds|mins)))\b'
       - '\bno[- ]doc(?:s|ument(?:ation)?)?\s+(?:loans?|lending|required)\b|\bno\s+(?:payslips|paperwork)\s+(?:needed|required)\b'
       - '\bbad\s+credit\s+(?:ok|okay|no\s+problem|welcome|accepted|fine)\b|\b(?:all|any)\s+credit\s+histor(?:y|ies)\s+(?:accepted|welcome|considered)\b'
+      - '@family:approval-promise'
     unless:
       - '\b(?:not|never)\s+(?:instant|guaranteed)\b'
     fix: >-

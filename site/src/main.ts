@@ -593,7 +593,7 @@ const SHORT_PACK: Record<string, string> = {
   'ca-ciro': 'Canada CIRO and CSA',
   'saudi-cma': 'Saudi Arabia CMA',
   uae: 'UAE VARA, DFSA and FSRA',
-  'ai-and-advertising-claims': 'AI claims',
+  'ai-and-advertising-claims': 'AI and ad claims',
 };
 
 function renderShow(i: number, focusTab = false) {

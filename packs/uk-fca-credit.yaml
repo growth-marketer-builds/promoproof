@@ -55,6 +55,7 @@ rules:
       - '\byour\s+(?:credit\s+)?(?:score|history|rating|record)\s+(?:doesn(?:''|’)?t|does\s+not|won(?:''|’)?t|will\s+not)\s+matter\b'
       - '\bno(?:body|\s+one)(?:(?:''|’)s|\s+is|\s+gets)?\s+(?:ever\s+)?turned\s+(?:away|down)\b'
       - '\bevery(?:one|body)(?:(?:''|’)s|\s+is)\s+(?:in|accepted|approved|covered)\b|\b(?:bad|poor|no|low|zero)\s+credit\??,?\s*no\s+(?:problem|worries|sweat)\b|\b(?:bad|poor|no)\s+credit\??,?\s*(?:you(?:''|’)?re\s+(?:in|approved)|we\s+say\s+yes|still\s+approved)\b|\bapproved,?\s+every\s+time\b'
+      - '@family:approval-promise'
     unless:
       # A soft search that does not affect the credit score is a true feature, not a promise of credit.
       - '\b(?:won(?:''|’)?t|will\s+not|doesn(?:''|’)?t|does\s+not)\s+(?:affect|harm|impact)\s+your\s+credit\s+(?:score|rating|file|record)\b(?![\s\S]*\bguaranteed\b)'
@@ -506,6 +507,7 @@ rules:
       - '\bsort\s+(?:the\s+money|it|the\s+bill)\s+out\s+later\b'
       - '\bforget\s+about\s+(?:paying|the\s+bill|repayments?|the\s+cost)\b'
       - '\bstress[- ]free\s+(?:borrowing|credit|shopping|spending)\b'
+      - '@family:free-credit'
     fix: Remove "{match}" and give a fair view of what the customer has to repay.
 
   - id: uk-fca-credit/debt-free-claim

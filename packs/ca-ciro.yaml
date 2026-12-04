@@ -120,6 +120,9 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '@family:regulator-halo'
       - '@family:loss-denial'
+      - '@family:worry-free'
+      - '@family:deposit-equivalence'
+      - '@family:capital-protection'
     unless:
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:a\\s+|an\\s+)?(?:risk[- ]free|safe)\\b"
       - '\bno\s+investment\s+is\s+(?:risk[- ]free|safe|without\s+risk)\b|\bnothing\s+is\s+risk[- ]free\b|\bnot\s+without\s+risk\b'
@@ -164,11 +167,13 @@ rules:
     plain: 'Don''t pick a start date or period that flatters the figures.'
     check: performance-claims
     severity: medium
+    products: [investments, crypto]
     explanation: >-
       An advertisement must not use unrepresentative statistics to suggest unwarranted or
       exaggerated conclusions, or leave out the assumptions behind them. Measuring from a market low,
       quoting the best month, a few weeks of gains or the share of clients who made money all
-      pick the period or group that looks best.
+      pick the period or group that looks best. So does holding up one person's or one group's gains,
+      such as "all my mates who got in early are loaded now", as what people can expect.
     source:
       citation: CIRO Mutual Fund Dealer Rules, Rule 2.7.2(c); Investment Dealer and Partially Consolidated Rules, clause 3602(1)(iii)
       url: https://www.ciro.ca/sites/default/files/2026-04/IDPC-Rules-042726-EN.pdf
@@ -342,6 +347,7 @@ rules:
       - '\bmore\s+of\s+the\s+same\s+(?:next|this)\s+year\b'
       - '\bwill\s+keep\s+(?:on\s+)?(?:doing|repeating)\s+(?:it|that|so|this)\b'
       - '\b(?:see|is)\s+no\s+reason\s+(?:that|this|it|why\s+(?:that|this|it))\s+(?:will|would|should)\s+(?:change|stop)\b'
+      - '@family:past-as-promise'
     unless:
       - '\bnot\s+(?:necessarily\s+)?(?:a\s+|an\s+)?(?:reliable\s+)?(?:guide|indicator)\b'
     fix: Remove "{match}". Show past figures as history only, next to the warning that past performance may not be repeated.
@@ -868,6 +874,7 @@ rules:
       - '\b(?:fully\s+)?(?:licensed|registered)\s+(?:as\s+an?\s+)?(?:Money\s+Services\s+Business|MSB)\b[^.\n]{0,60}\b(?:safe|protected|secure)\b'
       - '\b(?:safe|protected|secure)\b[^.\n]{0,60}\b(?:Money\s+Services\s+Business|MSB|FINTRAC)\b'
       - '\b(?:registered|regulated|licensed)\b[^.\n]{0,30}\b(?:so|which\s+means|meaning)\b[^.\n]{0,40}\b(?:safe|protected|secure|insured|guaranteed)\b'
+      - '@family:licence-pending'
     fix: >-
       Remove "{match}". You can state your registration accurately, but not suggest a regulator
       approves or endorses you or your products, or that registration keeps assets safe.
@@ -931,6 +938,7 @@ rules:
       - '\b(?:rated|ranked|voted)\s+(?:the\s+)?(?:safest|most\s+trusted|best|#\s?1|number\s+one)\b'
       - '\b(?:spots?|places?|seats?|slots?|allocations?|spaces?|whitelist(?:\s+spots?)?)\s+(?:are\s+|is\s+)?(?:filling\s+(?:up\s+)?(?:fast|quickly)|going\s+fast|running\s+out|almost\s+gone|nearly\s+gone|selling\s+out)\b|\b(?:filling\s+up|going|selling)\s+fast\b|\bonly\s+(?:\d+|one|two|three|four|five|a\s+(?:few|handful\s+of))\s+(?:days?|hours?|spots?|places?|seats?|slots?)\s+(?:left|remaining|to\s+go)\b|\bape\s+in(?:\s+before\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?)?\b|\bbefore\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?\b|\b(?:ends|closes|expires)\s+in\s+(?:\d+|one|two|three)\s+(?:days?|hours?)\b|\bclock\s+is\s+ticking\b'
       - '@family:urgency'
+      - '@family:deadline-pressure'
     fix: >-
       Remove "{match}", or back it up with evidence in the copy itself. If the platform earns a
       spread or markup, say so next to any "no commission" claim.

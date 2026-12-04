@@ -1,12 +1,19 @@
 id: ai-and-advertising-claims
-name: AI and technology claims (all markets)
+name: AI and advertising claims (all markets)
 regulator: Securities and Exchange Commission (SEC), Federal Trade Commission (FTC) and the UK Committee of Advertising Practice (CAP)
 jurisdictions: [ALL]
 description: >-
   Runs for every market. Regulators have acted against firms that overstate what their AI does,
   claim to be first, promise AI-made money or present AI forecasts as reliable. These checks flag
-  wording that needs proof before it goes out. Pattern checks only catch wording. They cannot tell
-  whether a firm really uses AI the way it says.
+  wording that needs proof before it goes out. The pack also holds general advertising checks for
+  savings, payments and credit copy, such as approval for everyone, "zero interest for life", "free to any country"
+  and deposit insurance claimed for a wallet, because several markets have no FairPromo rules for
+  those products yet. For the same reason it checks investments sold as safe or paying a set
+  return, past returns sold as a promise, a regulator said to approve the firm, and savings said to
+  be guaranteed in full. Those checks cite the US FTC Act and the UK CAP Code as examples of the
+  general rule against misleading ads, not as the law in every market, and they stand aside when a
+  market rule already flagged the same thing. Pattern checks only catch wording. They cannot tell
+  whether a firm really uses AI the way it says, or whether a claim is true.
 
 rules:
   - id: ai-and-advertising-claims/ai-forecasts
@@ -128,3 +135,448 @@ rules:
     fix: >-
       Keep "{match}" only if you can show what the AI does in this product today. If it is planned or
       limited, say so.
+
+  - id: ai-and-advertising-claims/sure-gain
+    title: Savings, payments or credit sold as a sure gain with no risk
+    plain: 'Don''t promise a sure gain or say people can''t lose.'
+    check: promissory-language
+    severity: high
+    products: [savings, payments, credit]
+    explanation: >-
+      "You can't lose", "it only goes up" and "turn $5k into $7k by summer, guaranteed" promise a
+      result that no provider can stand behind, and they hide the conditions and risks that come with
+      it. A fixed rate that is guaranteed for its term is fine, so the rate alone is not flagged.
+      FairPromo has no local rule for this in every market, so it cites the US FTC Act and the UK CAP
+      Code as examples of the general rule against misleading ads. Check the rule where the ad will
+      run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:loss-denial'
+      - '@family:guaranteed-gain'
+    skipIfFound: [au-asic/safety-guarantee, saudi-cma/no-risk-claim]
+    fix: >-
+      Remove "{match}". Give the rate, the term and the conditions, and say what happens to the money
+      if things go wrong.
+
+  - id: ai-and-advertising-claims/approval-promise
+    title: Credit promised to everyone, with no checks
+    plain: 'Don''t promise approval or say there are no credit checks.'
+    check: promissory-language
+    severity: high
+    products: [credit]
+    explanation: >-
+      "Approval guaranteed", "nobody gets turned down", "no credit check" and "no payslips needed"
+      tell people they will get credit whatever their situation. A lender has to look at whether
+      people can afford to repay, so the promise misleads and pulls in people who may not be able to
+      pay it back. FairPromo has no local rule for this in every market, so it cites the US FTC Act
+      and the UK CAP Code as examples of the general rule against misleading ads. Check the rule where
+      the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:approval-promise'
+    skipIfFound: [uk-fca-credit/regardless-of-status, us-credit/everyone-qualifies, au-asic/credit-no-checks, au-asic/safety-guarantee]
+    fix: >-
+      Remove "{match}". Say that applications are subject to status and an affordability check, and
+      that the rate offered may differ.
+
+  - id: ai-and-advertising-claims/free-credit-claim
+    title: Credit sold as free for good, or repaying played down
+    plain: 'Don''t call credit free forever or play down repaying it.'
+    check: promissory-language
+    severity: medium
+    products: [credit]
+    explanation: >-
+      "Zero interest for life", "repay in your own time" and "no fees, no stress" leave out how long
+      the offer lasts, what it costs after that and the charges for a late or missed payment. They
+      also make borrowing sound like it has no downside. FairPromo has no local rule for this in every
+      market, so it cites the US FTC Act and the UK CAP Code as examples of the general rule against
+      misleading ads. Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:free-credit'
+    skipIfFound: [uk-fca-credit/bnpl-free-claim, uk-fca-credit/no-fees-contradicted, uk-fca-credit/plays-down-borrowing, us-credit/no-fees-contradicted]
+    fix: >-
+      Replace "{match}" with how long the 0% lasts, the rate and APR after it, and the fees for a late
+      or missed payment. Remind people they still have to repay.
+
+  - id: ai-and-advertising-claims/credit-cost-missing
+    title: Credit amount, monthly rate or 0% offer without the yearly cost
+    plain: 'Show the APR or yearly effective rate with the offer.'
+    check: missing-disclosure
+    severity: medium
+    products: [credit]
+    explanation: >-
+      A credit limit, a loan amount, a rate "a month", a flat rate or a 0% offer on its own makes
+      borrowing look cheaper than it is. People need the yearly cost of the credit, such as the APR or
+      the effective interest rate, and what applies after any 0% period, to compare offers. FairPromo
+      has no local rule for this in every market, so it cites the US FTC Act and the UK CAP Code as
+      examples of the general rule against misleading ads. Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    kind: requires
+    when:
+      - '@family:credit-cost-cue'
+    requires:
+      - '\bAPR\b|\bannual\s+percentage\s+rates?\b|\beffective\s+(?:annual\s+)?(?:interest\s+)?rates?\b|\bEIR\b|\bcomparison\s+rates?\b|\btotal\s+(?:amount\s+)?(?:payable|repayable|to\s+(?:re)?pay|cost\s+of\s+(?:the\s+)?credit)\b|\brepresentative\s+example\b'
+    skipIfFound: [uk-fca-credit/bnpl-risks, uk-fca-credit/representative-example, uk-fca-credit/apr-trigger, uk-fca-credit/promo-rate-end, us-credit/trigger-terms, us-credit/apr-term, au-asic/comparison-rate, au-asic/discount-period]
+    insert: 'Representative example: [amount] over [term] at [rate]% APR. Total amount payable [total]. [For a 0% offer: 0% for [X] months, then [Y]% APR.]'
+    fix: >-
+      Next to the amount or rate, add the APR (or the effective yearly interest rate), the total
+      amount payable and, for a 0% offer, how long it lasts and the rate after it.
+
+  - id: ai-and-advertising-claims/payment-free-claims
+    title: Payments sold as free or instant everywhere
+    plain: 'Don''t call transfers free or instant everywhere.'
+    check: promissory-language
+    severity: medium
+    products: [payments]
+    explanation: >-
+      "Free to any country", "no charges on any payment" and "instant and totally free" leave out the
+      exchange rate margin, the fees that do apply and the times when a payment takes longer.
+      FairPromo has no local rule for this in every market, so it cites the US FTC Act and the UK CAP
+      Code as examples of the general rule against misleading ads. Check the rule where the ad will
+      run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '\b(?:instant(?:ly)?|immediately|in\s+seconds)\s+(?:to\s+)?(?:anywhere|anyone,?\s+anywhere|any\s+country|every\s+country|worldwide)\b'
+      - '@family:free-claim'
+    skipIfFound: [au-asic/free, eu-mica/no-fees-contradicted, uk-fca/no-fees-claim]
+    fix: >-
+      Replace "{match}" with what it really costs, including any exchange rate margin, and how long a
+      transfer can take.
+
+  - id: ai-and-advertising-claims/payment-limit-claims
+    title: Payments sold as having no limits
+    plain: 'Don''t say there are no limits when there are.'
+    check: promissory-language
+    severity: medium
+    products: [payments]
+    explanation: >-
+      "No transfer caps", "send any amount" and "unlimited payments" hide the transfer, daily and
+      account limits that payments firms set, and the checks that can hold up a large payment.
+      FairPromo has no local rule for this in every market, so it cites the US FTC Act and the UK CAP
+      Code as examples of the general rule against misleading ads. Check the rule where the ad will
+      run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:no-limit-claim'
+    fix: >-
+      Replace "{match}" with the limits that apply, per transfer, per day and per account, and say
+      when a payment can take longer.
+
+  - id: ai-and-advertising-claims/deposit-protection-claim
+    title: Deposit insurance or a government guarantee claimed for a wallet or coins
+    plain: 'Don''t say a wallet or coins are insured unless they are.'
+    check: promissory-language
+    severity: high
+    products: [payments, crypto]
+    explanation: >-
+      Deposit insurance and compensation schemes, such as the FDIC, CDIC, FSCS or a deposit protection
+      scheme, cover bank deposits up to a limit. Money held in a payments wallet, e-money or crypto is
+      usually not covered, and saying it is, or that the government guarantees it, misleads people
+      about what they could lose. FairPromo has no local rule for this in every market, so it cites
+      the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads. Check
+      the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:protection-claim'
+    skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/fscs-overstated, ca-ciro/deposit-insurance-claim, eu-mica/compensation-scheme-claim, au-asic/approval-endorsement, au-asic/safety-guarantee, uae/licence-status]
+    fix: >-
+      Remove "{match}". Say how the money is held, for example in a separate account at a named bank,
+      and that it is not covered by deposit insurance, unless you can show that it is.
+
+  - id: ai-and-advertising-claims/savings-rate-basis
+    title: Savings rate in the headline with no yearly basis or conditions
+    plain: 'Say the rate is yearly and what it takes to earn it.'
+    check: missing-disclosure
+    severity: medium
+    products: [savings]
+    explanation: >-
+      A headline such as "earn up to 5%" with no "a year", no balance cap and no conditions lets
+      people think they will earn the top rate on all their money. The rate needs its basis and the
+      conditions to earn it next to it. FairPromo has no local rule for this in every market, so it
+      cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '\b(?:earn|earning|get|getting|enjoy|pays?|paying|offers?|offering|grows?|growing)\s+(?:you\s+)?(?:up\s+to\s+|as\s+much\s+as\s+|a\s+(?:whopping\s+|massive\s+|huge\s+|bumper\s+)?)?(?!0(?:\.0+)?\s?%)\d+(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)(?!\s*[*†]?\s*(?:on\s+(?:purchases|balance|spending|transfers)|p\.?\s?a\.?|a\s+year|per\s+(?:annum|year)|annual(?:ly)?|AER|APY|AIR|EAR|gross|yearly|each\s+year|every\s+year|interest\s+a\s+year|cash\s?back|off\b|discount))'
+      - '\bup\s+to\s+\d+(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)\s*(?:p\.?\s?a\.?|a\s+year|per\s+annum|AER|APY|interest)?'
+    unless:
+      - '\b(?:when\s+you|if\s+you|on\s+balances?|balances?\s+(?:up\s+to|of|over|above|below)|bonus\s+rate|base\s+rate|conditions?\s+(?:apply|to\s+earn)|eligible|(?<!\b(?:no|without\s+(?:a|any))\s+)(?:minimum|maximum)|capped|tiers?|tiered|depending\s+on)\b'
+      - '\b(?:APR|borrow\w*|loans?|purchases|balance\s+transfers?|credit\s+cards?)\b'
+    skipIfFound: [au-asic/up-to-headline]
+    fix: >-
+      Write the rate with its basis, such as "5% a year (AER)", and give the balance cap and any
+      conditions to earn it next to the headline.
+
+  - id: ai-and-advertising-claims/savings-intro-rate
+    title: Introductory savings rate without its length or the rate after
+    plain: 'Say how long the intro rate lasts and the rate after.'
+    check: missing-disclosure
+    severity: medium
+    products: [savings]
+    explanation: >-
+      An introductory or bonus rate shown on its own makes people think they will keep it. The ad
+      needs to say how long it lasts and the rate that applies after it. FairPromo has no local rule
+      for this in every market, so it cites the US FTC Act and the UK CAP Code as examples of the
+      general rule against misleading ads. Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    kind: requires
+    when:
+      # "There's no bonus rate that drops away" denies an intro rate, so it does not start the check.
+      - '(?<!\b(?:no|not\s+an?|never\s+an?|without\s+(?:an?|any))\s+)\b(?:intro(?:ductory)?|promotional|promo|teaser|bonus|special|launch|welcome|boosted)\s+(?:interest\s+)?(?:rate|APY|AER)s?\b|\brates?\s+(?:shown\s+)?(?:is|are)\s+(?:an?\s+)?(?:intro(?:ductory)?|promotional|teaser|bonus)\b'
+    requires:
+      - '\bfor\s+(?:the\s+)?(?:first\s+)?(?:\d+|one|two|three|four|six|nine|twelve|eighteen)\s+(?:months?|years?|days|weeks)\b|\buntil\s+(?:\d|January|February|March|April|May|June|July|August|September|October|November|December|the\s+end)\b|\b(?:then|afterwards|thereafter)\b|\bafter\s+(?:that|which|this|the\s+(?:offer|promotional|intro\w*|bonus)\s+period)\b|\breverts?\s+to\b|\b(?:standard|ongoing|base|underlying)\s+(?:interest\s+)?rates?\b|\bended\b|\b(?:ends|expires)\s+on\b'
+    insert: 'The introductory rate applies for [X] months. After that, the rate is [Y]% (variable).'
+    fix: >-
+      Next to the rate, say how long the introductory rate lasts and the rate that applies after it.
+
+  - id: ai-and-advertising-claims/rival-comparison
+    title: Better than every bank or rival, with nothing to back it
+    plain: 'Back up a claim to beat every bank, or drop it.'
+    check: comparisons-rankings
+    severity: medium
+    products: [savings, payments, credit]
+    explanation: >-
+      "Cheaper than any high-street bank", "no other lender comes close" and "unbeatable rates" are
+      comparisons people cannot check. A comparison needs a fair basis, a date and a source next to
+      it. FairPromo has no local rule for this in every market, so it cites the US FTC Act and the UK
+      CAP Code as examples of the general rule against misleading ads. Check the rule where the ad
+      will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:rival-comparison'
+    skipIfFound: [uk-fca/comparisons-rankings, uk-fca-credit/comparison, au-asic/comparison-basis]
+    fix: >-
+      Remove "{match}", or name what you compared, with whom, on what date and the source, next to the
+      claim.
+
+  - id: ai-and-advertising-claims/investment-sure-gain
+    title: Investment sold as safe, protected or paying a set return
+    plain: 'Don''t call an investment safe, protected or a set return.'
+    check: promissory-language
+    severity: high
+    products: [investments, crypto]
+    explanation: >-
+      "There's no risk of losing money", "12% fixed yearly with your principal fully protected",
+      "crypto is the new GIC" and "sleep easy" tell people an investment cannot fall in value or will
+      pay a set amount. Funds, shares and crypto can lose money, so these claims hide the main risk.
+      The market rules check this where FairPromo has them, and this check stands aside when one of
+      them already flagged it. FairPromo has no local rule for this in every market, so it
+      cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:loss-denial'
+      - '@family:guaranteed-return'
+      - '@family:capital-protection'
+      - '@family:fixed-return'
+      - '@family:worry-free'
+      - '@family:deposit-equivalence'
+    skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/risk-free-language, uk-fca/promised-returns, us-sec/misleading-promises, us-finra/promissory-claims, ca-ciro/misleading-safety, ca-ciro/promise-of-results, hk-sfc/cannot-lose, hk-sfc/va-misleading, sg-mas/no-risk-guarantee, sg-mas/dpt-trivialise-risk, sg-mas/promised-outcome, au-asic/safety-guarantee, saudi-cma/guaranteed, saudi-cma/no-risk-claim, uae/va-safe-guaranteed, eu-mica/misleading-advantages]
+    fix: >-
+      Remove "{match}". Say plainly that the value can fall and people may get back less than they put
+      in. If part of the money really is protected, say by whom, up to what limit and on what terms.
+
+  - id: ai-and-advertising-claims/past-returns-as-promise
+    title: Past returns presented as what people will get
+    plain: 'Don''t present past returns as what people will get.'
+    check: performance-claims
+    severity: high
+    products: [investments, crypto]
+    explanation: >-
+      "Our clients average 11% a year, so plan for it" turns a past figure into a promise. Past
+      returns need their period and source, and a plain warning that they are not a reliable guide to
+      what happens next. The market rules check this where FairPromo has them, and this check stands
+      aside when one of them already flagged it. FairPromo has no local rule for this in every market, so it
+      cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:past-as-promise'
+    skipIfFound: [au-asic/past-as-future, ca-ciro/past-performance-future, eu-mica/past-results, uae/va-past-performance, uk-fca/promised-returns, us-sec/misleading-promises, us-finra/promissory-claims]
+    fix: >-
+      Remove "{match}". Show past returns as history only, with the period and the source, next to a
+      warning that past performance is not a reliable guide to future returns.
+
+  - id: ai-and-advertising-claims/regulator-endorsement
+    title: Regulator, central bank or government said to approve the firm or product
+    plain: 'Don''t say a regulator or central bank approves you.'
+    check: promissory-language
+    severity: high
+    explanation: >-
+      Regulators and central banks authorise or license firms. They do not approve, endorse or vouch
+      for a firm's products, and saying they do makes the product look safer than it is. "Licensed
+      and approved by the European Central Bank" and "endorsed by the Central Bank" also misstate who
+      supervises the firm. The market rules check this where FairPromo has them, and this check stands
+      aside when one of them already flagged it. FairPromo has no local rule for this in every market, so it
+      cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:regulator-endorsement'
+    skipIfFound: [us-sec/government-approval, us-finra/regulator-endorsement, uk-fca-credit/regulator-approval, hk-sfc/sfc-approval-claim, sg-mas/mas-approval-claim, au-asic/approval-endorsement, ca-ciro/crypto-approval-claim, eu-mica/regulator-approval-claim, uae/va-regulator-endorsement]
+    fix: >-
+      Replace "{match}" with the firm's exact status: which authority authorises or licenses it, for
+      what, and its register number. Do not say the authority approves the product.
+
+  - id: ai-and-advertising-claims/savings-guarantee-overstated
+    title: Savings said to be guaranteed in full or by the government
+    plain: 'Don''t say every penny is guaranteed; give the real cover.'
+    check: promissory-language
+    severity: high
+    products: [savings]
+    explanation: >-
+      "Every dirham is guaranteed by the government" and "all your savings are 100% protected" tell
+      people nothing can be lost. Deposit protection, where it exists, is run by a scheme with a limit
+      per person, and many markets have no government guarantee at all. Unless the state really
+      guarantees the account, as with a state savings bank, say what the cover is, who gives it and its
+      limit. FairPromo has no local rule for this in every market, so it
+      cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:blanket-guarantee'
+    skipIfFound: [uk-fca/fscs-overstated, ca-ciro/deposit-insurance-claim]
+    fix: >-
+      Replace "{match}" with the real cover: the scheme's name, the limit per person, and what it does
+      not cover. If there is no scheme, say so.
+
+  - id: ai-and-advertising-claims/pressure-tactics
+    title: Deadline or scarcity used to rush the decision
+    plain: 'Drop the countdown and let people take their time.'
+    check: incentives
+    severity: medium
+    explanation: >-
+      "The deal expires in 90 minutes", "reserve by Sunday", "for the earliest 50 savers only" and
+      "deals this good never stick around" push people to decide before they have read the terms. If
+      the deadline or the limit is not real, the ad misleads, and if it is real it still needs the
+      terms next to it. FairPromo has no local rule for this in every market, so it cites the US FTC
+      Act and the UK CAP Code as examples of the general rule against misleading ads. Check the rule
+      where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:deadline-pressure'
+    skipIfFound: [uk-fca/time-pressure, sg-mas/urgency-pressure, eu-mica/scarcity-pressure, uae/va-urgency, ca-ciro/crypto-unbalanced-claims, hk-sfc/broadcast-urgency]
+    fix: >-
+      Remove "{match}". If the offer really ends or is capped, give the date or the cap plainly, with
+      the terms, and without telling people to hurry.

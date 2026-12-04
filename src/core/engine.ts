@@ -44,18 +44,30 @@ function re(pattern: string, global = false): RegExp {
 /**
  * Words that deny the claim that follows them: "we can't guarantee", "nobody can promise you a",
  * "there is no such thing as a", "not". Only a short run of linking words may sit between the denial
- * and the match, so "don't miss out on guaranteed returns" is still read as a promise.
+ * and the match, so "don't miss out on guaranteed returns" is still read as a promise. A denial
+ * of two things at once, as in "not backed or guaranteed by any government", denies both.
  */
 const NEGATION = new RegExp(
   String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|isn(?:'|’)?t|aren(?:'|’)?t|wasn(?:'|’)?t|no\s+such\s+thing\s+as)` +
-    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as))*\s+$`,
+    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
   'i',
 );
 // "There is no safer place" and "never been a better time" deny nothing: a comparative after the denial still makes the claim.
 const COMPARATIVE = /^(?:safer|better|more|less|lower|higher|bigger|greater|easier|surer)\b/i;
+/**
+ * A promise denied with a short subject in between: "we can't promise this rate will", "no one can
+ * guarantee the fund will", "we don't know if prices will". The subject may be any few words, so
+ * the denial covers what follows the modal. It never reaches back past the end of a sentence.
+ */
+const DENIED_PROMISE = new RegExp(
+  String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|won(?:'|’)?t|will\s+not|don(?:'|’)?t|do\s+not|doesn(?:'|’)?t|does\s+not|never|nobody\s+can|no[\s-]?one\s+can)` +
+    String.raw`\s+(?:\w+\s+)?(?:promise|guarantee|say|claim|predict|know\s+(?:for\s+sure\s+)?(?:if|whether|that))\s+(?:that\s+)?(?:(?:[\w%'’-]+\s+){0,4}?(?:will|would|can|could|is|are|to)|there(?:'|’)s|there\s+(?:is|are|will\s+be)|it(?:'|’)s|you(?:'|’)ll|you(?:'|’)re)(?:\s+(?:always|ever|still|be|keep|continue\s+to|definitely|really))*\s+$`,
+  'i',
+);
 function negated(lineText: string, start: number, match: string): boolean {
   if (COMPARATIVE.test(match)) return false;
-  return NEGATION.test(lineText.slice(Math.max(0, start - 80), start));
+  const before = lineText.slice(Math.max(0, start - 80), start);
+  return NEGATION.test(before) || DENIED_PROMISE.test(before.replace(/^.*[.!?]\s/s, ''));
 }
 
 function anyMatch(patterns: string[] | undefined, text: string): boolean {

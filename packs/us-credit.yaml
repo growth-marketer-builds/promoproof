@@ -127,6 +127,7 @@ rules:
       - '\byour\s+(?:credit\s+)?(?:score|history|rating)\s+(?:doesn(?:''|’)?t|does\s+not|won(?:''|’)?t)\s+matter\b'
       # Added after the 2026-12-04 final review: "Everyone's approved", "No credit? No problem".
       - '\bevery(?:one|body)(?:(?:''|’)s|\s+is)\s+(?:in|accepted|approved|covered)\b|\b(?:bad|poor|no|low|zero)\s+credit\??,?\s*no\s+(?:problem|worries|sweat)\b|\b(?:bad|poor|no)\s+credit\??,?\s*(?:you(?:''|’)?re\s+(?:in|approved)|we\s+say\s+yes|still\s+approved)\b|\bapproved,?\s+every\s+time\b'
+      - '@family:approval-promise'
     unless:
       - '\bnot\s+(?:everyone|all\s+applicants)\b'
     fix: Remove "{match}". Say that approval and rates depend on credit, and who qualifies for the best rate.

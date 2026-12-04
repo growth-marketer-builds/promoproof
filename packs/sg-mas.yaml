@@ -486,6 +486,7 @@ rules:
       - '\b(?:funds?|units?|tranches?|invest\w*|portfolios?|shares|bonds?|notes|yields?|returns?|dividends?|payouts?|tokens?|coins?|crypto\w*|structured\s+products?)\b'
     patterns:
       - '@family:urgency'
+      - '@family:deadline-pressure'
     alsoCheck: If the limit is real, keep a record of it, and say plainly what it is.
     fix: Remove "{match}" unless it is literally true, and give people time to read the prospectus and the risks.
 

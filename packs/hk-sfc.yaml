@@ -474,6 +474,7 @@ rules:
     patterns:
       - '\b(?:act\s+(?:now|fast|today)|hurry|urgent(?:ly)?|last\s+chance|don(?:''|’)?t\s+miss\s+out|before\s+it(?:''|’)?s\s+too\s+late|time\s+is\s+running\s+out|now\s+or\s+never|limited[- ]time|today\s+only|ends\s+(?:tonight|soon|at\s+midnight)|call\s+now)\b'
       - '@family:urgency'
+      - '@family:deadline-pressure'
     fix: Remove "{match}". Give viewers the facts and the warnings at a pace they can follow.
 
   # Virtual asset trading platforms
@@ -530,6 +531,7 @@ rules:
       - '\bSFC[- ](?:authori[sz]ed|licensed|regulated)\b[^.\n]{0,20}\bso\s+(?:you\s+can|it\s+is|it(?:''|’)s|your)\b[^.\n]{0,40}\b(?:safe|confidence|trust|worry)'
       - '\b(?:(?:SFC|Securities\s+and\s+Futures\s+Commission|HKMA)[- ]?(?:registered|regulated|licen[sc]ed|authori[sz]ed|supervised|approved|overseen)|(?:registered|regulated|licen[sc]ed|authori[sz]ed|supervised|overseen)\s+(?:by|with|under)\s+(?:the\s+)?(?:SFC|Securities\s+and\s+Futures\s+Commission|HKMA))\b[^.\n]{0,25}?\b(?:so|which\s+means|meaning|that\s+means|so\s+that)\b[^.\n]{0,50}?\b(?:legit(?:imate)?|safe(?:ty)?|secure|trust(?:ed|worthy)?|peace\s+of\s+mind|protected|sound|worry|worries|nothing\s+to\s+(?:worry|fear)|vetted|guaranteed|risk[- ]free|covered|good\s+hands|rest\s+easy|sleep\s+(?:well|easy|soundly)|reliable|above\s+board|kosher)\b'
       - '@family:regulator-halo'
+      - '@family:licence-pending'
     unless:
       - '\b(?:not|never)\s+(?:a\s+|an\s+)?(?:recommend|endorse|approv|guarantee)\w*|\bdoes\s+not\s+(?:mean|imply)\b'
     fix: >-

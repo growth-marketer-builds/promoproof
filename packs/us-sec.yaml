@@ -171,7 +171,9 @@ rules:
       - '\b(?:doubled|tripled|quadrupled|\d+x(?:ed|(?:''|’)d))\s+(?:(?:my|our|their|your|his|her|the|its)\s+)?(?:money|investments?|stake|savings|pot|portfolio|capital|holdings?|bags?|cash|initial\s+(?:investment|stake|deposit)|deposit|net\s+worth)\b|\b(?:money|investments?|stake|savings|pot|portfolio|capital|holdings?|bags?|deposit|units|tokens|coins)\s+(?:has\s+|have\s+|had\s+)?(?:more\s+than\s+|nearly\s+|almost\s+|already\s+)?(?:doubled|tripled|quadrupled)\b|\b\d+[- ]baggers?\b'
       - '@family:short-period'
     requires:
-      - '\b(?:1|one)[- ]year\b[\s\S]*\b(?:5|five)[- ]year\b[\s\S]*\b(?:10|ten)[- ]year'
+      # The three periods in any order and any common form: "one-, five- and ten-year", "1, 5 and 10
+      # years", "over one year, five years and ten years", "1/5/10-yr".
+      - '^(?=[\s\S]*\b(?:1|one)(?:[- ]?(?:years?|yrs?)\b|-?\s*(?:,(?!\d)|/|and\b)))(?=[\s\S]*\b(?:5|five)(?:[- ]?(?:years?|yrs?)\b|-?\s*(?:,(?!\d)|/|and\b)))(?=[\s\S]*\b(?:10|ten)[- ]?(?:years?|yrs?)\b)'
       - '\bsince\s+(?:inception|launch)\b'
     fix: >-
       Next to the figure, show the same portfolio's results for one, five and ten years (or since

@@ -16,7 +16,7 @@ const NAMED: Record<string, string> = {
   'ca-ciro': '<b>CIRO and CSA</b> Canada',
   'saudi-cma': '<b>CMA</b> Saudi Arabia',
   uae: '<b>VARA, DFSA, FSRA</b> UAE',
-  'ai-and-advertising-claims': '<b>AI claims</b> every market',
+  'ai-and-advertising-claims': '<b>AI and ad claims</b> every market',
 };
 
 describe('the rules named on the front page', () => {

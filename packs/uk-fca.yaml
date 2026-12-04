@@ -630,6 +630,7 @@ rules:
     plain: 'Back up any "best", "lowest" or "easiest" claim with a source.'
     check: comparisons-rankings
     severity: medium
+    skipNegated: true
     products: []
     explanation: >-
       A comparison must be meaningful and presented in a fair and balanced way. Under the MiFID
@@ -666,6 +667,7 @@ rules:
       - '@family:award-ranking'
       - '@family:benchmark-boast'
       - '@family:deposit-comparison'
+      - '@family:rival-comparison'
     unless:
       # "According to our chief executive" is an opinion from inside the firm, not a source.
       - '\b(?:source|according\s+to(?!\s+(?:(?:our|the|its|their|my)\s+(?:own\s+)?(?:chief|CEO|founders?|boss|team|staff|managing|MD|directors?|head|chair\w*|spokes\w+|people|customers|users|members)\b|us\b))|rated\s+by|ranked\s+by|voted\s+by|awarded\s+by|based\s+on)\b'
@@ -786,6 +788,7 @@ rules:
       - "\\b(?:don(?:'|’)?t|do\\s+not)\\s+(?:get|be)\\s+left\\s+behind\\b|\\b(?:these|this|today(?:'|’)s)\\s+prices?\\s+won(?:'|’)?t\\s+last\\b|\\bwon(?:'|’)?t\\s+stay\\s+(?:this\\s+)?(?:cheap|low)\\b"
       - '\b(?:spots?|places?|seats?|slots?|allocations?|spaces?|whitelist(?:\s+spots?)?)\s+(?:are\s+|is\s+)?(?:filling\s+(?:up\s+)?(?:fast|quickly)|going\s+fast|running\s+out|almost\s+gone|nearly\s+gone|selling\s+out)\b|\b(?:filling\s+up|going|selling)\s+fast\b|\bonly\s+(?:\d+|one|two|three|four|five|a\s+(?:few|handful\s+of))\s+(?:days?|hours?|spots?|places?|seats?|slots?)\s+(?:left|remaining|to\s+go)\b|\bape\s+in(?:\s+before\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?)?\b|\bbefore\s+(?:it|this|the\s+price|the\s+token|the\s+coin)\s+moons?\b|\b(?:ends|closes|expires)\s+in\s+(?:\d+|one|two|three)\s+(?:days?|hours?)\b|\bclock\s+is\s+ticking\b'
       - '@family:urgency'
+      - '@family:deadline-pressure'
     fix: Remove "{match}". Let the reader decide in their own time, with the risks in front of them.
 
   - id: uk-fca/no-fees-claim
