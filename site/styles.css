@@ -2894,3 +2894,14 @@ section.step.dropping {
   border-inline-start: 3px solid var(--check);
   padding-inline-start: 0.75rem;
 }
+
+/* On phones, inline rule and source links get more room above and below, so they are easier to tap. */
+@media (max-width: 600px) {
+  .source a,
+  .why a,
+  .all-rules > summary,
+  #covers-all {
+    display: inline-block;
+    padding-block: 6px;
+  }
+}
