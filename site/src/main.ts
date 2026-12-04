@@ -1146,7 +1146,9 @@ async function readFile(file: File) {
   const status = $('file-status');
   status.textContent = `Reading ${file.name} on your device...`;
   if (/\.json$/i.test(file.name)) {
-    if (!openHandoff(await file.text())) status.textContent = 'That is not a FairPromo sign-off file. Ask the person who sent it to save it again from the Sign-off step.';
+    status.textContent = openHandoff(await file.text())
+      ? `Opened ${file.name}, the copy and its sign-off record.`
+      : 'That is not a FairPromo sign-off file. Ask the person who sent it to save it again from the Sign-off step.';
     return;
   }
   try {
@@ -1245,7 +1247,8 @@ function settingsSentence() {
 // letters and not one common English word. Terse English ad copy passes.
 const EN_WORDS = new Set('the and or of to in on for with is are be was it you your our we this that at by from can will not no get all more now today up per a an'.split(' '));
 const OTHER_WORDS = new Set(
-  ('de la el los las y con para por del que una ya sin hoy ahora tu su nuestro le les des et du pour avec sur est sans dès aujourd votre vos nous ' +
+  ('och med utan för idag att det är inte vår din ikke uden uten til jeg og på dag ' +
+    'de la el los las y con para por del que una ya sin hoy ahora tu su nuestro le les des et du pour avec sur est sans dès aujourd votre vos nous ' +
     'der die das und mit für ist nicht ein eine zu von ohne bei uns jetzt ihr ihre sie wir auf noch ' +
     'os do da em com sem hoje seu sua você nosso não ' +
     'il di che per gli con senza oggi nostro ' +
@@ -1255,6 +1258,7 @@ const OTHER_WORDS = new Set(
 );
 function looksEnglish(text: string): boolean {
   const letters = text.match(/\p{L}/gu) ?? [];
+  if (letters.length >= 2 && letters.filter((c) => !/[a-zà-ÿ]/i.test(c)).length / letters.length > 0.5) return false;
   if (letters.length >= 6 && letters.filter((c) => !/[a-zà-ÿ]/i.test(c)).length / letters.length > 0.3) return false;
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
   const english = words.filter((w) => EN_WORDS.has(w)).length;
