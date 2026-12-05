@@ -86,15 +86,32 @@ const DENIAL_WORD = String.raw`refus(?:e|es|ed)\s+to|can(?:'|’)?t|cannot|can\s
 const WIDE_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,6})\s+$`, 'i');
 // The word straight after a denial that makes it a push, not a denial.
 // Idioms that only sound like a denial ("no ifs or buts", "no strings", "no question") are here too.
-const PUSH_AFTER_DENIAL = /^(?:miss\w*|wait\w*|delay\w*|hesitat\w*|forget|settle|let|worry\w*|stress\w*|sweat|fear|panic|need\w*|have|has|wonder\w*|matter|doubt\w*|longer|more|less|only|just|but|buts|ifs|beat\w*|compar\w*|match\w*|else|other|go|fail|lose|afford|help|believe|regret|lie|kidding|joking|to|surprise\w*|question\w*|stop|leave|limit\w*|catch|strings|risk\w*|loss\w*|lock\w*|fees?|charges?|hidden|hassle|fuss|excuses?|problem\w*|exception\w*|brainer)$/i;
+const PUSH_AFTER_DENIAL = new RegExp(
+  String.raw`^(?:miss\w*|wait\w*|delay\w*|hesitat\w*|forget|settle|let|worry\w*|stress\w*|sweat|fear|panic` +
+    String.raw`|need\w*|have|has|wonder\w*|matter|doubt\w*|longer|more|less|only|just|but|buts|ifs|beat\w*` +
+    String.raw`|compar\w*|match\w*|else|other|go|fail|lose|afford|help|believe|regret|lie|kidding|joking|to` +
+    String.raw`|surprise\w*|question\w*|stop|leave|limit\w*|catch|strings|risk\w*|loss\w*|lock\w*|fees?` +
+    String.raw`|charges?|hidden|hassle|fuss|excuses?|problem\w*|exception\w*|brainer)$`,
+  'i',
+);
 // Words inside the run that end the denial: a new clause, or a comparison that makes the claim.
-const BREAKS_DENIAL = /^(?:and|but|yet|so|plus|because|while|whereas|though|although|then|instead|unlike|better|higher|more|bigger|greater|safer|faster|lower|cheaper|stronger|easier|surer|best|else|other|beats?|than|compares?|matches|rival\w*)$/i;
+const BREAKS_DENIAL = new RegExp(
+  String.raw`^(?:and|but|yet|so|plus|because|while|whereas|though|although|then|instead|unlike|better|higher` +
+    String.raw`|more|bigger|greater|safer|faster|lower|cheaper|stronger|easier|surer|best|else|other|beats?` +
+    String.raw`|than|compares?|matches|rival\w*)$`,
+  'i',
+);
 /**
  * Verbs that protect the claim rather than deny it: "markets cannot touch your guaranteed 6%",
  * "neither inflation nor a crash can dent your returns". What is denied is the harm to the claim,
  * so the claim itself still stands. Anywhere in the run, one of these ends the denial.
  */
-const PROTECTS_CLAIM = /^(?:touch\w*|affect\w*|stop\w*|beat\w*|hurt\w*|shake\w*|shook|harm\w*|dent\w*|erode\w*|threaten\w*|ruin\w*|derail\w*|rattle\w*|dampen\w*|undermine\w*|endanger\w*|jeopardi[sz]e\w*|disrupt\w*|wipe\w*|shrink\w*|eat|eats|budge|faze\w*|spoil\w*)$/i;
+const PROTECTS_CLAIM = new RegExp(
+  String.raw`^(?:touch\w*|affect\w*|stop\w*|beat\w*|hurt\w*|shake\w*|shook|harm\w*|dent\w*|erode\w*` +
+    String.raw`|threaten\w*|ruin\w*|derail\w*|rattle\w*|dampen\w*|undermine\w*|endanger\w*|jeopardi[sz]e\w*` +
+    String.raw`|disrupt\w*|wipe\w*|shrink\w*|eat|eats|budge|faze\w*|spoil\w*)$`,
+  'i',
+);
 /**
  * A claim word that modifies a thing the reader already has: "your guaranteed 6% return", "our
  * risk-free bond". A denial in front ("nothing can touch your guaranteed return") is about something
@@ -104,7 +121,12 @@ const OWNED_CLAIM_BEFORE = /(?:^|[^\w'’])(?:your|our|their|its|his|her|my)\s+$
 const CLAIM_MODIFIER = /^(?:guaranteed|risk[- ]free|riskless|capital[- ](?:protected|guaranteed|secure)|protected|secure|assured|fixed|locked[- ]in)\s+\S/i;
 // Words that tie the run to something else ("no hidden fees on our guaranteed bond"), so it is not a list of denied things.
 const NOT_A_LIST = /^(?:on|in|with|for|from|at|of|by|to|our|your|their|my|its|his|her|this|these|those)$/i;
-const HAS_VERB = /^(?:is|are|was|were|be|been|can|could|will|would|should|may|might|must|does|do|did|has|have|had|means?|says?|said|claims?|promises?|guarantees?|offers?|gives?|makes?|keeps?|protects?|stays?|remains?|comes?|goes?|gets?|works?|knows?|predicts?|ensures?)$/i;
+const HAS_VERB = new RegExp(
+  String.raw`^(?:is|are|was|were|be|been|can|could|will|would|should|may|might|must|does|do|did|has|have|had` +
+    String.raw`|means?|says?|said|claims?|promises?|guarantees?|offers?|gives?|makes?|keeps?|protects?|stays?` +
+    String.raw`|remains?|comes?|goes?|gets?|works?|knows?|predicts?|ensures?)$`,
+  'i',
+);
 function wideDenial(before: string): boolean {
   // Only the clause the match sits in: back to the last sentence end, comma, colon or dash.
   const clause = before.replace(/^[\s\S]*(?:[.!?;:,()\[\]"“”]|\s[-\u2013\u2014]\s|[\u2013\u2014])/, ' ');
@@ -136,7 +158,14 @@ const DENIED_ANSWER =
   /^[^.!?\n]*\?(?:\s*[^.!?\n]{1,40}\?)*\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily|here|ever|with\s+us|from\s+us|at\s+[A-Z][\w-]*)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b)/i;
 
 /** "Guaranteed returns and risk-free profits are things we never offer": the denial comes after the list. */
-const DENIED_AFTER = /^[^.!?\n]{0,90}?\b(?:are|is)\s+(?:all\s+)?(?:(?:not\s+)?(?:things?|something|claims?|promises?|words?)\s+(?:that\s+|which\s+)?(?:we|you(?:'|’)ll|you\s+will)\s+(?:never|not|don(?:'|’)?t|do\s+not|won(?:'|’)?t|will\s+never|ever)\b|(?:never|not)\s+(?:offered|promised|made|sold)\s+(?:here|by\s+us|at\s+[A-Z][\w-]*))/i;
+const DENIED_AFTER = new RegExp(
+  String.raw`^[^.!?\n]{0,90}?\b(?:are|is)\s+(?:all\s+)?` +
+    String.raw`(?:(?:not\s+)?(?:things?|something|claims?|promises?|words?)\s+(?:that\s+|which\s+)?` +
+    String.raw`(?:we|you(?:'|’)ll|you\s+will)\s+` +
+    String.raw`(?:never|not|don(?:'|’)?t|do\s+not|won(?:'|’)?t|will\s+never|ever)\b` +
+    String.raw`|(?:never|not)\s+(?:offered|promised|made|sold)\s+(?:here|by\s+us|at\s+[A-Z][\w-]*))`,
+  'i',
+);
 
 /** "No bank guarantee", "no government protection": a denial of the guarantee itself, a word or two before it. */
 const DENIED_NOUN = /(?:^|[^\w'’])no\s+(?:[\w-]+\s+){0,2}$/i;
@@ -316,12 +345,28 @@ const GATE_CUES: Partial<Record<Product, RegExp>> = {
 };
 
 /** Words that push the reader to buy, invest or act, or that sell a return. */
-const PROMO_CUE = /\b(?:invest(?:ing|ment|or)?s?|buy|purchase|trade|trading|stake|staking|deposit|open\s+an\s+account|sign\s+up|join\s+(?:now|today|us|thousands|the)|start\s+(?:investing|trading|saving|today|now)|apply|download|get\s+started|earn|returns?|yield|APY|APR|AER|profits?|gains?|grow\s+your|bonus|offer|limited|link\s+in\s+bio|don(?:'|’)t\s+miss|act\s+now|today)\b|\d\s?%/i;
+const PROMO_CUE = new RegExp(
+  String.raw`\b(?:invest(?:ing|ment|or)?s?|buy|purchase|trade|trading|stake|staking|deposit` +
+    String.raw`|open\s+an\s+account|sign\s+up|join\s+(?:now|today|us|thousands|the)` +
+    String.raw`|start\s+(?:investing|trading|saving|today|now)|apply|download|get\s+started|earn|returns?|yield` +
+    String.raw`|APY|APR|AER|profits?|gains?|grow\s+your|bonus|offer|limited|link\s+in\s+bio|don(?:'|’)t\s+miss` +
+    String.raw`|act\s+now|today)\b|\d\s?%`,
+  'i',
+);
 /** Risk words the copy already uses: "may fall", "could lose", "not guaranteed", "can move sharply". */
-const OWN_RISK = /\b(?:may|might|could|can|will)\s+(?:also\s+)?(?:fall|go\s+down|drop|lose|decline|move\s+sharply|swing)\b|\bat\s+risk\b|\bnot\s+guaranteed\b|\bvolatil\w*|\b(?:high|significant)\s+risks?\b|\bget\s+back\s+less\b|\beither\s+way\b/i;
+const OWN_RISK = new RegExp(
+  String.raw`\b(?:may|might|could|can|will)\s+(?:also\s+)?` +
+    String.raw`(?:fall|go\s+down|drop|lose|decline|move\s+sharply|swing)\b|\bat\s+risk\b|\bnot\s+guaranteed\b` +
+    String.raw`|\bvolatil\w*|\b(?:high|significant)\s+risks?\b|\bget\s+back\s+less\b|\beither\s+way\b`,
+  'i',
+);
 
 /** Words that name a product other than crypto on their own: a fund, shares, a pension, a deposit. */
-const OTHER_PRODUCT_CUE = /\b(?:fund|unit\s+trusts?|ETFs?|ISAs?|SIPPs?|pensions?|shares|stocks?|bonds?|annuit(?:y|ies)|(?:savings|deposit|current)\s+accounts?|fixed\s+deposits?|loans?|mortgages?|credit\s+cards?)\b/i;
+const OTHER_PRODUCT_CUE = new RegExp(
+  String.raw`\b(?:fund|unit\s+trusts?|ETFs?|ISAs?|SIPPs?|pensions?|shares|stocks?|bonds?|annuit(?:y|ies)` +
+    String.raw`|(?:savings|deposit|current)\s+accounts?|fixed\s+deposits?|loans?|mortgages?|credit\s+cards?)\b`,
+  'i',
+);
 
 const CREDIT_ALWAYS = /\b(?:bnpl|buy\s+now,?\s+pay\s+later|pay\s+in\s+(?:3|4|three|four)\b|representative\s+(?:example|apr)|\d+(?:\.\d+)?\s?%\s+(?:representative\s+)?apr)\b/i;
 

@@ -156,7 +156,14 @@ const SAFE = new Set(['promissory-language', 'tax-guaranteed-income']);
  * everyone", credit "regardless of status", "free"), so a reader only calls a line a promise, or says it sounds
  * like they can't lose, when its own words do.
  */
-const PROMISE_WORDS = /\b(?:guarantee\w*|assured|certain(?:ty)?|risk[- ]free|no[- ]risk|can(?:'|’)?t\s+lose|never\s+lose\w*|won(?:'|’)?t\s+lose|(?:will|shall)\s+(?:earn|make|grow|double|triple|pay|return|beat)|promis\w*|safe(?:st)?|secure[ds]?|protected|sure|locked[- ]in\s+(?:returns?|gains?|profits?)|returns?\s+of|yields?\s+of|getting\s+rich|tax[- ]free)\b|\d+(?:\.\d+)?\s?%/i;
+const PROMISE_WORDS = new RegExp(
+  String.raw`\b(?:guarantee\w*|assured|certain(?:ty)?|risk[- ]free|no[- ]risk|can(?:'|’)?t\s+lose` +
+    String.raw`|never\s+lose\w*|won(?:'|’)?t\s+lose` +
+    String.raw`|(?:will|shall)\s+(?:earn|make|grow|double|triple|pay|return|beat)|promis\w*|safe(?:st)?` +
+    String.raw`|secure[ds]?|protected|sure|locked[- ]in\s+(?:returns?|gains?|profits?)|returns?\s+of` +
+    String.raw`|yields?\s+of|getting\s+rich|tax[- ]free)\b|\d+(?:\.\d+)?\s?%`,
+  'i',
+);
 /** Lower-cases the first letter of a title to run it into a sentence, but leaves "SFC" or "FCA" as written. */
 const runOn = (t: string) => (/^[A-Z][A-Z0-9]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 const PAST = new Set(['performance-claims', 'forward-looking']);

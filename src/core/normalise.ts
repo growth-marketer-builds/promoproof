@@ -48,7 +48,12 @@ const LOOKALIKE: Record<string, string> = {
 };
 /** A word that mixes Latin letters with Cyrillic or Greek ones. A word wholly in another script is left alone. */
 const MIXED_SCRIPT = /(?=[\p{L}]*\p{Script=Latin})(?=[\p{L}]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}]+/gu;
-const LEET_TARGETS = /^(?:guarantee[ds]?|guaranteed|risk|riskfree|risk-free|safe|safest|secure|profits?|returns?|gains?|income|rich|money|certain|promised?|lose|loss|wealth|passive|double|triple|moon|lambo|free)$/i;
+const LEET_TARGETS = new RegExp(
+  String.raw`^(?:guarantee[ds]?|guaranteed|risk|riskfree|risk-free|safe|safest|secure|profits?|returns?` +
+    String.raw`|gains?|income|rich|money|certain|promised?|lose|loss|wealth|passive|double|triple|moon|lambo` +
+    String.raw`|free)$`,
+  'i',
+);
 
 const UNITS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,

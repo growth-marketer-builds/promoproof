@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { check, PACKS } from '../src/core/index.js';
 import { normalise, toOriginal } from '../src/core/normalise.js';
@@ -311,7 +311,9 @@ describe('dismissed findings are counted in the sign-off record', () => {
 });
 
 describe('the site and command line', () => {
-  const main = readFileSync(new URL('../site/src/main.ts', import.meta.url), 'utf8');
+  // The page's script is split across modules in site/src; read them all as one.
+  const dir = new URL('../site/src/', import.meta.url);
+  const main = readdirSync(dir).filter((f) => f.endsWith('.ts')).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
   it('never says a post over 3,000 characters fits LinkedIn', () => {
     expect(main).not.toMatch(/That fits LinkedIn/);
     expect(main).toMatch(/LINKEDIN_POST = 3000/);
