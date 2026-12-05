@@ -1,14 +1,14 @@
 {
   "date": "2026-12-05",
   "engine": "rules only",
-  "documents": 106,
+  "documents": 111,
   "packs": {
     "ai-and-advertising-claims": {
       "planted": 5,
       "caught": 5,
       "findings": 5,
       "falseAlarms": 0,
-      "cleanDocs": 62,
+      "cleanDocs": 67,
       "cleanWithHigh": 0
     },
     "au-asic": {
@@ -16,7 +16,7 @@
       "caught": 6,
       "findings": 6,
       "falseAlarms": 0,
-      "cleanDocs": 10,
+      "cleanDocs": 11,
       "cleanWithHigh": 0
     },
     "ca-ciro": {
@@ -56,7 +56,7 @@
       "caught": 7,
       "findings": 7,
       "falseAlarms": 0,
-      "cleanDocs": 2,
+      "cleanDocs": 3,
       "cleanWithHigh": 0
     },
     "uae": {
@@ -68,11 +68,11 @@
       "cleanWithHigh": 0
     },
     "uk-fca": {
-      "planted": 52,
-      "caught": 52,
-      "findings": 52,
+      "planted": 53,
+      "caught": 53,
+      "findings": 53,
       "falseAlarms": 0,
-      "cleanDocs": 24,
+      "cleanDocs": 26,
       "cleanWithHigh": 0
     },
     "uk-fca-credit": {
@@ -80,7 +80,7 @@
       "caught": 8,
       "findings": 8,
       "falseAlarms": 0,
-      "cleanDocs": 24,
+      "cleanDocs": 26,
       "cleanWithHigh": 0
     },
     "us-credit": {
@@ -88,15 +88,15 @@
       "caught": 4,
       "findings": 4,
       "falseAlarms": 0,
-      "cleanDocs": 18,
+      "cleanDocs": 19,
       "cleanWithHigh": 0
     },
     "us-finra": {
-      "planted": 31,
-      "caught": 31,
-      "findings": 31,
+      "planted": 32,
+      "caught": 32,
+      "findings": 32,
       "falseAlarms": 0,
-      "cleanDocs": 18,
+      "cleanDocs": 19,
       "cleanWithHigh": 0
     },
     "us-sec": {
@@ -104,7 +104,7 @@
       "caught": 13,
       "findings": 13,
       "falseAlarms": 0,
-      "cleanDocs": 18,
+      "cleanDocs": 19,
       "cleanWithHigh": 0
     }
   },

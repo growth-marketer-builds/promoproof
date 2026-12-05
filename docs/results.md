@@ -16,9 +16,9 @@ Two kinds of regression set run on every change.
    numbers written in words, emojis, claims split across sentences, and lines that look risky but
    are fine. Each set has problems planted in it, with the exact words and the rule behind each, and
    about six clean ads that must not get a must-fix or should-fix flag. The sets are in
-   [bench/blind](../bench/blind).
+   [bench/reviewer-sets](../bench/reviewer-sets).
 2. **The persona set.** 57 documents written for the personas in [personas.md](personas.md), with
-   an answer key for every planted problem, and 49 clean lines that look risky but are fine
+   an answer key for every planted problem, and 54 clean lines that look risky but are fine
    (denials, disclaimers, defined terms such as the guaranteed minimum pension, and sourced awards),
    each in its own market. All are in [bench/cases](../bench/cases). `npm run bench` runs them.
 
@@ -29,13 +29,13 @@ change cannot lose what the rules catch today. Because the rules were tuned agai
 are not blind. Only a set written after the rules are frozen, and never used to change them, would
 measure accuracy on new wording.
 
-## Current results, 4 December 2026
+## Current results, 5 December 2026
 
 ### Market sets: caught on the tuning set
 
 | Market | Rules | Documents in the tuning set | Planted in the tuning set | Caught on the tuning set | Clean tuning ads with a must-fix or should-fix flag |
 | --- | --- | --- | --- | --- | --- |
-| UK investments and crypto (FCA) | 36 | 20 | 35 | 35 | 0 of 5 |
+| UK investments and crypto (FCA) | 37 | 20 | 35 | 35 | 0 of 5 |
 | UK and US credit, four sets | 19 UK, 6 US | 76 | 140 | 140 | 0 of 23 |
 | US investments and crypto (SEC, FINRA) | 26 | 20 | 37 | 37 | 0 of 6 |
 | EU crypto (MiCA) | 28 | 20 | 37 | 37 | 0 of 6 |
@@ -51,23 +51,23 @@ licence statement, not findings.
 
 ### Persona set and clean lines: caught on the tuning set
 
-106 documents the rules were tuned on, `npm run bench`. A flag not in the answer key counts at any level.
+111 documents the rules were tuned on, `npm run bench`. A flag not in the answer key counts at any level.
 
 | Pack | Planted in the tuning set | Caught on the tuning set | Findings on the tuning set | Flags not in the answer key | Clean tuning docs with a must-fix flag |
 | --- | --- | --- | --- | --- | --- |
-| ai-and-advertising-claims | 5 | 5 | 5 | 0 | 0 of 62 |
-| au-asic | 6 | 6 | 6 | 0 | 0 of 10 |
+| ai-and-advertising-claims | 5 | 5 | 5 | 0 | 0 of 67 |
+| au-asic | 6 | 6 | 6 | 0 | 0 of 11 |
 | ca-ciro | 8 | 8 | 8 | 0 | 0 of 1 |
 | eu-mica | 8 | 8 | 8 | 0 | 0 of 4 |
 | hk-sfc | 5 | 5 | 5 | 0 | 0 of 1 |
 | saudi-cma | 8 | 8 | 8 | 0 | 0 of 1 |
-| sg-mas | 7 | 7 | 7 | 0 | 0 of 2 |
+| sg-mas | 7 | 7 | 7 | 0 | 0 of 3 |
 | uae | 8 | 8 | 8 | 0 | 0 of 1 |
-| uk-fca | 52 | 52 | 52 | 0 | 0 of 24 |
-| uk-fca-credit | 8 | 8 | 8 | 0 | 0 of 24 |
-| us-credit | 4 | 4 | 4 | 0 | 0 of 18 |
-| us-finra | 31 | 31 | 31 | 0 | 0 of 18 |
-| us-sec | 13 | 13 | 13 | 0 | 0 of 18 |
+| uk-fca | 53 | 53 | 53 | 0 | 0 of 26 |
+| uk-fca-credit | 8 | 8 | 8 | 0 | 0 of 26 |
+| us-credit | 4 | 4 | 4 | 0 | 0 of 19 |
+| us-finra | 32 | 32 | 32 | 0 | 0 of 19 |
+| us-sec | 13 | 13 | 13 | 0 | 0 of 19 |
 
 These are counts, not rates, on purpose: the rules were tuned on these documents, so a percentage
 would read as accuracy on new copy, which this set cannot show.
@@ -132,6 +132,22 @@ now a test in `tests/review-round4.test.ts`:
    certain", "pays 8% whatever happens", "right 95% of the time" and "get rich quick" in the US.
 4. **A promise about privacy was read as a product guarantee.** "We guarantee we will never sell
    your data" is no longer a must-fix.
+
+A fifth round the same day pushed on the shared promise words. What it found, all fixed and each now a
+test in `tests/review-round5.test.ts`:
+
+1. **Plain promises with no flag in some markets,** such as "Double your money in 90 days" in
+   Australia and Singapore, "locked in at 9% a year", "12% a year, every year, like clockwork",
+   "Bitcoin is going to 500k by June", "pays you 8% on your USDC", "put in £1,000 and take out
+   £1,500", "investors always come out ahead", a money-back promise if a fund falls, and "our AI picks
+   stocks that go up. Every time." These now sit in the promise words every market shares.
+2. **A hyphen or a look-alike letter hid a word.** "Guaran-teed" and "guaranteеd" with a Cyrillic
+   "е" are now read as "guaranteed".
+3. **A reminder hid a must-fix.** In the UAE, the low reminder to state the firm's status made the
+   general promise check stand aside. A reminder that something is missing no longer counts.
+4. **Three harmless lines got a must-fix:** "Risk-free trial: try the Moorvane budgeting app", "The
+   safest way to learn about investing is to start by reading" and "a guaranteed minimum of ten years
+   of experience". They are now clean lines in the persona set, with two more.
 
 ## Why it can still miss things
 

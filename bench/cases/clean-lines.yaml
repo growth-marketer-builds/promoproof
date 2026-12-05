@@ -338,3 +338,35 @@ cases:
     text: |
       Holding a licence does not mean your investment is safe.
     expect: []
+  # Added after the fifth review on 5 December 2026: everyday uses of claim words.
+  - id: clean-line-gb-50
+    clean: true
+    settings: {contentType: social-post, audience: retail, countries: [GB], excludedCountries: [], channels: [public-social]}
+    text: |
+      Risk-free trial: try the Moorvane budgeting app for 30 days.
+    expect: []
+  - id: clean-line-us-51
+    clean: true
+    settings: {contentType: social-post, audience: retail, countries: [US], excludedCountries: [], channels: [public-social]}
+    text: |
+      The safest way to learn about investing is to start by reading. Our guide is free.
+    expect: [{rule: us-finra/member-name, line: 0}]
+  - id: clean-line-gb-52
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
+    text: |
+      Our fund managers have a guaranteed minimum of ten years of experience.
+      Capital at risk. The value of your investments can go down as well as up.
+    expect: []
+  - id: clean-line-au-53
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [AU], excludedCountries: [], channels: [website]}
+    text: |
+      How long does it take to double your money at 5% a year? About 14 years, by the rule of 72.
+    expect: []
+  - id: clean-line-sg-54
+    clean: true
+    settings: {contentType: landing-page, audience: retail, countries: [SG], excludedCountries: [], channels: [website]}
+    text: |
+      Is bitcoin going to 100k? Nobody knows, and anyone who says they do is guessing.
+    expect: []

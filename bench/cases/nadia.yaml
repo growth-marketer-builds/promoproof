@@ -1,6 +1,6 @@
 persona: Nadia, performance and social marketer at a UK lender and a buy now, pay later app
 # Written by the same person who wrote the credit rules, so these show the rules work as intended.
-# They are not a blind test. The blind credit set is reported in docs/results.md.
+# They are not a blind test. The reviewer credit sets are listed in docs/results.md.
 cases:
   - id: nadia-loan-ad
     settings: { contentType: ad, audience: retail, countries: [GB], excludedCountries: [], channels: [website] }

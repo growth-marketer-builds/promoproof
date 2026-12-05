@@ -9,6 +9,8 @@
  * - Letters spaced out one by one ("G U A R A N T E E D", "G-U-A-R-A-N-T-E-E-D") are joined.
  * - Footnote marks on a word ("GUARANTEED*", "safe†", "returns¹", "[1]") are dropped, so the word is read.
  * - Digits for letters in a claim word ("gu4ranteed", "r1sk-free", "pr0fits") are read as the word.
+ * - Cyrillic and Greek look-alike letters inside a Latin word ("guaranteеd" with a Cyrillic е) read as Latin.
+ * - A claim word split by a hyphen ("Guaran-teed returns") is read as the word.
  * - Common misspellings of "guarantee" ("guarenteed", "garanteed", "garunteed") are read as the word.
  * - Percentages in words ("twenty-two percent", "nineteen point nine per cent") become figures.
  * - HTML tags are dropped and entities decoded, when the copy is HTML.
@@ -35,6 +37,17 @@ const FOOTNOTE_MARK = /(?<=[\p{L}%])(?:[*†‡§¶]+|\[(?:\d{1,2}|[a-z])\])(?=[
 const LEET_WORD = /\b(?=[\p{L}\d@$]*\p{L})(?=[\p{L}\d@$]*[013457@$])[\p{L}013457@$]*\p{L}[\p{L}013457@$]*\b/gu;
 const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's' };
 /** Words worth unscrambling: a digit-for-letter spelling of one of these is read as the word. */
+/** A claim word split by a hyphen inside it ("Guaran-teed", "pro-fits") is read as the word. */
+const SPLIT_WORD = /\b(\p{L}{2,})-(\p{L}{2,})\b/gu;
+const SPLIT_TARGETS = /^(?:guarantee[ds]?|guaranteed|guaranteeing|profits?|profitable|returns?|gains?|certain|certainty|promised?|secure[ds]?|safest|wealth|income|riskless)$/i;
+/** Latin look-alikes from Cyrillic and Greek, used inside a Latin word to hide it: "guaranteеd" with a Cyrillic е. */
+const LOOKALIKE: Record<string, string> = {
+  а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', ԁ: 'd', һ: 'h', ӏ: 'l', ԛ: 'q', ԝ: 'w', ү: 'y',
+  А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', І: 'I', Ј: 'J', Ѕ: 'S',
+  α: 'a', ε: 'e', ο: 'o', ρ: 'p', τ: 't', υ: 'u', ι: 'i', κ: 'k', ν: 'v', Α: 'A', Β: 'B', Ε: 'E', Ζ: 'Z', Η: 'H', Ι: 'I', Κ: 'K', Μ: 'M', Ν: 'N', Ο: 'O', Ρ: 'P', Τ: 'T', Υ: 'Y', Χ: 'X',
+};
+/** A word that mixes Latin letters with Cyrillic or Greek ones. A word wholly in another script is left alone. */
+const MIXED_SCRIPT = /(?=[\p{L}]*\p{Script=Latin})(?=[\p{L}]*[\p{Script=Cyrillic}\p{Script=Greek}])[\p{L}]+/gu;
 const LEET_TARGETS = /^(?:guarantee[ds]?|guaranteed|risk|riskfree|risk-free|safe|safest|secure|profits?|returns?|gains?|income|rich|money|certain|promised?|lose|loss|wealth|passive|double|triple|moon|lambo|free)$/i;
 
 const UNITS: Record<string, number> = {
@@ -133,6 +146,8 @@ function normaliseLine(original: string, html: boolean): Track {
   // "G-U-A-R-A-N-T-E-E-D". The same mark between every pair, so "U.S." or "e-mail" is left alone.
   cur = rewrite(cur, /\b[A-Za-z]([ .\-_])(?:[A-Za-z]\1){3,}[A-Za-z]\b/g, (m) => m[0].replace(/[ .\-_]/g, ''));
   cur = rewrite(cur, FOOTNOTE_MARK, () => '');
+  cur = rewrite(cur, MIXED_SCRIPT, (m) => m[0].replace(/./gu, (c) => LOOKALIKE[c] ?? c));
+  cur = rewrite(cur, SPLIT_WORD, (m) => (SPLIT_TARGETS.test(m[1]! + m[2]!) ? m[1]! + m[2]! : undefined));
   cur = rewrite(cur, LEET_WORD, (m) => {
     const plain = m[0].replace(/[013457@$]/g, (c) => LEET[c]!);
     return /\d|[@$]/.test(m[0]) && LEET_TARGETS.test(plain.replace(/-/g, '')) ? plain : undefined;

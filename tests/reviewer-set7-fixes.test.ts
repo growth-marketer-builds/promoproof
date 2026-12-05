@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { check, PACKS, packsForCountries } from '../src/core/index.js';
 import type { CheckSettings, Product } from '../src/core/types.js';
 
-// The checks added after the seventh blind set: investments sold as safe or paying a set return,
+// The checks added after the seventh reviewer set: investments sold as safe or paying a set return,
 // past returns sold as a promise, regulator endorsements, savings guaranteed in full, free
 // international transfers, nobody checking credit, a bare 0% period, and the denials that must stay
-// quiet. Every line here is new wording, not a line of the blind set. Firm names are invented.
+// quiet. Every line here is new wording, not a line of the reviewer set. Firm names are invented.
 
 function run(text: string, country: string, product: Product, contentType: CheckSettings['contentType'] = 'ad') {
   return check(text, PACKS, {

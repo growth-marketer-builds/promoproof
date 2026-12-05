@@ -26,9 +26,10 @@ A rule that real reviewers find noisy gets tuned or cut, and the results get pub
    record. Compliance sees cleaner first drafts and the sources behind each flag, and asks the rest
    of the team to run copy through it first. Teams that keep copy in a repository add the GitHub
    Action.
-3. **The number that matters:** rounds of review per piece. The first target is one round fewer on
-   average across the first ten pieces a team checks, measured by the team from their own
-   approval records.
+3. **The number that matters:** rounds of review per piece, counted from the team's own approval
+   record: the sign-off record FairPromo keeps, or the approval tool the team already uses. The first
+   target is one round fewer on average across a team's first ten pieces, against the same team's ten
+   before. It is an untested target: no team has tried it yet, so there is no result to report.
 
 ## Planned
 
@@ -50,7 +51,7 @@ A rule that real reviewers find noisy gets tuned or cut, and the results get pub
 ## Cut, and why
 
 - **A hosted version with accounts.** It would mean storing other people's confidential drafts. The
-  browser-only design is a feature, not a limit.
+  browser-only design keeps those drafts off any server, which is the point.
 - **A "compliant" badge or score.** Only a qualified person can approve a promotion. A score would
   invite people to skip that step.
 - **Reading text inside images and video.** Not reliable enough to trust yet. The report says when a

@@ -590,7 +590,7 @@ rules:
       Make sure VARA has given a compliance confirmation for "{match}", that it does not distract
       from the risks, and that the charges after the offer ends are shown just as plainly, next to it.
 
-  # Added after the 2026-12-04 blind review
+  # Added after the 2026-12-04 reviewer-set review
 
   - id: uae/va-unrealistic-returns
     title: Return promised or made to look likely

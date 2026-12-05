@@ -1,5 +1,5 @@
-// Keeps the blind credit sets from getting worse. Each set was written by a reviewer who never saw the
-// rules, and the first run is reported in docs/results.md. This test is not blind: it only stops a later
+// Keeps the reviewer credit sets from getting worse. Each set was written by a reviewer who never saw the
+// rules, and the sets are listed in docs/results.md. This test is not blind: it only stops a later
 // change from losing what the rules catch today.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { check, PACKS, packsForCountries } from '../src/core/index.js';
 import type { CheckSettings, ContentType } from '../src/core/types.js';
 
 type Doc = { id: string; country: string; contentType: string; text: string; clean: boolean; planted: { quote: string; caughtBy?: string }[] };
-const load = (file: string) => (JSON.parse(readFileSync(new URL(`../bench/blind/${file}`, import.meta.url), 'utf8')) as { docs: Doc[] }).docs;
+const load = (file: string) => (JSON.parse(readFileSync(new URL(`../bench/reviewer-sets/${file}`, import.meta.url), 'utf8')) as { docs: Doc[] }).docs;
 const SETS = [
   { file: 'credit-2026-12-04.json', docs: 16, planted: 28 },
   { file: 'credit-2026-12-04-b.json', docs: 20, planted: 35 },
@@ -39,7 +39,7 @@ function linesOf(text: string, quote: string): number[] {
   return lines.map((_, i) => i).filter((i) => i >= first && i <= last);
 }
 
-for (const set of SETS) describe(`blind credit set ${set.file}`, () => {
+for (const set of SETS) describe(`reviewer credit set ${set.file}`, () => {
   const docs = load(set.file);
   it(`has ${set.docs} documents and ${set.planted} planted problems`, () => {
     expect(docs).toHaveLength(set.docs);

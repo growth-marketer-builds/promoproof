@@ -4,7 +4,7 @@
 
 See what compliance would likely flag in your financial marketing copy, before you send it.
 
-**Contents:** [The problem](#the-problem) · [How it spreads](#how-it-spreads) · [Try it](#try-it) · [Who it is for](#who-it-is-for) · [Made to be easy](#made-to-be-easy) · [What it checks](#what-it-checks) · [How it works](#how-it-works) · [Up to five readers push back](#up-to-five-readers-push-back) · [Sign-off record](#sign-off-record) · [Regression sets](#regression-sets) · [Command line](#command-line) · [In a GitHub workflow](#in-a-github-workflow) · [Privacy](#privacy) · [Disclaimer](#disclaimer) · [Licence](#licence) · [Roadmap](#roadmap) · [More about the project](#more-about-the-project) · [Built with Claude Code](#built-with-claude-code)
+**On this page:** [Try it](#try-it) · [Who it is for](#who-it-is-for) · [What it checks](#what-it-checks) · [How it works](#how-it-works) · [Regression sets](#regression-sets) · [Privacy](#privacy)
 
 **In 30 seconds, with a made-up UK app email:**
 
@@ -22,9 +22,9 @@ Before sign-off, up to five readers (your compliance reviewer, the regulator, a 
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every rule traced to the regulator's text, not yet reviewed by a compliance professional:** 288 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
-- **Fixes, not just flags:** add a missing warning or swap in the right wording with one click, copy one numbered list of every change for the writer, export a Word file with tracked changes for legal, and keep a record of who signed off.
-- **Regression-tested in every market, not a blind score:** 256 ads, posts, emails and scripts, a set for every market, originally written by AI reviewers who had not seen the rules, with 462 problems planted in them. The rules were then built and tuned against these sets, so the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. They show the rules still catch what they were tuned to catch. They do not measure accuracy on copy nobody has seen. [How it was tested](docs/results.md).
+- **Every rule traced to the regulator's text:** 288 rules across nine markets plus AI claims, each linked to the official text and the date it was checked, though no compliance professional has reviewed them yet.
+- **Fixes as well as flags:** add a missing warning or swap the wording in one click, then send legal a Word file with tracked changes and keep a record of who signed off.
+- **Regression-tested in every market:** 256 ads with 462 planted problems and 76 clean ads run on every change, and because the rules were tuned on them they say nothing about copy nobody has seen ([how it was tested](docs/results.md)).
 
 It never says copy is "compliant". It says "no issues found by FairPromo", because the final call is
 always a human's. When it has no rules for the market and product you chose, such as UK savings or US
@@ -53,16 +53,6 @@ Most of what gets bounced is the same handful of issues: a promise that sounds l
 missing risk warning, a past return with no warning beside it. Writers can fix those themselves if
 they see them first, which leaves compliance free for the hard calls.
 
-## How it spreads
-
-1. **Who starts:** one marketer, on their own, because it is free, private and needs no sign-up or IT approval.
-2. **How it spreads:** they send compliance the Word file with tracked changes and sources, and
-   compliance asks the rest of the team to run copy through it first.
-3. **The number that matters:** rounds of review per piece, counted from the team's own approval
-   record: the sign-off record FairPromo keeps, or the approval tool the team already uses. The first
-   target is one round fewer on average across a team's first ten pieces, against the same team's ten
-   before. More in [next steps](docs/next-steps.md).
-
 ## Try it
 
 It takes about two minutes, on a phone or a laptop. There is **nothing to install and no account**.
@@ -86,6 +76,12 @@ npm run demo
 
 Then open http://localhost:4173.
 
+Each screen asks for one thing, problems are marked with a shape as well as a colour, and a Larger text
+button adds space between lines, letters and words. Why it looks and reads the way it does is in
+[design decisions](docs/design-decisions.md#built-for-every-reader).
+
+![FairPromo on a crypto LinkedIn post: four things to fix, each marked in the copy, with what is wrong, how to fix it and the exact text to add](docs/images/demo-findings.png)
+
 ## Who it is for
 
 Marketing, content, social and PR teams who want fewer rounds with compliance, at:
@@ -99,18 +95,8 @@ Marketing, content, social and PR teams who want fewer rounds with compliance, a
 And the compliance and legal reviewers who want issues pre-flagged with citations and a clean record of
 who approved what.
 
-## Made to be easy
-
-The demo is four steps: your copy, a few quick questions, fix what was found, sign-off. Each screen asks for
-one thing. Problems are listed in the order to fix them, one open at a time with the fix first and the rule one click away, marked in the copy with a shape as well as a
-colour (Must fix, Should fix, Check). A missing warning shows as a dashed line in the copy, at the spot where it belongs. Most can be fixed with one click: "Add it for me" puts in
-the missing warning and "Swap it in for me" replaces the wording. Every fix is re-checked as you go,
-with a progress count. A "Larger text" button gives bigger text and more space between lines, letters and words.
-The page uses Lexend, a typeface designed and tested to make reading easier, with plain zeros and wide, open letters, and Newsreader for headlines.
-Each problem leads with what to do in everyday words, then the exact words flagged; the formal rule and its source sit one click away.
-It works with a keyboard, has labels and live updates for screen readers, and is checked with axe on desktop and phone, on the paper page and the optional dark page. It has not yet been tested by screen reader users.
-
-![FairPromo on a crypto LinkedIn post: four things to fix, each marked in the copy, with what is wrong, how to fix it and the exact text to add](docs/images/demo-findings.png)
+How one marketer would bring it to a team, and the one number that would show it works (an untested
+target so far), is in [next steps](docs/next-steps.md#how-it-would-spread-and-what-counts-as-working).
 
 ## What it checks
 
@@ -140,7 +126,7 @@ the rule packs for those places.
 
 Every rule names its source, links to it and records the date it was checked against the official
 text. A rule that cannot be traced to a source does not build: `npm run build:packs` refuses it.
-Every rule was read against the regulator's own text between 2 and 4 December 2026. A weekly rule watch that flags changes is on the
+Every rule was read against the regulator's own text between 2 and 5 December 2026. A weekly rule watch that flags changes is on the
 [next steps](docs/next-steps.md) list.
 
 Findings are grouped into named checks so they can be compared line for line with paid tools:
@@ -150,7 +136,7 @@ audience and distribution legends, forward-looking statements, AI claims, and pr
 
 Each document also gets a readability score (Flesch reading ease) with its longest sentences listed,
 as a guide for the FCA Consumer Duty expectation that people can understand what they are sent. It is
-a guide, not a rule.
+there as a guide only.
 
 ## How it works
 
@@ -210,7 +196,7 @@ Anyone who can edit the browser's storage could rebuild it, so keep the exported
 
 ## Regression sets
 
-Rules engine only, 4 December 2026. These are regression sets the rules were built and tuned
+Rules engine only, 5 December 2026. These are regression sets the rules were built and tuned
 against, not a blind measure of accuracy. Each market has a set of about 20 ads originally written by a
 reviewer who had not seen the rules, the way marketers really write: paraphrase, slang, numbers in
 words and lines that look risky but are fine. Every gap a set found was then fixed, so the scores
@@ -232,7 +218,7 @@ below are what the tuned rules get on the copy they were tuned on.
 Every gap was fixed at its root with new tests, and the sets now run on every change so nothing is
 lost later. Because the rules were tuned on them, they are not blind: only a set written after the
 rules are frozen, and never used to change them, would measure accuracy on new wording. A second
-regression set of 106 documents, 57 written for the [personas](docs/personas.md) and 49 clean lines
+regression set of 111 documents, 57 written for the [personas](docs/personas.md) and 54 clean lines
 that look risky but are fine, runs with `npm run bench`. [docs/results.md](docs/results.md)
 has both, and what each set taught the rules.
 
@@ -260,7 +246,7 @@ annotation on the exact line, with the rule and its source.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: growth-marketer-builds/fairpromo@v0.2.0
+- uses: growth-marketer-builds/fairpromo@v0.2.1
   with:
     files: copy/launch-email.md copy/landing.md
     type: email

@@ -1,4 +1,4 @@
-// Keeps the blind sets for each market from getting worse. Each set was written by a reviewer who never
+// Keeps the reviewer sets for each market from getting worse. Each set was written by a reviewer who never
 // saw the rules. The first run was blind; the rules were then fixed for every miss, so this test is not
 // blind. It only stops a later change from losing what the rules catch today.
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { check, PACKS, packsForCountries } from '../src/core/index.js';
 import type { Audience, CheckSettings, ContentType } from '../src/core/types.js';
 
 type Doc = { id: string; country: string; audience?: string; contentType: string; text: string; clean: boolean; planted: { quote: string; caughtBy?: string }[] };
-const load = (file: string) => (JSON.parse(readFileSync(new URL(`../bench/blind/${file}`, import.meta.url), 'utf8')) as { docs: Doc[] }).docs;
+const load = (file: string) => (JSON.parse(readFileSync(new URL(`../bench/reviewer-sets/${file}`, import.meta.url), 'utf8')) as { docs: Doc[] }).docs;
 export const MARKET_SETS = [
   { file: 'uk-fca-2026-12-04.json', docs: 20, planted: 35 },
   { file: 'us-investments-2026-12-04.json', docs: 20, planted: 37 },
@@ -38,7 +38,7 @@ function linesOf(text: string, quote: string): number[] {
   return Array.from({ length: quote.split('\n').length }, (_, k) => first + k);
 }
 
-for (const set of MARKET_SETS) describe(`blind set ${set.file}`, () => {
+for (const set of MARKET_SETS) describe(`reviewer set ${set.file}`, () => {
   const docs = load(set.file);
   it(`has ${set.docs} documents and ${set.planted} planted problems`, () => {
     expect(docs).toHaveLength(set.docs);

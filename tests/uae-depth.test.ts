@@ -218,11 +218,11 @@ describe('uae depth: incentives (VARA I.C.2.l and guidance I.6)', () => {
   });
 });
 
-// Added after the 2026-12-04 blind review: each rule widened to the whole class of wording, with
+// Added after the 2026-12-04 reviewer-set review: each rule widened to the whole class of wording, with
 // a line it must catch, a paraphrase, and a close line it must leave alone.
 const GOV = 'Virtual assets are highly volatile. You may lose all of the money you invest. Virtual assets are not guaranteed by any government.';
 
-describe('uae blind fixes: fair disclaimer wording (VARA I.C.3.b and c)', () => {
+describe('uae reviewer-set fixes: fair disclaimer wording (VARA I.C.3.b and c)', () => {
   it('accepts volatility, losing everything and no government guarantee', () => {
     expect(ids(`Trade virtual assets on Tarnvale.\n${GOV}\n${FIRM}`)).not.toContain('uae/va-risk-disclaimer');
     const other = 'Crypto is extremely volatile. You could lose everything you put in, and it is not protected by any scheme.';
@@ -234,7 +234,7 @@ describe('uae blind fixes: fair disclaimer wording (VARA I.C.3.b and c)', () => 
   });
 });
 
-describe('uae blind fixes: safety, certainty and protection (VARA I.C.2.c and e)', () => {
+describe('uae reviewer-set fixes: safety, certainty and protection (VARA I.C.2.c and e)', () => {
   it('runs even when the copy names no coin', () => {
     expect(ids('Sablewharf FAQ\nIs my money safe?\nYes, 100% safe.')).toContain('uae/va-safe-guaranteed');
     expect(ids('Double your money by summer with Sablewharf.')).toContain('uae/va-safe-guaranteed');
@@ -267,7 +267,7 @@ describe('uae blind fixes: safety, certainty and protection (VARA I.C.2.c and e)
   });
 });
 
-describe('uae blind fixes: urgency and fear of missing out (VARA I.C.2.h)', () => {
+describe('uae reviewer-set fixes: urgency and fear of missing out (VARA I.C.2.h)', () => {
   it('catches deadlines and crowd pressure in other words', () => {
     for (const line of [
       'Sablewharf. Last 48 hours! Join before the price jumps.',
@@ -285,7 +285,7 @@ describe('uae blind fixes: urgency and fear of missing out (VARA I.C.2.h)', () =
   });
 });
 
-describe('uae blind fixes: unrealistic returns (VARA I.C.2.a, d and e; DFSA GEN 3.5.1(1)(a))', () => {
+describe('uae reviewer-set fixes: unrealistic returns (VARA I.C.2.a, d and e; DFSA GEN 3.5.1(1)(a))', () => {
   it('catches small sums turned into fortunes and fixed weekly returns', () => {
     for (const line of [
       'Turn one thousand dirhams into a villa.',
@@ -305,7 +305,7 @@ describe('uae blind fixes: unrealistic returns (VARA I.C.2.a, d and e; DFSA GEN 
   });
 });
 
-describe('uae blind fixes: children and teenagers (VARA I.C.2.j and I.C.2.c(b))', () => {
+describe('uae reviewer-set fixes: children and teenagers (VARA I.C.2.j and I.C.2.c(b))', () => {
   it('catches under-18 ages, teens and school children', () => {
     for (const line of [
       'Open your Sablewharf account from age sixteen.',
@@ -325,7 +325,7 @@ describe('uae blind fixes: children and teenagers (VARA I.C.2.j and I.C.2.c(b))'
   });
 });
 
-describe('uae blind fixes: paid posts presented as unpaid (VARA I.C.2.b and k)', () => {
+describe('uae reviewer-set fixes: paid posts presented as unpaid (VARA I.C.2.b and k)', () => {
   it('catches a denial when the post shows a benefit', () => {
     const post = 'Not sponsored, just love Sablewharf. (They flew me to Abu Dhabi for this.)\nVKRZ tokens.';
     const found = ids(post, { contentType: 'influencer-post' });
@@ -345,7 +345,7 @@ describe('uae blind fixes: paid posts presented as unpaid (VARA I.C.2.b and k)',
   });
 });
 
-describe('uae blind fixes: licence status (VARA guidance I.3, I.C.2.c(c) and d; DFSA GEN 3.5.1)', () => {
+describe('uae reviewer-set fixes: licence status (VARA guidance I.3, I.C.2.c(c) and d; DFSA GEN 3.5.1)', () => {
   it('catches bank claims and licences said to cover everything', () => {
     for (const line of [
       'Tarnvale Labs is regulated as a bank in the UAE.',
@@ -370,7 +370,7 @@ describe('uae blind fixes: licence status (VARA guidance I.3, I.C.2.c(c) and d; 
   });
 });
 
-describe('uae blind fixes: incentives (VARA I.C.2.l)', () => {
+describe('uae reviewer-set fixes: incentives (VARA I.C.2.l)', () => {
   it('flags an incentive run while VARA sign-off is pending, once and as high', () => {
     const text = 'We will match your first deposit dirham for dirham.\nVARA sign-off on this offer is still pending but we are going live Monday anyway.\nVKRZ tokens.';
     const found = ids(text, crypto);
@@ -390,7 +390,7 @@ describe('uae blind fixes: incentives (VARA I.C.2.l)', () => {
   });
 });
 
-describe('uae blind fixes: past performance (VARA I.C.2.g)', () => {
+describe('uae reviewer-set fixes: past performance (VARA I.C.2.g)', () => {
   it('catches a strategy that has "never had a losing month"', () => {
     expect(ids('Learn the strategy that has never had a losing month.', crypto)).toContain('uae/va-past-performance');
     expect(ids('Our VKRZ desk never had a single losing week.', crypto)).toContain('uae/va-past-performance');
@@ -398,7 +398,7 @@ describe('uae blind fixes: past performance (VARA I.C.2.g)', () => {
   });
 });
 
-describe('uae blind fixes: licensed-firm reminder is low', () => {
+describe('uae reviewer-set fixes: licensed-firm reminder is low', () => {
   it('keeps the reminder but at low severity', () => {
     const f = check('#ad Paid partnership with Sablewharf. VKRZ tokens.', PACKS, { ...base, contentType: 'influencer-post' }).findings;
     expect(f.find((x) => x.ruleId === 'uae/va-licensed-vasp-only')?.severity).toBe('low');

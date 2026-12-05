@@ -613,7 +613,7 @@ runRows([
   },
 ]);
 
-// Rules added or widened after the blind round. Every line here is written fresh for the test.
+// Rules added or widened after the reviewer-set round. Every line here is written fresh for the test.
 describe('sg-mas: client statements and reviewed-statement severity', () => {
   it('treats a missing not-reviewed statement as low and skips a client statement', () => {
     const f = check('The Pellowmere Asia Fund returned 8% in 2025.', PACKS, { ...base, ...sg }).findings;

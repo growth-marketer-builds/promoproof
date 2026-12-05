@@ -631,11 +631,12 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
     if (skip?.length && findings.some((g) => g !== f && skip.includes(g.ruleId) && (wholeCopy(f) || wholeCopy(g) || g.line === f.line))) skipped.add(f);
   }
   // A general check stands aside when a market rule flags the same words: the market rule is the one to cite.
+  // A market reminder that something is missing (such as the firm's status) flags nothing, so it never counts.
   for (const f of findings) {
     // One that cites the market's own rule (localSources) is that market's finding, so it stays.
     if (!ALWAYS_PACKS.includes(f.pack) || f.check === 'ai-claims' || f.line < 0) continue;
     if (localSource(ruleById.get(f.ruleId), settings.countries, products)) continue;
-    if (findings.some((g) => !ALWAYS_PACKS.includes(g.pack) && !skipped.has(g) && g.line === f.line && g.start < f.end && f.start < g.end)) skipped.add(f);
+    if (findings.some((g) => !ALWAYS_PACKS.includes(g.pack) && !skipped.has(g) && !g.missing && g.line === f.line && g.start < f.end && f.start < g.end)) skipped.add(f);
   }
   for (let i = findings.length - 1; i >= 0; i--) if (skipped.has(findings[i]!)) findings.splice(i, 1);
   for (const f of findings) {
@@ -779,9 +780,27 @@ export function sentenceAt(lineText: string, pos: number): string {
   return lineText.slice(start, end);
 }
 
+/**
+ * Everyday uses of claim words that promise nothing about money: a risk-free trial of an app, the safest
+ * way to learn, a guaranteed minimum of experience, how long it takes to double your money. A rule's match
+ * that touches one of these is dropped. Added after the fifth review on 5 December 2026.
+ */
+const HARMLESS = [
+  /\b(?:a\s+|our\s+|the\s+)?risk[- ]free\s+(?:\d+[- ]day\s+)?(?:trial|cancellation|returns?\s+policy|test[- ]drive|demo)\b(?![^.!?\n]{0,30}\b(?:fund|portfolio|trading|trades?|invest\w*|crypto|bitcoin|shares|stocks?|margin|CFDs?|forex)\b)|\btry\s+(?:it|us|the\s+app)\s+risk[- ]free\s+for\s+\d+\s+days\b/gi,
+  /\b(?:the\s+)?safest\s+way\s+to\s+(?:learn|start\s+learning|understand|read\s+up|find\s+out|practi[cs]e|try|get\s+to\s+know|explore)\b/gi,
+  /\bguaranteed\s+(?:minimum\s+of\s+)?(?:[\w-]+\s+){0,3}?(?:years?\s+of\s+experience|experience|response|reply|call[- ]?back|delivery|seat|spot|place|interview|refund\s+on\s+(?:the\s+)?(?:book|course|app|subscription))\b/gi,
+  /\bhow\s+long\s+(?:does\s+it|it|will\s+it|would\s+it)\s+takes?\s+to\s+(?:double|triple)\s+your\s+money\b|\brule\s+of\s+72\b|\byears?\s+to\s+double\s+your\s+money\b/gi,
+];
+function harmlessSpans(lineText: string): [number, number][] {
+  const out: [number, number][] = [];
+  for (const h of HARMLESS) for (const m of lineText.matchAll(h)) out.push([m.index!, m.index! + m[0].length]);
+  return out;
+}
+
 function lineMatches(sets: MatchSet[], lineText: string): { start: number; end: number; match: string }[] {
   const all: { start: number; end: number; match: string }[] = [];
   const defined = sets.some((x) => x.guard) ? definedSpans(lineText) : [];
+  const harmless = harmlessSpans(lineText);
   for (const { patterns, guard, unless } of sets) {
     for (const p of patterns) {
       const g = re(p, true);
@@ -795,6 +814,7 @@ function lineMatches(sets: MatchSet[], lineText: string): { start: number; end: 
         if (guard && negated(lineText, m.index, m[0], m.index + m[0].length)) continue;
         if (guard && defined.some(([a, b]) => m!.index >= a && m!.index + m![0].length <= b)) continue;
         if (unless?.length && anyMatch(unless, sentenceAt(lineText, m.index))) continue;
+        if (harmless.some(([a, b]) => m!.index < b && a < m!.index + m![0].length)) continue;
         // Never cut a number in two: "going to 2" in "going to 250k" quotes the whole figure.
         let end = m.index + m[0].length;
         if (/\d$/.test(m[0])) {

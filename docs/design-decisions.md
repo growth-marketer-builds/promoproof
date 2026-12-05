@@ -31,7 +31,7 @@ Marketing drafts are often confidential until launch. The demo is a static page 
 security policy: no server, no account, no analytics, no fonts or scripts from anywhere else. Files
 are read in the browser. The approval record lives in the browser's local storage. Nothing is uploaded.
 
-## Fixes, not only flags
+## Fixes as well as flags
 
 Every simulated persona walkthrough hit the same wall: a red mark without a fix just moves the
 queue. So most findings come with the exact wording to add or swap in, and a fix is re-checked straight away.
@@ -87,7 +87,7 @@ family and REDLINE is a registered software trademark. "PreLegal" was dropped be
 student projects use it. The logo is a plum tile with a white price tag and gold bars: readable at favicon size, and
 deliberately not a seal or stamp, because FairPromo does not approve anything.
 
-## A proofreading desk, not a dashboard
+## A proofreading desk
 
 The page looks like a draft on a desk: warm paper, plum ink, a red pen for what must change, amber
 for what should, green for what is fixed. There is one page colour, and the draft is the only white

@@ -525,6 +525,25 @@ families:
       - '\bpassive\s+income\s+of\s+<<money>>\s*(?:a|per|every|each)\s+(?:day|week|month|year)\b|\b(?:income|profits?|returns?|gains?|money)\b[^.!?\n]{0,40}?\b(?:hands[- ]free|effortless(?:ly)?|while\s+you\s+sleep|without\s+lifting\s+a\s+finger)\b|\b(?:hands[- ]free|effortless|while\s+you\s+sleep)\s+(?:income|profits?|returns?|gains?|money)\b'
       - '\b(?:returns?|income|profits?|gains?|yields?|payouts?)\s+(?:that\s+)?you\s+can\s+(?:count|rely|bank|depend)\s+on\b'
       - '\bget(?:ting)?\s+rich\s+(?:quick(?:ly)?|fast)\b'
+      # Added after the fifth review on 5 December 2026: outcomes promised in plain words, in every market.
+      # "Double your money in 90 days", said as an offer, not "how long it takes to double your money".
+      - '(?:^|[.!?:]\s+|\b(?:we(?:(?:''|’)ll)?|will|can|helps?\s+you|let\s+us|lets\s+you|and)\s+)(?:double|triple|quadruple|2x|3x|5x|10x)\s+your\s+(?:money|investment|savings|capital|pot|stake|deposit|cash|crypto|bitcoin|portfolio)\b'
+      # A yearly rate said to come every year: "12% a year, every year", "like clockwork".
+      - '<<pct>>\s*(?:a|per|each)\s+year\s*,?\s*every\s+(?:single\s+)?year\b|<<pct>>[^.!?\n]{0,40}?\blike\s+clockwork\b|\b(?:returns?|income|payouts?|gains?)\b[^.!?\n]{0,40}?\blike\s+clockwork\b'
+      # A rate fixed by the firm for an investment: "returns are locked in at 9% a year".
+      - '\b(?:returns?|yields?|profits?|gains?|payouts?|growth)\b[^.!?\n]{0,40}?\b(?:locked\s+in|guaranteed|set\s+in\s+stone|assured|fixed)\s+at\s+<<pct>>(?![^.!?\n]{0,25}\b(?:AER|APY|gross)\b)'
+      # Money in, more money out: "put in £1,000 and take out £1,500 next year".
+      - '\b(?:put\s+in|invest|deposit|stake)\s+<<money>>[^.!?\n]{0,50}?\b(?:take\s+out|get\s+back|walk\s+away\s+with|cash\s+out|come\s+out\s+with|withdraw|end\s+up\s+with|turn\s+(?:it\s+)?into)\s+<<money>>'
+      # Always ahead: "investors always come out ahead", "you never lose".
+      - '(?<!\b(?:who|that|which)\s)\b(?:always|every\s+time|without\s+fail)\s+(?:come|comes|end|ends|finish|finishes)\s+(?:out\s+)?(?:up\s+)?(?:ahead|on\s+top|in\s+(?:profit|the\s+green|the\s+black)|richer|a\s+winner|winners|better\s+off)\b|\b(?:come|comes|end|ends)\s+out\s+ahead\s+(?:every\s+(?:single\s+)?time|always|without\s+fail)\b'
+      # Picks that always win: "our AI picks stocks that go up. Every time."
+      - '\b(?:picks?|chooses?|finds?|selects?|spots?|backs?)\s+(?:only\s+)?(?:stocks?|shares|coins?|tokens?|winners|funds?|trades?)\s+that\s+(?:go|goes|went|only\s+go)\s+up\b[^\n]{0,15}?\b(?:every\s+(?:single\s+)?time|always|without\s+fail|guaranteed)\b|\balways\s+picks?\s+(?:the\s+)?winners\b'
+      # The promise word and the gain in one breath: "Guaranteed returns", "Returns? Guaranteed."
+      - '\bguaranteed\s+(?:\w+\s+)?(?:returns?|profits?|gains?|income|yields?|payouts?|growth)\b|\b(?:returns?|profits?|gains?|income|yields?|payouts?)\b[^.!?\n]{0,40}?[?:!]\s*(?:all\s+|fully\s+|100\s?%\s+)?guaranteed\b'
+      # A yield paid on coins or stablecoins: "pays you 8% on your USDC".
+      - '\b(?:pays?|paying|earn|earns|earning|get|gets|receive)\s+(?:you\s+)?<<pct>>\s*(?:APY|APR|a\s+year|p\.?a\.?)?\s+on\s+(?:your\s+|idle\s+)?(?:USDC|USDT|DAI|PYUSD|FDUSD|stablecoins?|crypto|bitcoin|BTC|ETH|ether|SOL|coins?|tokens?)\b'
+      # A price call: "Bitcoin is going to 500k by June".
+      - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|doge(?:coin)?|crypto|gold|the\s+(?:price|token|coin|stock|shares?|share\s+price|fund|market)|(?:this|our|the)\s+(?:[\w-]+\s+)?(?:coin|token|stock|fund))\s*(?:is|are|(?:''|’)s)\s+(?:going|gonna|headed|heading)\s+(?:to|for)\s+(?:<<money>>|\d[\d,.]*\s?k\b|new\s+highs|all[- ]time\s+highs|ATH|the\s+moon)'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
@@ -631,8 +650,9 @@ families:
       # The loss is someone else's problem: "losses are fully refunded", "your first loss is on us", "loss-back".
       - '\b(?:(?:your|any|all|the|first|trading|initial)\s+)*loss(?:es)?\s+(?:are\s+|is\s+|get\s+|gets\s+|will\s+be\s+)?(?:fully\s+|100%\s+|always\s+|automatically\s+)?(?:refunded|covered|reimbursed|paid\s+back|made\s+good|on\s+(?:us|the\s+house))\b|\bloss[- ]back\b|\b(?:loss|losses)\s+(?:protection|insurance|guarantee)\s+on\s+(?:your\s+)?(?:first\s+)?(?:trades?|investments?|deposits?|positions?)\b'
       # If it falls, we pay: "if your first trade loses, we refund it".
-      - '\bif\s+(?:you|it|the\s+(?:trade|price|market|coin|token|fund)|your\s+(?:first\s+)?(?:trade|investment|position|pick|bet))\s+(?:lose|loses|lost|go(?:es)?\s+(?:down|wrong|south|against\s+you)|fall|falls|drop|drops|tank|tanks)\b[^.!?\n]{0,40}?\b(?:refund|pay\s+(?:you\s+)?back|cover\s+(?:it|the\s+(?:loss|difference))|reimburse|make\s+it\s+up|money\s+back|get\s+(?:it|your\s+money)\s+back|on\s+us)\b'
+      - '\bif\s+(?:you|it|the\s+(?:[A-Z][\w-]*\s+){0,2}(?:trade|price|market|coin|token|fund|portfolio|shares?)|your\s+(?:first\s+)?(?:trade|investment|position|pick|bet|fund|portfolio))\s+(?:lose|loses|lost|go(?:es)?\s+(?:down|wrong|south|against\s+you)|fall|falls|drop|drops|tank|tanks)\b[^.!?\n]{0,40}?\b(?:refund|pay\s+(?:you\s+)?back|cover\s+(?:it|the\s+(?:loss|difference))|reimburse|make\s+it\s+up|money\s+back|get\s+(?:it|your\s+money)\s+back|on\s+us)\b'
       - '\b(?:money[- ]back|refund)\s+guarantee\s+on\s+(?:your\s+|every\s+)?(?:first\s+)?(?:trades?|investments?|deposits?|positions?|picks?)\b'
+      - '\b(?:money[- ]back|refund)\s+(?:promise|guarantee|pledge)\b[^.!?\n]{0,15}?[:,-]?[^.!?\n]{0,50}?\b(?:falls?|drops?|loses?|goes\s+down|tanks?|crashes?)\b'
     unless:
       - '\b(?:FSCS|SIPC|CIPF|compensation\s+scheme|deposit\s+(?:insurance|guarantee)|insurance|insurer|insured|policy|stop[- ]loss|tax\s+relief|offset|carry\s+(?:forward|back))\b'
 

@@ -1,6 +1,6 @@
 {
   "name": "fairpromo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A pre-check that flags the lines in financial and AI marketing copy that compliance or legal would likely strike, with the rule, the source and a suggested rewrite.",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,

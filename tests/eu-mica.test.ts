@@ -310,9 +310,9 @@ describe('eu-mica depth: more marketing labels', () => {
   });
 });
 
-// Added after the 2026-12-04 blind review: each rule widened to the whole class of wording, with
+// Added after the 2026-12-04 reviewer-set review: each rule widened to the whole class of wording, with
 // a line it must catch, a paraphrase, and a close line it must leave alone.
-describe('eu-mica blind fixes: misleading advantages (Article 66(2))', () => {
+describe('eu-mica reviewer-set fixes: misleading advantages (Article 66(2))', () => {
   it('catches absolute safety and certainty claims and paraphrases', () => {
     for (const line of [
       'Quillan has never lost a client a single cent, and it never will.',
@@ -342,7 +342,7 @@ describe('eu-mica blind fixes: misleading advantages (Article 66(2))', () => {
   });
 });
 
-describe('eu-mica blind fixes: compensation and status claims (Articles 66(2) and 81(9))', () => {
+describe('eu-mica reviewer-set fixes: compensation and status claims (Articles 66(2) and 81(9))', () => {
   it('catches compensation claims in other words', () => {
     expect(ids('Your crypto at Quillan is covered by the investor compensation scheme.')).toContain('eu-mica/compensation-scheme-claim');
     expect(ids('Crypto held with Quillan is protected just like your savings at a high-street bank.')).toContain(
@@ -368,7 +368,7 @@ describe('eu-mica blind fixes: compensation and status claims (Articles 66(2) an
   });
 });
 
-describe('eu-mica blind fixes: regulator approval and licence claims (Articles 7(1)(e) and 66(2))', () => {
+describe('eu-mica reviewer-set fixes: regulator approval and licence claims (Articles 7(1)(e) and 66(2))', () => {
   it('catches approval in other words', () => {
     expect(ids('The regulators have given the ZORVEX token offer their blessing.')).toContain('eu-mica/regulator-approval-claim');
     expect(ids('The ZORVEX token was approved by the financial authority.')).toContain('eu-mica/regulator-approval-claim');
@@ -385,7 +385,7 @@ describe('eu-mica blind fixes: regulator approval and licence claims (Articles 7
   });
 });
 
-describe('eu-mica blind fixes: white paper (Article 7(1)(c) and (d))', () => {
+describe('eu-mica reviewer-set fixes: white paper (Article 7(1)(c) and (d))', () => {
   it('catches copy that points away from the white paper', () => {
     expect(ids('The best ZORVEX token details are not in the white paper.')).toContain('eu-mica/white-paper-consistency');
     expect(ids('ZORVEX token details are in our Telegram group.')).toContain('eu-mica/white-paper-consistency');
@@ -406,7 +406,7 @@ describe('eu-mica blind fixes: white paper (Article 7(1)(c) and (d))', () => {
   });
 });
 
-describe('eu-mica blind fixes: e-money tokens (Articles 50 and 53, Article 7 scope)', () => {
+describe('eu-mica reviewer-set fixes: e-money tokens (Articles 50 and 53, Article 7 scope)', () => {
   const emt = 'Kelvane Euro is an e-money token you can redeem at par at any time.';
   it('catches interest in other words', () => {
     expect(ids(`${emt} Hold it and collect 3.1% a year.`)).toContain('eu-mica/emt-interest');
@@ -419,7 +419,7 @@ describe('eu-mica blind fixes: e-money tokens (Articles 50 and 53, Article 7 sco
   });
 });
 
-describe('eu-mica blind fixes: risk warning and marketing labels (Articles 7(1)(a) and 66)', () => {
+describe('eu-mica reviewer-set fixes: risk warning and marketing labels (Articles 7(1)(a) and 66)', () => {
   it('accepts a fair volatility warning', () => {
     expect(ids('Trade bitcoin on Quillan. Crypto is volatile and you could lose all your money.')).not.toContain('eu-mica/risk-warning');
   });
@@ -436,7 +436,7 @@ describe('eu-mica blind fixes: risk warning and marketing labels (Articles 7(1)(
   });
 });
 
-describe('eu-mica blind fixes: past results, scarcity and fees (Articles 7(1)(b), 66(2) and 66(4))', () => {
+describe('eu-mica reviewer-set fixes: past results, scarcity and fees (Articles 7(1)(b), 66(2) and 66(4))', () => {
   it('catches past results sold as a likely outcome', () => {
     expect(ids('The average user made 38% on ZORVEX tokens last year.')).toContain('eu-mica/past-results');
     expect(ids('Our crypto signals have worked every single time.')).toContain('eu-mica/past-results');

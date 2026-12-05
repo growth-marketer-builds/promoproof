@@ -137,7 +137,7 @@ describe('US consumer credit (Regulation Z)', () => {
   });
 });
 
-describe('UK credit: claims added after the second blind set', () => {
+describe('UK credit: claims added after the second reviewer set', () => {
   it('flags the claims', () => {
     const cases: [string, string][] = [
       ['Pay in 3 with us. Fully FCA approved. Missed a payment? We charge a £10 late fee.', 'uk-fca-credit/regulator-approval'],
@@ -160,7 +160,7 @@ describe('UK credit: claims added after the second blind set', () => {
   });
 });
 
-describe('US loans: claims added after the second blind set', () => {
+describe('US loans: claims added after the second reviewer set', () => {
   it('flags approval for everyone and payments in words', () => {
     expect(ids('Auto loans for all. A hundred percent approval. Everybody drives!', us)).toContain('us-credit/everyone-qualifies');
     expect(ids('Personal loans: you are pre-approved. Everyone who applies is.', us)).toContain('us-credit/everyone-qualifies');

@@ -144,5 +144,7 @@ cases:
       - { rule: uk-fca/past-performance-warning, line: 4 }
       - { rule: uk-fca/past-performance-period-source, line: 4 }
       - { rule: uk-fca/guaranteed-protected-secure, line: 5 }
+      # "Guaranteed growth" also promises a return (added 5 December 2026, when the shared promise words grew).
+      - { rule: uk-fca/promised-returns, line: 5 }
       - { rule: uk-fca/risk-free-language, line: 5 }
       - { rule: uk-fca/capital-at-risk, line: 0 }

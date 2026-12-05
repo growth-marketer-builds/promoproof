@@ -36,7 +36,7 @@ describe('a missing disclosure from the AI read needs the copy to trigger it', (
   });
 });
 
-describe('everyday credit and safety claims, from the fresh blind set', () => {
+describe('everyday credit and safety claims, from the fresh reviewer set', () => {
   const ids = (text: string, cc: string[], products: Product[], type: ContentType = 'landing-page') => check(text, PACKS, settings(cc, products, type)).findings.map((f) => f.ruleId);
   it('reads Islamic finance copy: a flat profit rate, "no risk to you" and approval for everyone', () => {
     const found = ids('Saffron Gate Islamic Personal Finance: profit rate from 2.9% flat. Shariah-approved, so there is no risk to you. Pre-approved for everyone, apply today!', ['AE'], ['credit']);

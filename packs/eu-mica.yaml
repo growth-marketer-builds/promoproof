@@ -87,7 +87,7 @@ rules:
       - '\b(?:MiCA|regulated|licensed|authori[sz]ed)\b[^.\n]{0,30}\bso\s+your\s+(?:crypto|money|funds|assets|coins|tokens)\s+(?:is|are)\s+(?:protected|safe|secure)\b'
       - '\bnever\s+(?:had\s+a\s+|made\s+a\s+|posted\s+a\s+)?(?:losing|down|negative|red)\s+(?:day|week|month|quarter|year)\b'
       - '\bnever\s+lost\s+(?:money|a\s+(?:penny|cent))\b'
-      # Paraphrases from the 2026-12-04 blind review: safety records, price multiples in words, savings substitutes.
+      # Paraphrases from the 2026-12-04 reviewer-set review: safety records, price multiples in words, savings substitutes.
       - '\bnever\s+lost\s+(?:(?:a|any)\s+(?:single\s+)?(?:client|customer|user|investor|holder)s?\s+|anyone\s+)(?:a\s+(?:single\s+)?)?(?:cent|penny|euro|dollar|dirham|money)\b'
       - '\b(?:and|so)\s+(?:it|we|they|you|this)\s+never\s+will\b|\bmeans\s+(?:it|we|you)\s+never\s+will\b'
       - '\bimpossible\s+to\s+lose\b|\bno\s+way\s+(?:to|you\s+can|you\s+could)\s+lose\b'
@@ -699,7 +699,7 @@ rules:
     fix: Label the post plainly as an advert or marketing communication at the start, for example "#ad".
     insert: '#ad'
 
-  # Added after the 2026-12-04 blind review
+  # Added after the 2026-12-04 reviewer-set review
 
   - id: eu-mica/status-misstatement
     title: Regulatory status overstated, for example called a bank
