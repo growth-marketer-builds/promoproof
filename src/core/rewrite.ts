@@ -1,0 +1,251 @@
+// Rewrite it right. With the user's own key, the AI suggests a few ways to say the same thing that keep
+// the selling point. None of them is trusted: each one goes back through every FairPromo rule, and it is
+// only offered when the rules pass it, nothing new fires anywhere in the copy, and it brings in no
+// number the copy did not already have. The page then shows what changed word by word and how much of
+// the original it kept, so the writer can see the punch survived.
+import { splitLines } from './engine.js';
+import type { CheckSettings, Finding, Report, Rule } from './types.js';
+
+/** The words the AI is asked to replace: the whole sentence, or only the flagged words when they repeat. */
+export interface RewriteTarget {
+  line: number;
+  start: number;
+  end: number;
+  original: string;
+  /** True when only the flagged words are replaced, so one rewrite fits every place they appear. */
+  phrase: boolean;
+}
+
+// A speaker label or bullet at the start of a line stays as it is, so "VO:" or "- " is never rewritten away.
+const LEAD = /^\s*(?:[-*•]\s+|\d+[.)]\s+|[A-Z][A-Za-z/ ]{0,20}:\s+)?/;
+
+/** The sentence the finding sits in, or just its words when phrase is true. */
+export function rewriteTarget(text: string, f: Finding, phrase = false): RewriteTarget {
+  const line = splitLines(text)[f.line] ?? '';
+  if (phrase) return { line: f.line, start: f.start, end: f.end, original: line.slice(f.start, f.end), phrase };
+  let start = 0;
+  const before = line.slice(0, f.start);
+  const stop = /[.!?]["'”’)]*\s+/g;
+  for (let m = stop.exec(before); m; m = stop.exec(before)) start = m.index + m[0].length;
+  if (start === 0) {
+    const lead = LEAD.exec(line)?.[0].length ?? 0;
+    start = lead <= f.start ? lead : 0;
+  }
+  const after = /[.!?]["'”’)]*(?=\s|$)/.exec(line.slice(f.end));
+  const end = after ? f.end + after.index + after[0].length : line.trimEnd().length;
+  return { line: f.line, start, end: Math.max(end, f.end), original: line.slice(start, Math.max(end, f.end)), phrase };
+}
+
+export const REWRITE_SCHEMA = {
+  type: 'object',
+  properties: {
+    options: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          keeps: { type: 'string' },
+        },
+        required: ['text', 'keeps'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['options'],
+  additionalProperties: false,
+} as const;
+
+export interface RewriteOption {
+  text: string;
+  /** The AI's one-line note on what selling point the option keeps. */
+  keeps: string;
+}
+
+/** The findings whose flagged words sit inside the target, so one rewrite is asked to fix them all. */
+export function findingsIn(target: RewriteTarget, findings: Finding[]): Finding[] {
+  return findings.filter((f) => !f.missing && f.line === target.line && f.end > f.start && f.start < target.end && target.start < f.end);
+}
+
+export function rewritePrompt(
+  copy: string,
+  target: RewriteTarget,
+  problems: Finding[],
+  rules: Map<string, Rule>,
+  settings: CheckSettings,
+): { system: string; user: string } {
+  const why = problems
+    .map((f) => {
+      const r = rules.get(f.ruleId);
+      return `- "${f.match}": ${f.title}. ${f.plain} ${r?.explanation ?? f.explanation} [${f.source.citation}]`;
+    })
+    .join('\n');
+  const system =
+    'You rewrite marketing copy for financial products so it stays persuasive and stops breaking the rules listed. ' +
+    'Keep the selling point, the tone, the reading level and every true fact, number and name in the original. ' +
+    'Do not add any new number, rate, date, promise, product feature, award or claim that the original does not make. ' +
+    'If the fix needs a fact only the brand knows, such as a time period, a source, a date or a fee, write a short placeholder in square brackets, like [period] or [source], and never make the fact up. ' +
+    'Do not soften it into legal language; write it the way the brand would. ' +
+    (target.phrase
+      ? 'Replace only the words given, so the result still reads correctly in the sentence around them. '
+      : 'Rewrite the whole sentence given, as one sentence or two short ones. ') +
+    'Give three options that differ in approach. For each, say in one short sentence what selling point it keeps.';
+  const s = settings;
+  const context = copy.length > 6000 ? `${copy.slice(0, 6000)}\n[copy continues]` : copy;
+  const user =
+    `Settings: ${s.contentType}, ${s.audience} audience, for ${s.countries.join(', ') || 'no country'}.\n\n` +
+    `The whole copy, for context:\n${context}\n\n` +
+    `${target.phrase ? 'The words to replace' : 'The sentence to rewrite'}:\n${target.original}\n\n` +
+    `What is wrong with it:\n${why}\n\n` +
+    'Return JSON: {"options":[{"text":"...","keeps":"one short sentence"}]}';
+  return { system, user };
+}
+
+/** Pulls the options out of a reply, even one wrapped in a code fence or a sentence. */
+export function parseRewrites(raw: string): RewriteOption[] {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('The AI reply could not be read');
+  let data: { options?: unknown };
+  try {
+    data = JSON.parse(raw.slice(start, end + 1)) as { options?: unknown };
+  } catch {
+    throw new Error('The AI reply could not be read');
+  }
+  if (!Array.isArray(data.options)) throw new Error('The AI reply could not be read');
+  const seen = new Set<string>();
+  return data.options.flatMap((o) => {
+    const x = o as Record<string, unknown>;
+    if (typeof x.text !== 'string') return [];
+    const text = x.text.replace(/\s*\n+\s*/g, ' ').trim();
+    if (!text || seen.has(text.toLowerCase())) return [];
+    seen.add(text.toLowerCase());
+    return [{ text, keeps: typeof x.keeps === 'string' ? x.keeps.trim() : '' }];
+  });
+}
+
+const numKey = (n: string) => n.replace(/,/g, '').replace(/\.0+$/, '');
+const numbersIn = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numKey);
+
+/** Numbers in the rewrite that appear nowhere in the copy. Any one of them means the AI made up a figure. */
+export function newNumbers(candidate: string, copy: string): string[] {
+  const known = new Set(numbersIn(copy));
+  return [...new Set(numbersIn(candidate).filter((n) => !known.has(n)))];
+}
+
+export type DiffPart = { kind: 'same' | 'del' | 'ins'; text: string };
+
+/** A word-by-word diff (longest common run of words), for the before and after view. */
+export function wordDiff(a: string, b: string): DiffPart[] {
+  const x = a.split(/\s+/).filter(Boolean);
+  const y = b.split(/\s+/).filter(Boolean);
+  const key = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}%£$€]/gu, '');
+  const n = x.length;
+  const m = y.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--) dp[i]![j] = key(x[i]!) === key(y[j]!) ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+  const out: DiffPart[] = [];
+  const push = (kind: DiffPart['kind'], w: string) => {
+    const last = out[out.length - 1];
+    if (last && last.kind === kind) last.text += ` ${w}`;
+    else out.push({ kind, text: w });
+  };
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (key(x[i]!) === key(y[j]!)) {
+      push('same', y[j]!);
+      i++;
+      j++;
+    } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) push('del', x[i++]!);
+    else push('ins', y[j++]!);
+  }
+  while (i < n) push('del', x[i++]!);
+  while (j < m) push('ins', y[j++]!);
+  return out;
+}
+
+const STOP = new Set(
+  'a an and are as at be but by can for from has have how in into is it its of on or our so than that the their them then there these they this to up was we were what when which while who will with you your'.split(' '),
+);
+
+/**
+ * How much of the original's punch a rewrite keeps: the numbers, and the main words that were not the
+ * problem. The flagged words are left out of the count, since dropping them is the point.
+ */
+export function punchKept(original: string, rewritten: string, flagged: string[]): { numbers: [number, number]; words: [number, number]; lost: string[] } {
+  const bad = new Set(flagged.flatMap((f) => f.toLowerCase().match(/[\p{L}']+/gu) ?? []));
+  const words = (s: string) => (s.toLowerCase().match(/[\p{L}']+/gu) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
+  const main = [...new Set(words(original).filter((w) => !bad.has(w)))];
+  const now = new Set(words(rewritten));
+  const stem = (w: string) => w.replace(/(?:ing|ed|es|s)$/, '');
+  const nowStems = new Set([...now].map(stem));
+  const keptWords = main.filter((w) => now.has(w) || nowStems.has(stem(w)));
+  const nums = [...new Set(numbersIn(original))];
+  const nowNums = new Set(numbersIn(rewritten));
+  return {
+    numbers: [nums.filter((n) => nowNums.has(n)).length, nums.length],
+    words: [keptWords.length, main.length],
+    lost: [...nums.filter((n) => !nowNums.has(n)), ...main.filter((w) => !keptWords.includes(w))],
+  };
+}
+
+export interface Vetted extends RewriteOption {
+  /**
+   * pass: every rule passes it. fill: it has [placeholders] the writer fills in first, and it is checked
+   * again then. held: it is not offered, for the reason given.
+   */
+  status: 'pass' | 'fill' | 'held';
+  placeholders: string[];
+  /** Plain reason an option was held back. */
+  reason?: string;
+  /** Findings still inside the rewritten words. */
+  still: Finding[];
+  /** Rules that now fire anywhere in the copy and did not before. */
+  raised: Finding[];
+  diff: DiffPart[];
+  punch: ReturnType<typeof punchKept>;
+}
+
+/** The copy with the target replaced by the candidate. */
+export function withRewrite(text: string, target: RewriteTarget, candidate: string): string {
+  const lines = splitLines(text);
+  const line = lines[target.line] ?? '';
+  lines[target.line] = line.slice(0, target.start) + candidate + line.slice(target.end);
+  return lines.join('\n');
+}
+
+/**
+ * Puts one option back through every rule. It passes only when nothing fires inside the new words, no
+ * rule fires anywhere that did not fire before (so a rewrite cannot drop a warning the copy needed), and it
+ * brings in no new number.
+ */
+export function vetRewrite(
+  text: string,
+  target: RewriteTarget,
+  option: RewriteOption,
+  check: (t: string) => Report,
+  before: Report,
+  flagged: string[],
+): Vetted {
+  const diff = wordDiff(target.original, option.text);
+  const punch = punchKept(target.original, option.text, flagged);
+  const placeholders = [...new Set(option.text.match(/\[[^\]\n]{1,40}\]/g) ?? [])];
+  const base = { ...option, diff, punch, placeholders, still: [] as Finding[], raised: [] as Finding[] };
+  const held = (reason: string): Vetted => ({ ...base, status: 'held', reason });
+  if (option.text.trim().toLowerCase() === target.original.trim().toLowerCase()) return held('It is the same as the original.');
+  // Words in [brackets] are for the writer to fill in, so only the numbers outside them count.
+  const made = newNumbers(option.text.replace(/\[[^\]\n]*\]/g, ' '), text);
+  if (made.length) return held(`It brings in ${made.length === 1 ? 'a number' : 'numbers'} your copy does not have (${made.join(', ')}).`);
+  const after = check(withRewrite(text, target, option.text));
+  const end = target.start + option.text.length;
+  const still = after.findings.filter((f) => !f.missing && f.line === target.line && f.end > f.start && f.start < end && target.start < f.end);
+  const had = new Set(before.findings.map((f) => f.ruleId));
+  const raised = after.findings.filter((f) => !had.has(f.ruleId));
+  if (raised.length) return { ...held(`It sets off a rule that did not fire before: ${[...new Set(raised.map((f) => f.title))].join('; ')}.`), raised };
+  // With placeholders in, the rules can only judge it once the real facts are there.
+  if (placeholders.length) return { ...base, status: 'fill', still };
+  if (still.length) return { ...held(`The rules still flag it: ${[...new Set(still.map((f) => f.title))].join('; ')}.`), still };
+  return { ...base, status: 'pass' };
+}

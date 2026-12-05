@@ -5,7 +5,9 @@ import type { Audience, Channel, CheckSettings, ContentType, Finding, Product, R
 import { addApproval, formatWhen, LOG_LIMITS, logToCsv, nextStage, normalise, sha256, STAGES, verifyLog } from '../../src/core/approval.js';
 import type { ApprovalEntry, Decision, Stage } from '../../src/core/approval.js';
 import { SAMPLES } from './samples.js';
-import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, secondRead } from '../../src/core/second-read.js';
+import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, askModel, rulesInPlay, secondRead } from '../../src/core/second-read.js';
+import { REWRITE_SCHEMA, findingsIn, parseRewrites, rewritePrompt, rewriteTarget, vetRewrite } from '../../src/core/rewrite.js';
+import type { Vetted } from '../../src/core/rewrite.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
 import type { TextImage } from '../../src/export/approval-pdf.js';
 import { ACCEPT, looksLikeHtml, parseFile, parseHtml, ReadError } from './parse.js';
@@ -428,6 +430,9 @@ const isInline = (f: Finding) => !f.missing && f.line >= 0 && f.end > f.start;
 // A swap of prescribed wording replaces the rest of the sentence, so no stray words are left behind.
 const rewriteEnds: Record<string, number> = {};
 const rwEnd = (f: Finding) => rewriteEnds[keyOf(f)] ?? f.end;
+// A suggested rewrite replaces the whole sentence, so it can start before the flagged words.
+const rewriteStarts: Record<string, number> = {};
+const rwStart = (f: Finding) => rewriteStarts[keyOf(f)] ?? f.start;
 function sentenceEnd(line: string, from: number) {
   const m = /[.!?](?=\s|$)/.exec(line.slice(from));
   return m ? from + m.index + 1 : line.length;
@@ -1311,6 +1316,7 @@ function setText(text: string) {
   state.rewrites = {};
   state.added = {};
   for (const k of Object.keys(rewriteEnds)) delete rewriteEnds[k];
+  for (const k of Object.keys(rewriteStarts)) delete rewriteStarts[k];
   state.open = undefined;
   state.reached = Math.min(state.reached, 2);
   renderStepper();
@@ -1665,16 +1671,16 @@ function renderDoc() {
     }
     let c = 0;
     while (c < text.length) {
-      const rw = rewrites.find((f) => f.start === c);
+      const rw = rewrites.find((f) => rwStart(f) === c);
       if (rw) {
-        body.append(h('del', {}, text.slice(rw.start, rwEnd(rw))), h('ins', {}, state.rewrites[keyOf(rw)] ?? ''));
+        body.append(h('del', {}, text.slice(rwStart(rw), rwEnd(rw))), h('ins', {}, state.rewrites[keyOf(rw)] ?? ''));
         c = Math.max(rwEnd(rw), c + 1);
         continue;
       }
       // Touching or overlapping problems read as one phrase, so they get one mark, led by the strongest.
       let o = owner[c];
       let end = c + 1;
-      while (end < text.length && (o ? !!owner[end] : !owner[end]) && !rewrites.some((f) => f.start === end)) {
+      while (end < text.length && (o ? !!owner[end] : !owner[end]) && !rewrites.some((f) => rwStart(f) === end)) {
         const next = owner[end];
         if (o && next && sevRank(next.severity) > sevRank(o.severity)) o = next;
         end++;
@@ -1998,11 +2004,15 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
   const about = () => h('span', { class: 'visually-hidden' }, isInline(f) ? `: \u201C${f.match}\u201D` : `: ${f.title}`);
   if (isInline(f)) {
     actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh, members) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words', about()));
+    if (!done) {
+      actions.append(h('button', { type: 'button', class: 'button secondary small', onclick: (e: Event) => void suggestRewrites(body, f, refresh, members, e.currentTarget as HTMLButtonElement) }, 'Suggest rewrites', about()));
+    }
     if (rewrite !== undefined) {
       actions.append(h('button', { type: 'button', class: 'button ghost small', onclick: () => {
         for (const k of keys) {
           delete state.rewrites[k];
           delete rewriteEnds[k];
+          delete rewriteStarts[k];
         }
         refresh();
       } }, 'Undo rewrite', about()));
@@ -2108,17 +2118,118 @@ function openNextAfterDismiss(key: string) {
   else $('s3-h').focus();
 }
 
-function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: Finding[] = [f]) {
+// A sentence-wide rewrite takes over the whole sentence, so any other edit inside it is dropped first.
+function useSpan(f: Finding, start: number, end: number) {
+  for (const o of activeFindings()) {
+    const k = keyOf(o);
+    if (o === f || o.line !== f.line || state.rewrites[k] === undefined) continue;
+    if (rwStart(o) < end && start < rwEnd(o)) {
+      delete state.rewrites[k];
+      delete rewriteEnds[k];
+      delete rewriteStarts[k];
+    }
+  }
+  rewriteStarts[keyOf(f)] = start;
+  rewriteEnds[keyOf(f)] = end;
+}
+
+// Rewrite it right: the AI suggests, every rule checks each suggestion, and only what passes is offered.
+async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, members: Finding[], button: HTMLButtonElement) {
+  body.querySelector('.suggest')?.remove();
+  const panel = h('div', { class: 'suggest', role: 'region', 'aria-label': 'Suggested rewrites' });
+  const status = h('p', { class: 'hint', role: 'status', 'aria-live': 'polite', tabindex: '-1' });
+  panel.append(status);
+  body.querySelector(':scope > .item-actions')?.before(panel);
+  const key = ($('ai-key') as HTMLInputElement).value;
+  if (!key.trim()) {
+    status.textContent = 'Suggested rewrites use your own AI key, the same one as the AI second read. Add it there, then press Suggest rewrites again.';
+    panel.append(h('button', { type: 'button', class: 'button secondary small', onclick: () => {
+      const d = document.querySelector<HTMLDetailsElement>('details.ai-read');
+      if (d) d.open = true;
+      $('ai-key').focus();
+    } }, 'Go to the key box'));
+    return;
+  }
+  const phrase = members.length > 1;
+  const target = rewriteTarget(state.text, f, phrase);
+  const base = runCheck(state.text);
+  const problems = phrase ? [f] : findingsIn(target, base.findings);
+  const rules = new Map(rulesInPlay(base, PACKS).map((r) => [r.id, r]));
+  const { system, user } = rewritePrompt(state.text, target, problems.length ? problems : [f], rules, base.settings);
+  button.disabled = true;
+  status.textContent = 'Asking the AI for rewrites, then checking each one against every rule. This can take a minute.';
+  let vetted: Vetted[];
+  try {
+    const provider = ($('ai-provider') as HTMLSelectElement).value as SecondReadProvider['id'];
+    const raw = await askModel(provider, key, ($('ai-model') as HTMLInputElement).value, system, user, REWRITE_SCHEMA, 'rewrites');
+    vetted = parseRewrites(raw).slice(0, 5).map((o) => vetRewrite(state.text, target, o, runCheck, base, problems.map((p) => p.match)));
+  } catch (e) {
+    const msg = (e as Error).message;
+    status.textContent = msg === TOOK_TOO_LONG
+      ? 'The AI took too long, so it was stopped. Try again, or use Edit these words.'
+      : `The AI did not answer: ${msg}. You can still use Edit these words.`;
+    return;
+  } finally {
+    button.disabled = false;
+  }
+  const offered = vetted.filter((v) => v.status !== 'held');
+  const held = vetted.filter((v) => v.status === 'held');
+  status.textContent = offered.length
+    ? `${plural(offered.length, 'rewrite', 'rewrites')} to choose from.${held.length ? ` ${plural(held.length, 'more was', 'more were')} held back because the rules did not pass ${held.length === 1 ? 'it' : 'them'}.` : ''}`
+    : 'The AI did not come up with a rewrite the rules pass. Try again, or use Edit these words.';
+  const diffView = (v: Vetted) =>
+    h('p', { class: 'diff' }, ...v.diff.flatMap((d, i) => [
+      i ? ' ' : '',
+      d.kind === 'same' ? d.text : h(d.kind, {}, h('span', { class: 'visually-hidden' }, d.kind === 'del' ? 'removed: ' : 'added: '), d.text),
+    ]));
+  const punch = (v: Vetted) => {
+    const [n, nt] = v.punch.numbers;
+    const [w, wt] = v.punch.words;
+    const parts = [wt ? `${w} of your ${wt} main words` : '', nt ? `${n} of ${nt} ${nt === 1 ? 'number' : 'numbers'}` : ''].filter(Boolean);
+    return parts.length ? `Keeps ${listAnd(parts)}.${v.punch.lost.length ? ` Drops: ${v.punch.lost.slice(0, 6).join(', ')}.` : ''}` : '';
+  };
+  const card = (v: Vetted, i: number) => h(
+    'li',
+    { class: `option ${v.status}` },
+    h('p', { class: 'option-head' }, h('strong', {}, `${v.status === 'held' ? 'Held back' : 'Option'} ${i + 1}`), ' ',
+      h('span', { class: `badge ${v.status}` }, v.status === 'pass' ? 'Passes every rule' : v.status === 'fill' ? `Fill in ${listAnd(v.placeholders)} first` : 'Not offered')),
+    diffView(v),
+    v.keeps ? h('p', { class: 'hint' }, h('strong', {}, 'What it keeps: '), v.keeps) : null,
+    punch(v) ? h('p', { class: 'hint' }, punch(v)) : null,
+    v.status === 'held' ? h('p', { class: 'hint' }, v.reason ?? '') : null,
+    v.status === 'pass'
+      ? h('button', { type: 'button', class: 'button primary small', onclick: () => {
+          if (!phrase) useSpan(f, target.start, target.end);
+          for (const m of members) state.rewrites[keyOf(m)] = v.text;
+          done();
+        } }, 'Use this one')
+      : v.status === 'fill'
+        ? h('button', { type: 'button', class: 'button secondary small', onclick: () => {
+            panel.remove();
+            openRewrite(body, f, done, members, { start: target.start, end: target.end, value: v.text });
+          } }, 'Fill it in')
+        : null,
+  );
+  panel.append(h('ol', { class: 'options' }, ...offered.map(card)));
+  if (held.length) panel.append(h('details', {}, h('summary', {}, `Held back (${held.length})`), h('ol', { class: 'options' }, ...held.map(card))));
+  panel.append(h('p', { class: 'hint' }, 'Every option was run through the rules before it was shown. An AI can still get the tone or a fact wrong, so read it before you use it.'));
+  status.focus();
+}
+
+function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: Finding[] = [f], span?: { start: number; end: number; value: string }) {
   const key = keyOf(f);
-  if (body.querySelector('.rewrite')) return;
+  body.querySelector('.rewrite')?.remove();
   const id = `rw-${key.replace(/[^a-z0-9]/gi, '-')}`;
-  const area = h('textarea', { id, rows: '2' });
-  area.value = state.rewrites[key] ?? f.match;
+  const area = h('textarea', { id, rows: span ? '3' : '2' });
+  area.value = span?.value ?? state.rewrites[key] ?? f.match;
+  const from = span?.start ?? rwStart(f);
+  const to = span?.end ?? rwEnd(f);
+  const original = (splitLines(state.text)[f.line] ?? '').slice(from, to);
   // Shows the whole sentence as it will read, so a rewrite never leaves stray words behind.
   const line = splitLines(state.text)[f.line] ?? '';
   const preview = h('p', { class: 'hint preview', 'aria-live': 'polite' });
   const showPreview = () => {
-    preview.textContent = `It will read: ${line.slice(0, f.start)}${area.value.replace(/\n/g, ' ')}${line.slice(rwEnd(f))}`.trim();
+    preview.textContent = `It will read: ${line.slice(0, from)}${area.value.replace(/\n/g, ' ')}${line.slice(to)}`.trim();
   };
   area.addEventListener('input', () => { showPreview(); delete same.dataset.confirm; });
   showPreview();
@@ -2126,7 +2237,7 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: F
   const box = h(
     'div',
     { class: 'rewrite' },
-    h('label', { for: id }, members.length > 1 ? `Replace "${f.match}" in all ${members.length} places with:` : `Replace "${f.match}" with:`),
+    h('label', { for: id }, members.length > 1 ? `Replace "${original}" in all ${members.length} places with:` : `Replace "${original}" with:`),
     area,
     preview,
     same,
@@ -2136,7 +2247,7 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: F
       h('button', { type: 'button', class: 'button primary small', onclick: () => {
         const value = area.value.replace(/\n/g, ' ');
         // The same words again is not a fix, so it is not saved as one.
-        if (value.trim() === f.match.trim()) {
+        if (value.trim() === original.trim()) {
           same.textContent = 'That is the same as the original. Change the words, or press Cancel.';
           area.focus();
           return;
@@ -2144,10 +2255,16 @@ function openRewrite(body: HTMLElement, f: Finding, done: () => void, members: F
         // An empty box deletes the words, so it asks once before doing that.
         if (!value.trim() && same.dataset.confirm !== 'delete') {
           same.dataset.confirm = 'delete';
-          same.textContent = `The box is empty, so this deletes "${f.match}". Press Save rewrite again to delete it, or type the new words.`;
+          same.textContent = `The box is empty, so this deletes "${original}". Press Save rewrite again to delete it, or type the new words.`;
           area.focus();
           return;
         }
+        if (/\[[^\]\n]{1,40}\]/.test(value)) {
+          same.textContent = 'Fill in the words in [square brackets] with your real facts first.';
+          area.focus();
+          return;
+        }
+        if (span) useSpan(f, span.start, span.end);
         for (const m of members) state.rewrites[keyOf(m)] = value;
         done();
       } }, 'Save rewrite'),
@@ -2202,7 +2319,7 @@ function renderReadability() {
 function revisions() {
   return activeFindings()
     .filter((f) => isInline(f) && state.rewrites[keyOf(f)] !== undefined)
-    .map((f) => ({ line: f.line, start: f.start, end: rwEnd(f), replacement: state.rewrites[keyOf(f)] ?? '' }));
+    .map((f) => ({ line: f.line, start: rwStart(f), end: rwEnd(f), replacement: state.rewrites[keyOf(f)] ?? '' }));
 }
 
 // Pasted copy has no file name, so files and records are named from its opening words instead of "Your copy".

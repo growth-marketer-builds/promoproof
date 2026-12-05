@@ -152,6 +152,20 @@ the copy. Anything else it says is dropped. Its findings are marked "AI read" an
 them, because an AI can be wrong. Your copy goes from your browser to that company and nowhere else,
 and your key is not saved.
 
+With a key in, each problem also gets **Suggest rewrites**. The AI writes a few ways to say the same
+thing in the brand's voice, and none of them is trusted on its own word:
+
+1. Each option goes back through every rule. It is offered only when nothing is flagged in the new
+   words and no rule fires anywhere that was quiet before, so a rewrite cannot quietly drop a risk
+   warning the copy needed.
+2. An option that brings in a number the copy does not have is held back, so the AI cannot make up a
+   rate, a date or a figure.
+3. When a fix needs a fact only you know, such as a time period or a source, the option has a
+   placeholder like [period]. You fill it in, and it is checked again before it is saved.
+4. Each option shows what changed word by word and how many of your numbers and main words it kept,
+   so you can see whether the punch survived. The options that were held back are listed with the
+   reason.
+
 ## Sign-off record
 
 Three stages: marketing, then compliance, then legal. Each decision records the reviewer, role,

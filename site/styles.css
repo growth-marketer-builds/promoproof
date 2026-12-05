@@ -2169,6 +2169,83 @@ section.panel[aria-labelledby='log-h'] {
   margin-top: 6px;
 }
 
+/* Rewrite it right: suggested rewrites, each already run through the rules. */
+.suggest {
+  margin-top: 12px;
+}
+
+.suggest .options {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.suggest .option {
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.suggest .option.pass {
+  border-color: var(--go);
+}
+
+.suggest .option-head {
+  margin: 0 0 6px;
+}
+
+.suggest .badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  border: 1px solid currentColor;
+}
+
+.suggest .badge.pass {
+  color: var(--go);
+  background: var(--go-bg);
+}
+
+.suggest .badge.fill {
+  color: var(--should);
+  background: var(--should-bg);
+}
+
+.suggest .badge.held {
+  color: var(--ink-2);
+}
+
+.suggest .diff {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.suggest .diff del {
+  color: var(--del);
+}
+
+.suggest .diff ins {
+  color: var(--ins);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.suggest .option .hint {
+  margin: 4px 0 0;
+}
+
+.suggest .option .button {
+  margin-top: 10px;
+}
+
+.suggest details {
+  margin-top: 10px;
+}
+
 /* Neutral, not green: no flags is not the same as approved. */
 .all-clear {
   display: flex;

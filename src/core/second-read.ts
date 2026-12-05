@@ -154,7 +154,7 @@ function isTimeout(e: unknown): boolean {
   return /^(?:TimeoutError|AbortError|APIConnectionTimeoutError)$/.test(name) || /\btimed?\s?out\b|\btimeout\b/i.test(message);
 }
 
-async function askAnthropic(key: string, model: string, system: string, user: string): Promise<string> {
+async function askAnthropic(key: string, model: string, system: string, user: string, schema: object = SECOND_READ_SCHEMA): Promise<string> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
   const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: typeof window !== 'undefined', timeout: SECOND_READ_TIMEOUT_MS, maxRetries: 1 });
   // Newer Claude models think before they answer and that thinking counts toward max_tokens, so the
@@ -164,14 +164,14 @@ async function askAnthropic(key: string, model: string, system: string, user: st
     max_tokens: 16000,
     system,
     messages: [{ role: 'user', content: user }],
-    output_config: { format: { type: 'json_schema', schema: SECOND_READ_SCHEMA } },
+    output_config: { format: { type: 'json_schema', schema } },
   } as Parameters<typeof client.messages.create>[0]);
   if ('stop_reason' in res && res.stop_reason === 'refusal') throw new Error(DECLINED);
   if ('stop_reason' in res && res.stop_reason === 'max_tokens') throw new Error(CUT_OFF);
   return 'content' in res ? res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('') : '';
 }
 
-async function askOpenAI(key: string, model: string, system: string, user: string): Promise<string> {
+async function askOpenAI(key: string, model: string, system: string, user: string, schema: object = SECOND_READ_SCHEMA, name = 'second_read'): Promise<string> {
   const res = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
@@ -179,7 +179,7 @@ async function askOpenAI(key: string, model: string, system: string, user: strin
       model,
       instructions: system,
       input: user,
-      text: { format: { type: 'json_schema', name: 'second_read', schema: SECOND_READ_SCHEMA, strict: true } },
+      text: { format: { type: 'json_schema', name, schema, strict: true } },
     }),
     signal: AbortSignal.timeout(SECOND_READ_TIMEOUT_MS),
   });
@@ -220,6 +220,29 @@ async function askGoogle(key: string, model: string, system: string, user: strin
   return parts.map((p) => p.text ?? '').join('');
 }
 
+/**
+ * Sends one request to the company the user picked, with their own key, and returns the reply text.
+ * The second read and the suggested rewrites both go through here, so both get the same time limit
+ * and the same plain errors.
+ */
+export async function askModel(
+  provider: SecondReadProvider['id'],
+  key: string,
+  model: string,
+  system: string,
+  user: string,
+  schema: object = SECOND_READ_SCHEMA,
+  name = 'second_read',
+): Promise<string> {
+  try {
+    if (provider === 'anthropic') return await askAnthropic(key.trim(), model.trim(), system, user, schema);
+    if (provider === 'openai') return await askOpenAI(key.trim(), model.trim(), system, user, schema, name);
+    return await askGoogle(key.trim(), model.trim(), system, user);
+  } catch (e) {
+    throw isTimeout(e) ? new Error(TOOK_TOO_LONG) : e;
+  }
+}
+
 /** Runs the second read and returns only the extra findings that passed the checks above. */
 export async function secondRead(
   provider: SecondReadProvider['id'],
@@ -230,13 +253,7 @@ export async function secondRead(
   packs: RulePack[],
 ): Promise<Finding[]> {
   const { system, user } = secondReadPrompt(text, report, packs);
-  const ask = provider === 'anthropic' ? askAnthropic : provider === 'openai' ? askOpenAI : askGoogle;
-  let raw: string;
-  try {
-    raw = await ask(key.trim(), model.trim(), system, user);
-  } catch (e) {
-    throw isTimeout(e) ? new Error(TOOK_TOO_LONG) : e;
-  }
+  const raw = await askModel(provider, key, model, system, user);
   const label = SECOND_READ_PROVIDERS.find((p) => p.id === provider)?.label ?? provider;
   return secondReadFindings(parseSecondRead(raw), text, report, packs, label);
 }
