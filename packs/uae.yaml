@@ -577,6 +577,7 @@ rules:
       - '\byou\s+(?:both|each)\s+(?:get|earn|receive|bag|grab|pocket|score|win)\b|\bboth\s+of\s+you\s+(?:get|earn|receive)\b|\b(?:refer|invite|bring)\s+(?:a\s+|your\s+|one\s+|two\s+|three\s+|\d+\s+)?(?:mates?|friends?|pals?|buddies|family(?:\s+members?)?|someone)\b[^.!?\n]{0,60}?\b(?:get|earn|receive|bag|grab|pocket|score|win|bonus|reward)\w*|\bfor\s+(?:every|each)\s+(?:\w+\s+)?(?:friend|mate|pal|person|buddy|referral)\s+(?:you\s+)?(?:refer|invite|bring)\w*\b|\b(?:every|each)\s+(?:friend|mate|pal)\s+(?:who|that)\s+(?:signs?\s+up|joins?|registers?|trades?)\b|\breferral\s+(?:codes?|links?|bonus(?:es)?|rewards?|scheme|programmes?|programs?)\b'
       - '@family:referral-reward'
       - '@family:invest-bonus'
+      - '@family:signup-reward'
     unlessAnywhere:
       - '(?<!\bnot\s(?:yet\s)?)\b(?:cleared|confirmed|approved)\s+(?:by|with)\s+VARA\b'
     skipIfFound: [uae/va-incentive-not-cleared]
@@ -622,6 +623,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
       - '@family:outcome-promise'
     unless:
       - '\b(?:not|never|no)\s+(?:a\s+)?(?:guarantee|promise)'
@@ -665,6 +667,8 @@ rules:
     plain: 'Don''t say a paid post isn''t an ad, or drop the label.'
     check: testimonials-endorsements
     severity: high
+    # Unguarded: the breach is itself a denial ("not sponsored"), so a denial in front only repeats it.
+    skipNegated: false
     explanation: >-
       Readers must be able to tell at once that virtual asset marketing is marketing, and a third party paid in
       money or in kind (a trip, gifts, free tokens) must say plainly and prominently that the post is paid. Saying "not sponsored" or "not an ad" while getting something in return, or telling a
@@ -940,6 +944,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
     requires:
       - '\bassum(?:es|ed|ing|ptions?)\b'
       - '\bbased\s+on\b'

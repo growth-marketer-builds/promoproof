@@ -108,6 +108,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
     unless:
       - '\b(?:not|never|cannot|can(?:''|’)?t)\s+(?:a\s+)?(?:forecast|predict|guarantee)'
     fix: Remove "{match}". Show actual past performance with its warning instead.
@@ -262,6 +263,8 @@ rules:
     plain: 'Show actual performance, not simulated results.'
     check: performance-claims
     severity: high
+    # Unguarded: simulated figures need their conditions even beside "not actual results".
+    skipNegated: false
     explanation: >-
       Fund performance information must be actual, not simulated. Hypothetical figures are only
       allowed to explain a complicated payout mechanism, must be conservative, show the worst case
@@ -676,6 +679,7 @@ rules:
       - '@family:gains-anecdote'
       - '@family:brief-period'
       - '@family:forecast'
+      - '@family:same-again'
     fix: Remove "{match}". Describe the platform and its safeguards factually, with a plain warning that prices are volatile and you could lose all your money.
 
   # Note: neither SFC guideline names referral rewards. This rule rests on the general rule that an

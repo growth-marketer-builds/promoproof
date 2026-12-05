@@ -102,6 +102,7 @@ rules:
         investment adviser.
     patterns:
       - '@family:forecast'
+      - '@family:same-again'
     unless:
       - '\b(?:in\s+our\s+(?:view|opinion)|in\s+my\s+(?:view|opinion)|we\s+believe|we\s+think|our\s+view\s+is)\b'
     fix: >-
@@ -217,6 +218,8 @@ rules:
     plain: 'Model or hypothetical returns need extra disclosures.'
     check: performance-claims
     severity: high
+    # Unguarded: hypothetical figures need their conditions even beside "not actual results".
+    skipNegated: false
     explanation: >-
       Model portfolio, backtested, targeted and projected returns are hypothetical performance. An
       adviser may use them only if it has policies to make sure they are relevant to the likely
@@ -448,3 +451,29 @@ rules:
       - '\b(?:managed|earned|achieved)\s+at\s+(?:another|a\s+(?:different|previous|prior|former))\s+(?:firm|entity|adviser|advisor|company)\b'
       - '\bfrom\s+accounts\s+managed\s+at\b'
     fix: Say plainly that these results come from accounts managed at another firm, and show all similar accounts from that time.
+
+  - id: us-sec/benchmark-comparison
+    title: Results compared with an index or the market without a fair basis
+    plain: 'Show the key differences in any comparison.'
+    check: comparisons-rankings
+    severity: medium
+    explanation: >-
+      An adviser advertisement that says the strategy beat, crushed or outpaced an index or "the
+      market" must present it fairly: the same periods for both, returns after fees, and how the
+      index differs from the strategy. A boast with none of that is not fair and balanced, and the
+      adviser has to be able to back it up.
+    source:
+      citation: 17 CFR 275.206(4)-1(a)(2) and (a)(7)
+      url: https://www.ecfr.gov/current/title-17/chapter-II/part-275/section-275.206(4)-1
+      checked: '2026-12-05'
+      basis: >-
+        An advertisement may not include a material statement of fact that the adviser does not have
+        a reasonable basis for believing it will be able to substantiate upon demand by the
+        Commission, or include or exclude performance results, or present performance time periods,
+        in a manner that is not fair and balanced.
+    patterns:
+      - '(?<!\b(?:will|to|could|should|can|may|might|would)\s)\b(?:beat|beats|beating|beaten|outperform(?:s|ed|ing)?|outpac(?:e|es|ed|ing)|crush(?:es|ed|ing)?)\s+(?:the\s+)?(?:market|index|benchmark|S&P(?:\s*500)?)\b'
+      - '@family:benchmark-boast'
+    fix: >-
+      Next to "{match}", show the strategy's and the index's returns for the same periods, after
+      fees, and say how the index differs from the strategy. Keep the records that back it up.

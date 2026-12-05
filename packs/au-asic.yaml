@@ -42,6 +42,7 @@ rules:
       - '(?:\$0|\bzero|\bno)\s+(?:brokerage|account[- ]keeping\s+fees?|trading\s+fees?|commissions?)\b'
       - '(?<![-\w])free\s+(?:\$\s?\d[\d,]*\s+)?(?:bonus|cash|credit|shares?|stocks?|money|units)\b'
       - '@family:free-claim'
+      - '@family:free-to-join'
     unless:
       - '\b(?:other|some)\s+(?:fees|costs|charges)(?:\s+and\s+(?:fees|costs|charges))?\s+(?:may\s+|still\s+|will\s+)?apply\b'
       - '\b(?:brokerage|fees?|costs?|charges?)\b[^\n]{0,25}\b(?:applies|apply)\b'
@@ -319,6 +320,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
     requires:
       - '\bmay\s+not\s+(?:occur|happen|be\s+(?:achieved|met|reached)|eventuate)\b'
       - '\bforecasts?\s+(?:are|is)\s+not\s+(?:guaranteed|a\s+reliable)\b'
@@ -427,6 +429,8 @@ rules:
     plain: 'Put the key warnings in the ad itself.'
     check: prominence
     severity: medium
+    # Unguarded: it checks where the key terms sit, which a denial in front does not change.
+    skipNegated: false
     explanation: >-
       ASIC says a headline claim must not mislead on its own, a qualification must appear at the
       same time as the claim, and a link, QR code or later post cannot fix a misleading overall
@@ -455,6 +459,8 @@ rules:
     plain: 'Don''t lead with an "up to" rate most people won''t get.'
     check: prominence
     severity: low
+    # Unguarded: it checks an "up to" figure in a headline, which a denial in front does not change.
+    skipNegated: false
     headline: true
     explanation: >-
       ASIC says phrases such as "up to" or "from" should be approached with caution, because the ad

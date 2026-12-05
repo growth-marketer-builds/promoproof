@@ -25,6 +25,7 @@ cases:
     expect:
       - { rule: us-finra/exaggerated-claims, line: 1 }
       - { rule: us-finra/comparison-differences, line: 2 }
+      - { rule: us-sec/benchmark-comparison, line: 2 }
       - { rule: us-finra/predictions, line: 2 }
       - { rule: us-sec/benefits-without-risks, line: 2 }
       - { rule: us-sec/unsupported-forecast, line: 2 }

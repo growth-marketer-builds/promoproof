@@ -189,6 +189,17 @@ families:
       - '\?\s*$'
       - '\b(?:econom(?:y|ies)|GDP|inflation|unemployment|(?:interest|policy|bank|mortgage)\s+rates?|wages|population|demand|consumer\s+spending|house\s+prices)\s+(?:(?:is|are|was|were|has\s+been|have\s+been|remains?|looks?)\s+)?(?:\w+\s+)?(?:expected|set|tipped|forecast|projected|likely|due|poised|bound|heading|headed|will)\b'
 
+  # More of the same: "you can expect the same again in 2027", "next year looks every bit as good",
+  # "you can expect returns of 8% a year". Past results presented as what comes next.
+  same-again:
+    patterns:
+      - '\b(?:you|investors|clients|members|savers|holders|we|I)\s+(?:can|could|should|will|(?:''|’)ll)\s+(?:\w+\s+)?(?:expect|count\s+on|bank\s+on|rely\s+on|look\s+forward\s+to|anticipate)\s+(?:(?:much\s+)?more\s+of\s+the\s+same|the\s+same(?:\s+again)?|a\s+repeat|another\s+(?:\w+\s+)?(?:year|run|<<pct>>)|(?:a\s+)?similar\s+(?:returns?|results?|growth|gains?|year)|(?:annual\s+|yearly\s+|steady\s+)?(?:returns?|growth|gains?|income|yields?)\s+of\s+(?:around\s+|about\s+|at\s+least\s+)?<<pct>>|<<pct>>)'
+      - '\b(?:the\s+same|more\s+of\s+the\s+same|a\s+repeat(?:\s+performance)?|similar\s+(?:returns?|results?|gains?))\s+(?:again\s+)?(?:next\s+year|this\s+year|in\s+20\d\d|over\s+the\s+(?:next|coming)\s+(?:year|\w+\s+years))\b'
+      - '\b(?:next|the\s+coming|this\s+coming)\s+(?:year|quarter|12\s+months)\s+(?:looks|is\s+looking|will\s+be|should\s+be|promises\s+to\s+be|is\s+shaping\s+up\s+to\s+be)\s+(?:every\s+bit\s+as|just\s+as|at\s+least\s+as|even|as)\s+(?:good|strong|bright|profitable|rewarding|big|better|stronger|bigger)\b'
+    unless:
+      - '\?\s*$'
+      - '\bexpect\b[^.\n]{0,40}\b(?:to\s+)?(?:vary|fluctuate|fall|drop|go\s+down|be\s+(?:lower|volatile|bumpy)|lose|losses|ups\s+and\s+downs)\b'
+
   urgency:
     patterns:
       - '\bdoors?\s+(?:shut|shuts|close|closes|closing)\b'
@@ -384,6 +395,15 @@ families:
       - '\b(?:nobody|no\s+one|we\s+can(?:not|(?:''|’)?t)|we\s+don(?:''|’)?t)\s+(?:can\s+)?(?:promise|guarantee|say|claim)\b'
       - '\b(?:exchange\s+rate|FX|currency|conversion)\s+(?:margin|mark[- ]?up|fee|spread|charge)s?\b|\bmargin\s+of\b'
 
+  # An investment sold as free to join, open or start, when it has fees: "it is free to join",
+  # "invest for free". For markets whose rule says "free" must mean no charge at all (Australia).
+  free-to-join:
+    patterns:
+      - '(?<![-\w])(?:free|costs?\s+(?:you\s+)?nothing|no\s+cost)\s+to\s+(?:join|open|sign\s+up|start|get\s+started|enter|buy\s+in(?:to)?|invest|hold)\b'
+      - '\b(?:join|open\s+(?:an?\s+|your\s+)?(?:\w+\s+)?account|sign\s+up|start\s+investing|get\s+started|invest)\s+(?:(?:today|now|in\s+minutes)\s+)?(?:for\s+free|free\s+of\s+charge|at\s+no\s+cost|for\s+nothing)\b'
+    unless:
+      - '\b(?:fees?|costs?|charges?)\s+(?:may\s+|will\s+|still\s+)?apply\b'
+
   # No limits and any amount: "no transfer caps", "send any amount", "unlimited payments".
   no-limit-claim:
     patterns:
@@ -541,6 +561,16 @@ families:
       - '\b(?:don(?:''|’)?t|do\s+not)\s+(?:get|be)\s+(?:the\s+(?:one|last\s+one)\s+)?left\s+(?:behind|out)\b|\bdon(?:''|’)?t\s+be\s+the\s+(?:last|only)\s+(?:one|person)\b|\bwhile\s+(?:everyone|everybody|others|they)\s+(?:else\s+)?(?:is|are)\s+(?:cashing\s+in|getting\s+rich|making\s+(?:money|a\s+killing)|profiting|stacking)\b|\bare\s+you\s+in\s+yet\b'
     unless:
       - '\b(?:don(?:''|’)?t|do\s+not|never)\s+(?:believe|listen\s+to|trust|follow|fall\s+for|copy)\b|\b(?:ignore|beware|wary)\b|\bfollow(?:ing)?\s+the\s+crowd\s+(?:is|can\s+be)\b'
+
+  # Money or free credit for signing up: "sign up this week and get S$50 free credit to trade
+  # Bitcoin", "open an account and claim $20 in BTC", "S$50 free trading credit". On the products
+  # where any incentive to trade is the problem, joining is the trigger. The negation guard keeps
+  # "we offer no sign-up rewards or free credit" quiet.
+  signup-reward:
+    patterns:
+      - '\b(?:sign(?:s|ing)?[- ]?up|join(?:s|ing)?|register(?:s|ing)?|(?:open|create)(?:s|ing)?\s+(?:an?\s+|your\s+)?(?:\w+\s+)?account|download(?:s|ing)?\s+(?:the\s+|our\s+)?app|verify\s+your\s+(?:ID|identity|account))\b[^.!?\n]{0,60}?\b(?:get|gets|earn|receive|claim|grab|bag|score|unlock|enjoy|pocket|we(?:''|’)ll\s+(?:give|add|credit|send|drop)(?:\s+you)?)\s+(?:up\s+to\s+|an?\s+|an\s+extra\s+|a\s+free\s+)?(?:<<money>>(?:\s*(?:in\s+|of\s+|worth\s+of\s+)?(?:(?:free|bonus|welcome|sign[- ]?up|extra)\s+)*(?:trading\s+)?(?:credits?|cash|money|balance|crypto|bitcoin|BTC|ETH|USDT|USDC|coins?|tokens?|shares?)\b)?|free\s+(?:trading\s+)?(?:credits?|cash|money|crypto|coins?|tokens?|trades?|shares?|bitcoin|BTC|ETH|USDT|USDC)\b)(?:\s+(?:to|for)\s+(?:trade|trading|buy|buying|invest|investing|spend)\b)?'
+      - '<<money>>\s+(?:in\s+|of\s+|worth\s+of\s+)?(?:free|bonus|welcome|sign[- ]?up)\s+(?:trading\s+)?(?:credits?|cash|money|balance)\b'
+      - '(?<![-\w])free\s+(?:trading\s+)?credits?\s+(?:to|for)\s+(?:trade|trading|buy|buying|invest|investing|spend|use)\b'
 
   # Money for putting money in: "£100 bonus when you invest £1,000", "deposit $500 and we'll add $50".
   # On the products where any incentive to invest is the problem, the bonus is the reason to buy.

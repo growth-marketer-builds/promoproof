@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "engine": "rules only",
   "documents": 106,
   "packs": {
@@ -100,9 +100,9 @@
       "cleanWithHigh": 0
     },
     "us-sec": {
-      "planted": 11,
-      "caught": 11,
-      "findings": 11,
+      "planted": 13,
+      "caught": 13,
+      "findings": 13,
       "falseAlarms": 0,
       "cleanDocs": 18,
       "cleanWithHigh": 0

@@ -363,6 +363,8 @@ rules:
     plain: 'Say the rate is yearly and what it takes to earn it.'
     check: missing-disclosure
     severity: medium
+    # Unguarded: it checks how a rate is stated, which a denial in front does not change.
+    skipNegated: false
     products: [savings]
     explanation: >-
       A headline such as "earn up to 5%" with no "a year", no balance cap and no conditions lets

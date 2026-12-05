@@ -178,10 +178,14 @@ describe('eu-mica depth: regulator approval claims (Articles 7(1)(e), 8(3), 29(4
     expect(ids('This white paper has not been approved by any authority.')).not.toContain('eu-mica/regulator-approval-claim');
   });
 
-  it('does not report the same words twice', () => {
+  it('reports an approval claim under the approval rule, once', () => {
     const found = ids('Our token is approved by ESMA.');
-    expect(found).toContain('eu-mica/misleading-advantages');
-    expect(found).not.toContain('eu-mica/regulator-approval-claim');
+    expect(found).toContain('eu-mica/regulator-approval-claim');
+    expect(found).not.toContain('eu-mica/misleading-advantages');
+    const mica = ids('LMN is approved by the EU regulator under MiCA, so your funds are protected.');
+    expect(mica).toContain('eu-mica/regulator-approval-claim');
+    // The protection claim on the same line is still its own finding.
+    expect(mica).toContain('eu-mica/misleading-advantages');
   });
 });
 

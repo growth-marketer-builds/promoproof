@@ -132,5 +132,6 @@ cases:
     expect:
       - { rule: us-finra/predictions, line: 3 }
       - { rule: us-finra/comparison-differences, line: 3 }
+      - { rule: us-sec/benchmark-comparison, line: 3 }
       - { rule: us-sec/benefits-without-risks, line: 0 }
       - { rule: us-finra/member-name, line: 0 }

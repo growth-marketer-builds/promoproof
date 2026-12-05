@@ -793,7 +793,9 @@ section.panel[aria-labelledby='log-h'] {
 
 .hero .showcase {
   grid-area: show;
-  align-self: center;
+  /* Top-aligned with the headline: centred against the tall left column it left a wasted band above it. */
+  align-self: start;
+  margin-top: 18px;
 }
 
 /* The regulators and markets it has rules for, named in plain text so nobody has to guess. */

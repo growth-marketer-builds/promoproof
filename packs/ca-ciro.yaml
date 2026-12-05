@@ -159,6 +159,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
     unless:
       - '\b(?:we\s+(?:believe|think)|I\s+(?:believe|think)|in\s+(?:our|my)\s+(?:opinion|view)|our\s+(?:forecast|view|outlook)|forecasts?\s+(?:is|are)|forecast\s*:|opinion)\b'
     fix: Label "{match}" plainly as your opinion or forecast, for example "In our opinion", and say what it is based on.
@@ -980,6 +981,7 @@ rules:
       - '\b(?:offer|bonus|promo(?:tion)?)\s+(?:ends|expires)\s+(?:tonight|today|soon|at\s+midnight|in\s+\d+\s+(?:hours|days))\b'
       - '@family:referral-reward'
       - '@family:invest-bonus'
+      - '@family:signup-reward'
     fix: Remove "{match}". Let people decide to trade in their own time, without a reward for trading more or faster.
 
   - id: ca-ciro/stablecoin-statement
@@ -1048,6 +1050,8 @@ rules:
     plain: 'Say exactly what interest you have, not that you may have one.'
     check: testimonials-endorsements
     severity: medium
+    # Unguarded: the match is the vague hedge itself, which a denial in front does not undo.
+    skipNegated: false
     explanation: >-
       CSA and CIRO staff say a general statement such as "I may have a financial interest in some of
       the securities that I mention" is not enough. The disclosure must name the security, the kind

@@ -20,8 +20,6 @@ const KINDS = [
   'legend-channel-mismatch', 'consumer-language',
 ];
 const SEVERITIES = ['high', 'medium', 'low'];
-// Checks whose pattern rules read the negation guard by default.
-const GUARDED_CHECKS = ['promissory-language', 'forward-looking', 'tax-guaranteed-income'];
 const CONTENT_TYPES = [
   'social-post', 'influencer-post', 'email', 'app-message', 'ad', 'landing-page', 'blog',
   'press-release', 'video-script', 'event', 'deck', 'faq',
@@ -152,9 +150,12 @@ for (const file of readdirSync(packDir).filter((f) => f.endsWith('.yaml')).sort(
     if ((kind === 'requires' || kind === 'placement') && !rule.requires?.length) fail(at, `a ${kind} rule needs requires`);
     if (kind === 'placement' && !rule.placement) fail(at, 'a placement rule needs placement');
 
-    // Promises, guarantees and forecasts are read with the negation guard unless a rule opts out with
-    // skipNegated: false, for the few where a denial still breaks the rule ("we don't charge fees").
-    if (kind === 'pattern' && rule.skipNegated === undefined && GUARDED_CHECKS.includes(rule.check)) rule.skipNegated = true;
+    // Every pattern rule reads the negation guard: a promise, incentive, comparison, approval or
+    // "free" claim that the copy denies ("we do not offer a welcome bonus") is not made. A rule opts
+    // out with skipNegated: false only when a denial cannot reverse its match: the match is itself a
+    // denial or a warning ("not an ad", "no fees ever", "don't invest unless..."), or the rule checks
+    // how a figure is written or where its terms sit. Each opt-out says why next to it.
+    if (kind === 'pattern' && rule.skipNegated === undefined) rule.skipNegated = true;
     if (rule.skipNegated === false) delete rule.skipNegated;
     rule.pack = pack.id;
     rule.regulator = pack.regulator;

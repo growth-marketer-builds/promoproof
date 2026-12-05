@@ -473,6 +473,7 @@ rules:
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '\b20[2-9]\d\s+(?:belongs\s+to|is\s+the\s+year\s+(?:of|for))\b'
       - '@family:forecast'
+      - '@family:same-again'
     requires:
       - 'forecasts?\s+(?:are|is)\s+not\s+a\s+reliable\s+indicator'
     fix: >-
@@ -536,6 +537,8 @@ rules:
     plain: 'Use the FCA''s crypto warning exactly as written.'
     check: missing-disclosure
     severity: high
+    # Unguarded: the match is the risk warning, which is written as denials.
+    skipNegated: false
     explanation: >-
       The crypto risk warning is prescribed. Changing the wording, for example "you may lose money"
       or "unlikely to be protected", means the prescribed warning is not there.
@@ -569,6 +572,8 @@ rules:
     plain: 'Use the exact words of the FCA''s crypto warning.'
     check: missing-disclosure
     severity: medium
+    # Unguarded: the match is the risk warning, which opens with "Don't invest unless".
+    skipNegated: false
     explanation: >-
       The copy has a line close to the FCA's crypto risk warning, such as "Don't put money in crypto
       unless you're prepared to lose it all" or "Do not invest unless you are prepared to lose all
@@ -750,6 +755,7 @@ rules:
       - '\byou\s+(?:both|each)\s+(?:get|earn|receive|bag|grab|pocket|score|win)\b|\bboth\s+of\s+you\s+(?:get|earn|receive)\b|\b(?:refer|invite|bring)\s+(?:a\s+|your\s+|one\s+|two\s+|three\s+|\d+\s+)?(?:mates?|friends?|pals?|buddies|family(?:\s+members?)?|someone)\b[^.!?\n]{0,60}?\b(?:get|earn|receive|bag|grab|pocket|score|win|bonus|reward)\w*|\bfor\s+(?:every|each)\s+(?:\w+\s+)?(?:friend|mate|pal|person|buddy|referral)\s+(?:you\s+)?(?:refer|invite|bring)\w*\b|\b(?:every|each)\s+(?:friend|mate|pal)\s+(?:who|that)\s+(?:signs?\s+up|joins?|registers?|trades?)\b|\breferral\s+(?:codes?|links?|bonus(?:es)?|rewards?|scheme|programmes?|programs?)\b'
       - '@family:referral-reward'
       - '@family:invest-bonus'
+      - '@family:signup-reward'
     fix: >-
       Remove the incentive "{match}". If it relates only to transferring an existing holding from
       another provider, check the narrow exception in COBS 4.12A.7R(4) with your compliance team.

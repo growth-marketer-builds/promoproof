@@ -5,7 +5,7 @@ import type { Audience, Channel, CheckSettings, ContentType, Finding, Product, R
 import { addApproval, formatWhen, LOG_LIMITS, logToCsv, nextStage, normalise, sha256, STAGES, verifyLog } from '../../src/core/approval.js';
 import type { ApprovalEntry, Decision, Stage } from '../../src/core/approval.js';
 import { SAMPLES } from './samples.js';
-import { SECOND_READ_PROVIDERS, secondRead } from '../../src/core/second-read.js';
+import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, secondRead } from '../../src/core/second-read.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
 import type { TextImage } from '../../src/export/approval-pdf.js';
 import { ACCEPT, looksLikeHtml, parseFile, parseHtml, ReadError } from './parse.js';
@@ -2479,7 +2479,10 @@ function work(): Work {
 function keepWork() {
   if (restoring) return;
   try {
-    sessionStorage.setItem('fairpromo:work', JSON.stringify(work()));
+    // The AI second read's findings are kept with the copy for this tab, so a reload does not lose
+    // what the user paid for. They are left out of the sign-off file, which holds only work().
+    const aiNow = ai && ai.docId === state.docId ? { ai } : {};
+    sessionStorage.setItem('fairpromo:work', JSON.stringify({ ...work(), ...aiNow }));
   } catch {
     // Private windows can block storage. The page still works; it just forgets on reload.
   }
@@ -2503,8 +2506,13 @@ function applyWork(w: Partial<Work>): boolean {
 function restoreWork(): boolean {
   try {
     const raw = sessionStorage.getItem('fairpromo:work');
-    const w = raw ? (JSON.parse(raw) as Partial<Work>) : null;
+    const w = raw ? (JSON.parse(raw) as Partial<Work> & { ai?: typeof ai }) : null;
     if (!w || !applyWork(w)) return false;
+    if (w.ai && w.ai.docId === state.docId && Array.isArray(w.ai.findings) && w.ai.findings.length) {
+      ai = { docId: w.ai.docId, findings: w.ai.findings, provider: String(w.ai.provider ?? '') };
+      const n = ai.findings.length;
+      $('ai-status').textContent = `Kept from before the page reloaded: the AI second read found ${plural(n, 'more thing', 'more things')} to check, marked AI read. Run it again after you change the copy.`;
+    }
     goTo(Math.max(1, Math.min(state.reached, Number(w.step) || 1)), false, false);
     // Rebuild the step history, so Back after a reload goes to the step before, not off the site.
     history.replaceState({ step: 1 }, '');
@@ -2609,7 +2617,7 @@ function setupSecondRead() {
       return;
     }
     run.disabled = true;
-    status.textContent = 'Reading your copy. This can take up to a minute.';
+    status.textContent = 'Reading your copy. This can take a minute or two.';
     const provider = sel.value as SecondReadProvider['id'];
     try {
       const base = runCheck(state.text);
@@ -2622,7 +2630,9 @@ function setupSecondRead() {
     } catch (e) {
       const msg = (e as Error).message;
       // Plain words for the usual failures, the raw detail only when it is something else.
-      status.textContent = /\b404\b|not[_\s-]?found|does not exist|unknown model/i.test(msg)
+      status.textContent = msg === TOOK_TOO_LONG
+        ? 'The AI second read took too long, so it was stopped after two minutes. Your rule results are still here. Try again, or try a shorter piece of copy.'
+        : /\b404\b|not[_\s-]?found|does not exist|unknown model/i.test(msg)
         ? `The AI second read did not run: ${SECOND_READ_PROVIDERS.find((p) => p.id === provider)?.label ?? 'that company'} did not recognise the model name "${model.value.trim()}". Check the Model box.`
         : /\b401\b|\b403\b|api[- _]?key|authentication|unauthori[sz]ed|permission/i.test(msg)
         ? 'The AI second read did not run: the key was not accepted. Check that you copied the whole key, and that it belongs to the company picked above.'

@@ -83,7 +83,7 @@ rules:
       - '\bpassive\s+income\s+for\s+life\b|\bnever\s+(?:have\s+to\s+)?worry\s+about\s+money\s+again\b'
       - '\b\d+(?:\.\d+)?\s*x\s+(?:at|on|after)\s+(?:listing|launch)\b'
       - '\b(?:only\s+(?:ever\s+)?|always\s+)(?:go(?:es)?\s+up|rises?|increases?)\b|\b(?:can|will)\s+only\s+go\s+up\b'
-      - '\b(?:approved|endorsed|backed|guaranteed)\s+by\s+(?:the\s+)?(?:EU|European\s+(?:Union|Commission)|ESMA|EBA|ECB|BaFin|AMF|CONSOB|CNMV|AFM|regulators?)\b'
+      - '\bguaranteed\s+by\s+(?:the\s+)?(?:EU|European\s+(?:Union|Commission)|ESMA|EBA|ECB|BaFin|AMF|CONSOB|CNMV|AFM|regulators?)\b'
       - '\b(?:MiCA|regulated|licensed|authori[sz]ed)\b[^.\n]{0,30}\bso\s+your\s+(?:crypto|money|funds|assets|coins|tokens)\s+(?:is|are)\s+(?:protected|safe|secure)\b'
       - '\bnever\s+(?:had\s+a\s+|made\s+a\s+|posted\s+a\s+)?(?:losing|down|negative|red)\s+(?:day|week|month|quarter|year)\b'
       - '\bnever\s+lost\s+(?:money|a\s+(?:penny|cent))\b'
@@ -109,6 +109,7 @@ rules:
       - '\brock[- ]solid\b(?!\s+(?:customer\s+)?(?:support|service|app|uptime|team|tech(?:nology)?|security|encryption|infrastructure|platform))|\bbullet[- ]?proof\s+(?:investment|returns?|income|portfolio|fund|strategy)\b|\bsafe\s+and\s+sound\b'
       - '\bnext\s+leg\s+up\b|\b(?:going|headed|heading)\s+parabolic\b|\b(?:is|are)\s+set\s+to\s+(?:moon|explode|soar|rocket)\b|\b(?:will|is\s+set\s+to|is\s+going\s+to|should)\s+(?:hit|reach|smash|break|top|pass|cross|clear)\s+(?:the\s+)?(?:[$£€]\s?\d[\d,.]*\s?k?|\d[\d,.]*\s?(?:k|%))(?!\w)'
       - '@family:forecast'
+      - '@family:same-again'
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:ease'
@@ -152,12 +153,12 @@ rules:
       - '\b(?:token|coin|stablecoin|white\s*paper|offer(?:ing)?|project)\s+(?:is|has\s+been|was)\s+(?:officially\s+|fully\s+)?(?:approved|endorsed|certified)\s+(?:under|by|in\s+line\s+with)\s+MiCA\b'
       - '\b(?:regulators?|authorit(?:y|ies)|supervisors?|ESMA|BaFin|AMF|CONSOB|CNMV|AFM|the\s+EU)\b[^.\n]{0,60}\b(?:blessing|seal\s+of\s+approval|green\s+light|thumbs[- ]up|signed\s+off|sign[- ]off|blessed|rubber[- ]stamped)\b'
       - '\b(?:approved|endorsed|vetted|checked|reviewed|cleared|certified)\s+by\s+(?:the\s+)?(?:financial|national|competent|supervisory|market)\s+(?:authority|regulator|supervisor)\b'
+      # "Approved by the EU regulator under MiCA", "endorsed by ESMA", "backed by the European Commission".
+      - '\b(?:approved|endorsed|backed|vetted|cleared|certified)\s+by\s+(?:the\s+)?(?:EU|European\s+(?:Union|Commission)|ESMA|EBA|ECB|BaFin|AMF|CONSOB|CNMV|AFM|regulators?)(?:\s+(?:regulators?|authorit(?:y|ies)|supervisors?))?(?:\s+(?:under|in\s+line\s+with)\s+MiCA)?\b'
     unless:
       - '\bnot\s+(?:been\s+)?(?:reviewed\s+or\s+)?(?:approved|endorsed|backed|certified|vetted)\b'
       - '\bhas\s+not\s+been\s+reviewed\b'
       - "\\b(?:isn|aren|wasn|hasn)(?:'|’)?t\\s+(?:been\\s+)?(?:approved|endorsed|certified)\\b"
-      # Already reported by eu-mica/misleading-advantages on the same line.
-      - '\b(?:approved|endorsed|backed|guaranteed)\s+by\s+(?:the\s+)?(?:EU|European\s+(?:Union|Commission)|ESMA|EBA|ECB|BaFin|AMF|CONSOB|CNMV|AFM|regulators?)\b'
     fix: >-
       Remove "{match}". You can say which authority authorised the firm, if that is true, but not
       that a regulator approved the token, the white paper or the advert.
@@ -399,14 +400,99 @@ rules:
       - '\b(?:token|coin)\s+(?:is\s+)?(?:now\s+)?live\b'
       - '\be-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?\b'
       - '\basset-referenced\s+tokens?\b'
+    # Fires only when both are missing. When one is there, the rules below name the one that is not.
     requires:
-      # Any few words may sit between: "the white paper for Vantro Coin is published at ...".
-      - 'white[\s-]*paper\b[^.\n]{0,80}?\b(?:published|available|can\s+be\s+(?:found|read|downloaded)|(?:read|download|find)\s+it)\b'
-      - '\b(?:read|download|see|find|view)\s+(?:the\s+|our\s+)?(?:\w+\s+){0,3}?white[\s-]*paper\s+(?:at|on|here)\b'
+      - 'white[\s-]*paper\b(?:[^.\n]|\.(?=\S)){0,80}?\b(?:published|available|can\s+be\s+(?:found|read|downloaded)|(?:read|download|find)\s+it)\b'
+      - '\b(?:read|download|see|find|view|get)\s+(?:the\s+|our\s+)?(?:[\w-]+\s+){0,3}?white[\s-]*paper\s+(?:at|on|here|via)\b'
+      - 'white[\s-]*paper\s*(?::|at|on|via)\s*(?:https?://|www\.|[\w-]+(?:\.[\w-]+)+/)'
+      # A phone number and an email address.
+      - '^(?=[\s\S]*?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+)(?=[\s\S]*?(?:\+\s?\d[\d\s().-]{6,}\d|\b(?:tel(?:ephone)?|phone|call(?:\s+us)?(?:\s+on)?|ring(?:\s+us)?(?:\s+on)?)\b\.?:?\s*\(?\d[\d\s().-]{5,}\d))'
     fix: >-
       Say that the crypto-asset white paper has been published, and add the website address, a phone
       number and an email address for the person responsible.
     insert: 'A crypto-asset white paper has been published at [website]. Contact: [phone number], [email address].'
+
+  - id: eu-mica/white-paper-link
+    title: Token offer or listing that does not say where the white paper is
+    plain: 'Say the white paper is published, and where.'
+    check: missing-disclosure
+    severity: medium
+    kind: requires
+    explanation: >-
+      Marketing for a token offer or listing, or for an e-money or asset-referenced token, must say plainly that a crypto-asset white paper has been published, and give the website of the
+      offeror, issuer, person seeking admission or trading platform, with a phone number and an email
+      address to contact them.
+    source:
+      citation: Regulation (EU) 2023/1114 (MiCA), Article 7(1)(d), Article 29(1)(d) and Article 53(1)(d)
+      url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R1114
+      checked: '2026-12-04'
+      basis: >-
+        The marketing communications clearly state that a crypto-asset white paper has been
+        published and clearly indicate the address of the website of the offeror, the person seeking
+        admission to trading, or the operator of the trading platform for the crypto-asset
+        concerned, as well as a telephone number and an email address to contact that person.
+    when:
+      - '\b(?:token\s+sale|pre-?sale|ICO|IEO|initial\s+(?:coin|exchange)\s+offering|public\s+(?:offer|sale)|airdrop)\b'
+      - '\b(?:now\s+)?(?:listed|listing)\s+(?:on|at)\b'
+      - '\blaunch(?:es|ed|ing)?\s+(?:of\s+)?(?:our|the|its|their)\s+(?:very\s+)?(?:(?:own|new|native|first)\s+)*(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?:token|coin)\b'
+      # A firm's own token: "our own NVL token", "our new token", "token launch", "$NVL is live", "introducing the NVL coin".
+      - '\b(?:our|its|their)\s+(?:very\s+)?(?:own|new|native|first|official)\s+(?:(?:governance|utility|community|platform|reward|loyalty|ecosystem)\s+)?(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)(?:tokens?|coins?)\b(?!\s+(?:swaps?|converter|tracker|lists?|listings|prices?|charts?|search|picker|wallets?|portfolios?|alerts?|feature|section|page))'
+      - '\btoken\s+(?:launch(?:es)?|generation\s+event|offering|drop|presale|listing)\b|\bTGE\b|\bIDO\b|\bfair\s+launch\b|\blaunchpad\b'
+      - '(?:^|[\s(])\$[A-Z][A-Z0-9]{1,9}\s+(?:token\s+)?(?:is\s+)?(?:now\s+)?(?:live|launch(?:es|ing|ed)?|listed|trading|available)\b'
+      - '\b(?:introducing|meet|say\s+hello\s+to|announcing|unveiling|launching|presenting)\s+(?:the\s+|our\s+)?(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)(?:token|coin)\b(?!\s+(?:swaps?|converter|tracker|lists?|prices?|charts?|search|wallets?|feature|section|page))'
+      - '\b(?:token|coin)\s+(?:is\s+)?(?:now\s+)?live\b'
+      - '\be-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?\b'
+      - '\basset-referenced\s+tokens?\b'
+    # Contact details are there, so only the white paper line is missing.
+    alsoWhen:
+      - '^(?=[\s\S]*?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+)(?=[\s\S]*?(?:\+\s?\d[\d\s().-]{6,}\d|\b(?:tel(?:ephone)?|phone|call(?:\s+us)?(?:\s+on)?|ring(?:\s+us)?(?:\s+on)?)\b\.?:?\s*\(?\d[\d\s().-]{5,}\d))'
+    requires:
+      - 'white[\s-]*paper\b(?:[^.\n]|\.(?=\S)){0,80}?\b(?:published|available|can\s+be\s+(?:found|read|downloaded)|(?:read|download|find)\s+it)\b'
+      - '\b(?:read|download|see|find|view|get)\s+(?:the\s+|our\s+)?(?:[\w-]+\s+){0,3}?white[\s-]*paper\s+(?:at|on|here|via)\b'
+      - 'white[\s-]*paper\s*(?::|at|on|via)\s*(?:https?://|www\.|[\w-]+(?:\.[\w-]+)+/)'
+    fix: Say that the crypto-asset white paper has been published, and add the website address where it can be read.
+    insert: 'A crypto-asset white paper has been published at [website].'
+
+  - id: eu-mica/white-paper-contact
+    title: Token offer or listing without a contact phone number or email address
+    plain: 'Add a phone number and an email address to contact you.'
+    check: missing-disclosure
+    severity: medium
+    kind: requires
+    explanation: >-
+      Marketing for a token offer or listing, or for an e-money or asset-referenced token, must say plainly that a crypto-asset white paper has been published, and give the website of the
+      offeror, issuer, person seeking admission or trading platform, with a phone number and an email
+      address to contact them.
+    source:
+      citation: Regulation (EU) 2023/1114 (MiCA), Article 7(1)(d), Article 29(1)(d) and Article 53(1)(d)
+      url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R1114
+      checked: '2026-12-04'
+      basis: >-
+        The marketing communications clearly state that a crypto-asset white paper has been
+        published and clearly indicate the address of the website of the offeror, the person seeking
+        admission to trading, or the operator of the trading platform for the crypto-asset
+        concerned, as well as a telephone number and an email address to contact that person.
+    when:
+      - '\b(?:token\s+sale|pre-?sale|ICO|IEO|initial\s+(?:coin|exchange)\s+offering|public\s+(?:offer|sale)|airdrop)\b'
+      - '\b(?:now\s+)?(?:listed|listing)\s+(?:on|at)\b'
+      - '\blaunch(?:es|ed|ing)?\s+(?:of\s+)?(?:our|the|its|their)\s+(?:very\s+)?(?:(?:own|new|native|first)\s+)*(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?:token|coin)\b'
+      # A firm's own token: "our own NVL token", "our new token", "token launch", "$NVL is live", "introducing the NVL coin".
+      - '\b(?:our|its|their)\s+(?:very\s+)?(?:own|new|native|first|official)\s+(?:(?:governance|utility|community|platform|reward|loyalty|ecosystem)\s+)?(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)(?:tokens?|coins?)\b(?!\s+(?:swaps?|converter|tracker|lists?|listings|prices?|charts?|search|picker|wallets?|portfolios?|alerts?|feature|section|page))'
+      - '\btoken\s+(?:launch(?:es)?|generation\s+event|offering|drop|presale|listing)\b|\bTGE\b|\bIDO\b|\bfair\s+launch\b|\blaunchpad\b'
+      - '(?:^|[\s(])\$[A-Z][A-Z0-9]{1,9}\s+(?:token\s+)?(?:is\s+)?(?:now\s+)?(?:live|launch(?:es|ing|ed)?|listed|trading|available)\b'
+      - '\b(?:introducing|meet|say\s+hello\s+to|announcing|unveiling|launching|presenting)\s+(?:the\s+|our\s+)?(?:\$?[A-Z][A-Z0-9]{1,9}\s+)?(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)(?:token|coin)\b(?!\s+(?:swaps?|converter|tracker|lists?|prices?|charts?|search|wallets?|feature|section|page))'
+      - '\b(?:token|coin)\s+(?:is\s+)?(?:now\s+)?live\b'
+      - '\be-money\s+(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?\b'
+      - '\basset-referenced\s+tokens?\b'
+    # The white paper line is there, so only the phone number or email address is missing.
+    alsoWhen:
+      - 'white[\s-]*paper\b(?:[^.\n]|\.(?=\S)){0,80}?\b(?:published|available|can\s+be\s+(?:found|read|downloaded)|(?:read|download|find)\s+it)\b'
+      - '\b(?:read|download|see|find|view|get)\s+(?:the\s+|our\s+)?(?:[\w-]+\s+){0,3}?white[\s-]*paper\s+(?:at|on|here|via)\b'
+      - 'white[\s-]*paper\s*(?::|at|on|via)\s*(?:https?://|www\.|[\w-]+(?:\.[\w-]+)+/)'
+    requires:
+      - '^(?=[\s\S]*?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+)(?=[\s\S]*?(?:\+\s?\d[\d\s().-]{6,}\d|\b(?:tel(?:ephone)?|phone|call(?:\s+us)?(?:\s+on)?|ring(?:\s+us)?(?:\s+on)?)\b\.?:?\s*\(?\d[\d\s().-]{5,}\d))'
+    fix: Add a phone number and an email address for the offeror, the person seeking admission to trading or the trading platform, next to the white paper line.
+    insert: 'Contact: [phone number], [email address].'
 
   - id: eu-mica/marketing-before-white-paper
     title: Token marketing before the white paper is published
@@ -676,6 +762,8 @@ rules:
     plain: 'Keep all key details in the white paper, not elsewhere.'
     check: missing-disclosure
     severity: high
+    # Unguarded: pointing away from the white paper is often worded with "not", and a denial does not undo it.
+    skipNegated: false
     explanation: >-
       Token marketing must be consistent with the crypto-asset white paper. Promising features that
       are "not in the white paper", or sending readers to a chat group for the real details, means
@@ -750,6 +838,8 @@ rules:
     plain: 'Don''t say a paid post is not an ad.'
     check: testimonials-endorsements
     severity: high
+    # Unguarded: the breach is itself a denial ("not an ad"), so a denial in front only repeats it.
+    skipNegated: false
     explanation: >-
       Readers must be able to tell at once that crypto-asset marketing is marketing. Saying "not an ad" or "not
       sponsored", or dropping the sponsor label, hides it.

@@ -140,10 +140,20 @@ export function secondReadFindings(items: SecondReadItem[], text: string, report
 
 const DECLINED = 'The model declined to read this copy.';
 const CUT_OFF = 'The AI reply was cut off before it finished. Try a shorter piece of copy.';
+/** How long one second read may take before it is stopped, so a reply that never comes never leaves the button stuck. */
+export const SECOND_READ_TIMEOUT_MS = 120000;
+/** The error a second read ends with when the AI company takes longer than that to answer. */
+export const TOOK_TOO_LONG = 'The AI took too long to answer, so the second read was stopped.';
+/** Whether an error is a request that ran out of time: a fetch stopped by its signal, or the Anthropic client's own timeout. */
+function isTimeout(e: unknown): boolean {
+  const name = (e as { name?: string } | null)?.name ?? '';
+  const message = (e as { message?: string } | null)?.message ?? '';
+  return /^(?:TimeoutError|AbortError|APIConnectionTimeoutError)$/.test(name) || /\btimed?\s?out\b|\btimeout\b/i.test(message);
+}
 
 async function askAnthropic(key: string, model: string, system: string, user: string): Promise<string> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: typeof window !== 'undefined' });
+  const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: typeof window !== 'undefined', timeout: SECOND_READ_TIMEOUT_MS, maxRetries: 1 });
   // Newer Claude models think before they answer and that thinking counts toward max_tokens, so the
   // limit leaves room for both and the list of problems is never cut off halfway.
   const res = await client.messages.create({
@@ -168,6 +178,7 @@ async function askOpenAI(key: string, model: string, system: string, user: strin
       input: user,
       text: { format: { type: 'json_schema', name: 'second_read', schema: SECOND_READ_SCHEMA, strict: true } },
     }),
+    signal: AbortSignal.timeout(SECOND_READ_TIMEOUT_MS),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.message ?? `OpenAI returned ${res.status}.`);
@@ -194,6 +205,7 @@ async function askGoogle(key: string, model: string, system: string, user: strin
       contents: [{ role: 'user', parts: [{ text: user }] }],
       generationConfig: { responseMimeType: 'application/json' },
     }),
+    signal: AbortSignal.timeout(SECOND_READ_TIMEOUT_MS),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error?.message ?? `Google returned ${res.status}.`);
@@ -216,7 +228,12 @@ export async function secondRead(
 ): Promise<Finding[]> {
   const { system, user } = secondReadPrompt(text, report, packs);
   const ask = provider === 'anthropic' ? askAnthropic : provider === 'openai' ? askOpenAI : askGoogle;
-  const raw = await ask(key.trim(), model.trim(), system, user);
+  let raw: string;
+  try {
+    raw = await ask(key.trim(), model.trim(), system, user);
+  } catch (e) {
+    throw isTimeout(e) ? new Error(TOOK_TOO_LONG) : e;
+  }
   const label = SECOND_READ_PROVIDERS.find((p) => p.id === provider)?.label ?? provider;
   return secondReadFindings(parseSecondRead(raw), text, report, packs, label);
 }

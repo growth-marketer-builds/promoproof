@@ -31,14 +31,14 @@ measure accuracy on new wording.
 
 ## Current results, 4 December 2026
 
-### Market sets, after tuning
+### Market sets: caught on the tuning set
 
-| Market | Rules | Documents | Planted problems | Caught after tuning | Clean ads with a must-fix or should-fix flag, after tuning |
+| Market | Rules | Documents in the tuning set | Planted in the tuning set | Caught on the tuning set | Clean tuning ads with a must-fix or should-fix flag |
 | --- | --- | --- | --- | --- | --- |
 | UK investments and crypto (FCA) | 36 | 20 | 35 | 35 | 0 of 5 |
 | UK and US credit, four sets | 19 UK, 6 US | 76 | 140 | 140 | 0 of 23 |
-| US investments and crypto (SEC, FINRA) | 25 | 20 | 37 | 37 | 0 of 6 |
-| EU crypto (MiCA) | 26 | 20 | 37 | 37 | 0 of 6 |
+| US investments and crypto (SEC, FINRA) | 26 | 20 | 37 | 37 | 0 of 6 |
+| EU crypto (MiCA) | 28 | 20 | 37 | 37 | 0 of 6 |
 | UAE (VARA, DFSA, FSRA) | 28 | 20 | 36 | 36 | 0 of 6 |
 | Singapore (MAS) | 21 | 20 | 35 | 35 | 0 of 6 |
 | Hong Kong (SFC) | 23 | 20 | 36 | 36 | 0 of 6 |
@@ -49,25 +49,28 @@ measure accuracy on new wording.
 Low "check" flags can still appear on clean ads. They are reminders, such as a reminder to confirm a
 licence statement, not findings.
 
-### Persona set and clean lines, after tuning
+### Persona set and clean lines: caught on the tuning set
 
-106 documents, `npm run bench`. A false alarm is any flag that is not in the answer key, at any level.
+106 documents the rules were tuned on, `npm run bench`. A flag not in the answer key counts at any level.
 
-| Pack | Planted problems | Caught | Catch rate | Findings | False alarms | False alarm rate | Clean docs with a high flag |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| ai-and-advertising-claims | 5 | 5 | 100.0% | 5 | 0 | 0.0% | 0 of 62 |
-| au-asic | 6 | 6 | 100.0% | 6 | 0 | 0.0% | 0 of 10 |
-| ca-ciro | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| eu-mica | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 4 |
-| hk-sfc | 5 | 5 | 100.0% | 5 | 0 | 0.0% | 0 of 1 |
-| saudi-cma | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| sg-mas | 7 | 7 | 100.0% | 7 | 0 | 0.0% | 0 of 2 |
-| uae | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 1 |
-| uk-fca | 52 | 52 | 100.0% | 52 | 0 | 0.0% | 0 of 24 |
-| uk-fca-credit | 8 | 8 | 100.0% | 8 | 0 | 0.0% | 0 of 24 |
-| us-credit | 4 | 4 | 100.0% | 4 | 0 | 0.0% | 0 of 18 |
-| us-finra | 31 | 31 | 100.0% | 31 | 0 | 0.0% | 0 of 18 |
-| us-sec | 11 | 11 | 100.0% | 11 | 0 | 0.0% | 0 of 18 |
+| Pack | Planted in the tuning set | Caught on the tuning set | Findings on the tuning set | Flags not in the answer key | Clean tuning docs with a must-fix flag |
+| --- | --- | --- | --- | --- | --- |
+| ai-and-advertising-claims | 5 | 5 | 5 | 0 | 0 of 62 |
+| au-asic | 6 | 6 | 6 | 0 | 0 of 10 |
+| ca-ciro | 8 | 8 | 8 | 0 | 0 of 1 |
+| eu-mica | 8 | 8 | 8 | 0 | 0 of 4 |
+| hk-sfc | 5 | 5 | 5 | 0 | 0 of 1 |
+| saudi-cma | 8 | 8 | 8 | 0 | 0 of 1 |
+| sg-mas | 7 | 7 | 7 | 0 | 0 of 2 |
+| uae | 8 | 8 | 8 | 0 | 0 of 1 |
+| uk-fca | 52 | 52 | 52 | 0 | 0 of 24 |
+| uk-fca-credit | 8 | 8 | 8 | 0 | 0 of 24 |
+| us-credit | 4 | 4 | 4 | 0 | 0 of 18 |
+| us-finra | 31 | 31 | 31 | 0 | 0 of 18 |
+| us-sec | 13 | 13 | 13 | 0 | 0 of 18 |
+
+These are counts, not rates, on purpose: the rules were tuned on these documents, so a percentage
+would read as accuracy on new copy, which this set cannot show.
 
 ## What the market sets taught it
 
@@ -90,8 +93,11 @@ dozen other ways. The market sets found these families, and each is now caught w
    saver, "free investing course", "we expect to keep paying our partners", a correct deposit
    protection sentence. These pass, and tests keep them passing.
 8. **Lines that deny a promise.** "Nobody can guarantee returns" and "there is no such thing as a
-   risk-free investment" are the right thing to say, so every guarantee and no-risk rule now reads
-   the words before it and stays quiet on a denial, while "no safer place for your money" still flags.
+   risk-free investment" are the right thing to say, so every claim rule (promises, incentives,
+   comparisons, approvals, "free") now reads the words before it and stays quiet on a denial, such as
+   "we do not offer a welcome bonus" or "no sign-up bonus, no referral rewards", while "no safer
+   place for your money" still flags. The few rules a denial cannot reverse, such as the crypto risk
+   warning's own wording or "not an ad", are marked in their packs.
 9. **Boasts in everyday words.** "Crushed the S&P", "up 23% since January", "5x on our last drop",
    "as secure as a GIC", "SEC registered, so you know we're legit", "even beginners can profit" and
    "refer a mate and you both get 20 quid". A final review wrote these across every market; each

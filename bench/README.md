@@ -5,9 +5,12 @@ planted in it (the answer key) by rule id and line number. Clean documents list 
 
 `npm run bench` runs the rules engine over every document and reports, per rule pack:
 
-- **Catch rate:** planted problems FairPromo found on the right line, out of all planted problems.
-- **False alarms:** findings that are not in the answer key, out of all findings.
-- **Clean documents with a high flag:** clean documents that still got a high-severity finding.
+- **Caught on the tuning set:** planted problems FairPromo found on the right line.
+- **Flags not in the answer key:** findings that are not in the answer key.
+- **Clean tuning docs with a must-fix flag:** clean documents that still got a high-severity finding.
+
+It reports counts, not rates. The rules were tuned on these documents, so a rate would read as
+accuracy on new copy, which this set cannot measure.
 
 Two honest caveats. The answer keys were written by the same maintainer who wrote the rules, so the
 numbers are likely better than an independent test would show. And a finding that names the right

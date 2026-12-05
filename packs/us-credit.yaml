@@ -137,6 +137,8 @@ rules:
     plain: 'State the rate as an "annual percentage rate" (APR).'
     check: prominence
     severity: medium
+    # Unguarded: it checks how the rate is written, which a denial in front does not change.
+    skipNegated: false
     explanation: >-
       If a credit ad states a rate of finance charge, it must state it as an "annual percentage rate",
       using that term or "APR". Another rate, such as a simple interest rate, can only appear alongside
@@ -167,6 +169,8 @@ rules:
     plain: 'Check you really offer this rate or term.'
     check: comparisons-rankings
     severity: low
+    # Unguarded: it checks a stated rate, which a denial in front does not change.
+    skipNegated: false
     explanation: >-
       A credit ad may only state terms that actually are or will be arranged or offered. "As low as"
       and "from" rates are a common source of complaints when few borrowers ever get them.

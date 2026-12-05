@@ -1,5 +1,5 @@
-// Runs the rules engine over the benchmark documents in bench/cases and reports catch rate and
-// false alarms per rule pack. Results are also written to bench/results.json with the date run.
+// Runs the rules engine over the tuning documents in bench/cases and reports, per rule pack, how many
+// planted problems it caught and how many flags were not in the answer key. Results are also written to bench/results.json with the date run.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,16 +78,15 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.yaml')).sort()) {
   }
 }
 
-const pct = (a: number, b: number) => (b === 0 ? 'n/a' : `${((100 * a) / b).toFixed(1)}%`);
 const rows = [...byPack.entries()].sort();
 const date = new Date().toISOString().slice(0, 10);
-console.log(`FairPromo benchmark, rules engine only, run ${date} on ${docs} documents\n`);
-console.log('| Pack | Planted problems | Caught | Catch rate | Findings | False alarms | False alarm rate | Clean docs with a high flag |');
-console.log('| --- | --- | --- | --- | --- | --- | --- | --- |');
+console.log(`FairPromo tuning set, rules engine only, run ${date} on ${docs} documents the rules were tuned on (not a blind test)\n`);
+// Counts only, no percentages: these documents are the set the rules were tuned on, so a rate
+// would read as blind accuracy, which it is not.
+console.log('| Pack | Planted in the tuning set | Caught on the tuning set | Findings on the tuning set | Flags not in the answer key | Clean tuning docs with a must-fix flag |');
+console.log('| --- | --- | --- | --- | --- | --- |');
 for (const [pack, t] of rows) {
-  console.log(
-    `| ${pack} | ${t.planted} | ${t.caught} | ${pct(t.caught, t.planted)} | ${t.findings} | ${t.falseAlarms} | ${pct(t.falseAlarms, t.findings)} | ${t.cleanWithHigh} of ${t.cleanDocs} |`,
-  );
+  console.log(`| ${pack} | ${t.planted} | ${t.caught} | ${t.findings} | ${t.falseAlarms} | ${t.cleanWithHigh} of ${t.cleanDocs} |`);
 }
 if (misses.length) console.log(`\nMissed:\n  ${misses.join('\n  ')}`);
 if (alarms.length) console.log(`\nFalse alarms:\n  ${alarms.join('\n  ')}`);

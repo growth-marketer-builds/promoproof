@@ -119,6 +119,8 @@ rules:
     plain: 'Put the representative example next to this figure.'
     check: prominence
     severity: medium
+    # Unguarded: it checks where the representative example sits, which a denial does not change.
+    skipNegated: false
     explanation: >-
       A monthly cost such as "only £42 a month" or a rate such as "from just 19.9% a year" needs the
       representative example, with the representative APR, beside it and given equal prominence.
@@ -211,6 +213,8 @@ rules:
     plain: 'Make the APR at least as prominent as this claim.'
     check: prominence
     severity: low
+    # Unguarded: it checks where the APR sits, which a denial in front does not change.
+    skipNegated: false
     explanation: >-
       When a promotion talks about speed, rewards, comparisons or borrowing with poor credit, the
       representative APR must be given no less prominence than that claim. The claim is in a headline
@@ -241,6 +245,8 @@ rules:
     plain: 'Write the APR as "%APR", for example "29.9% APR".'
     check: prominence
     severity: low
+    # Unguarded: it checks how the APR is written, which a denial in front does not change.
+    skipNegated: false
     explanation: >-
       The FCA says an APR in a promotion must be shown as "%APR". Writing "APR of 29.9%" or
       "APR: 29.9%" puts it in a different form from the one customers are used to comparing.
