@@ -251,15 +251,16 @@ annotation on the exact line, with the rule and its source.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: growth-marketer-builds/fairpromo@v0.2.1
+- uses: growth-marketer-builds/fairpromo@v0.2.0
   with:
     files: copy/launch-email.md copy/landing.md
     type: email
     country: GB
 ```
 
-The snippet pins the v0.2.1 release, so the rules in your workflow change only when you move the pin. For
-the strictest pin, use the full commit the tag points to.
+The snippet pins the v0.2.0 release, so the rules in your workflow change only when you move the pin. The
+rules on main (version 0.2.1, with the eighth review's money shapes) go out in the next release; to use
+them now, pin a commit from main. For the strictest pin, use the full commit the tag points to.
 
 ## Privacy
 
