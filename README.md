@@ -2,6 +2,12 @@
 
 See what compliance would likely flag in your financial marketing copy, before you send it.
 
+**In 30 seconds, with a made-up UK app email:**
+
+1. **The copy.** "The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year."
+2. **FairPromo.** Must fix: "guaranteed" describes an investment, a return is promised, and there is no capital at risk warning. Each flag links to the FCA rule it comes from.
+3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for growth over five years or more." Every rewrite goes back through the rules before you see it, and five readers, from compliance to a consumer journalist, push on what is left before sign-off.
+
 **[Try the live demo](https://growth-marketer-builds.github.io/fairpromo/)**. No sign-up, and nothing you paste leaves your browser unless you turn on the optional AI second read.
 
 ![The FairPromo front page cycling through a LinkedIn post, a newsletter, a video script, a blog for funds and banks, a token press release and a bank web page, each marked up with numbered problems, including dashed lines where a warning is missing. Beside it, the list of rules it checks lights up the ones each example was checked against](docs/images/showcase.gif)
