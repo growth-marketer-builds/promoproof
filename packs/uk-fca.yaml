@@ -118,7 +118,7 @@ rules:
       - '\bnothing\s+to\s+lose\b'
       - "\\b(?:can(?:'|’)?t|cannot)\\s+go\\s+wrong\\b"
       - '\b(?:no|zero)\s+downside\b'
-      - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
+      - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b(?!\s+(?:to|on|through|in|via)\s+(?:hidden\s+|surprise\s+|extra\s+)?(?:fees|charges|costs|commissions?|fx|exchange\s+rates?|fraud|scams?))'
       - '@family:loss-denial'
       - '@family:loss-refund'
     # A warning that something is not risk-free is the opposite of the claim this rule looks for.

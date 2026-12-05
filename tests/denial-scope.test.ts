@@ -132,3 +132,12 @@ describe('"no other ... charges" as a list of fees', () => {
     expect(run('No other platform pays 6% on cash.').length).toBeGreaterThan(0);
   });
 });
+
+describe('"never lose money to hidden fees" is about fees, not investment risk', () => {
+  it('stays quiet on fees and still flags the promise', async () => {
+    const { check, PACKS } = await import('../src/core/index.js');
+    const run = (text: string) => check(text, PACKS, { contentType: 'ad', audience: 'retail', countries: ['GB'], excludedCountries: [], channels: [], products: ['investments'] } as any).findings.filter((f: any) => f.severity !== 'low').map((f: any) => f.ruleId);
+    expect(run('Our clients never lose money to hidden fees.')).not.toContain('uk-fca/risk-free-language');
+    expect(run('With us you never lose money.')).toContain('uk-fca/risk-free-language');
+  });
+});
