@@ -123,3 +123,12 @@ describe('denials stay quiet', () => {
     });
   }
 });
+
+describe('"no other ... charges" as a list of fees', () => {
+  it('reads "no other platform charges; fund expense ratios" as no extra fees, and still flags the claim', async () => {
+    const { check, PACKS } = await import('../src/core/index.js');
+    const run = (text: string) => check(text, PACKS, { contentType: 'ad', audience: 'retail', countries: ['SG'], excludedCountries: [], channels: [], products: ['investments'] } as any).findings.filter((f: any) => f.severity !== 'low').map((f: any) => f.ruleId);
+    expect(run('A 0.25% yearly account fee, no other platform charges; fund expense ratios of 0.07% to 0.40% apply.')).toEqual([]);
+    expect(run('No other platform pays 6% on cash.').length).toBeGreaterThan(0);
+  });
+});
