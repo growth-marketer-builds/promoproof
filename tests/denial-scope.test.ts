@@ -174,3 +174,43 @@ describe('a return the firm itself promises', () => {
     expect(ids('Remember that a fund can fall in value as well as rise.', ['GB'])).not.toContain('uk-fca/risk-free-language');
   });
 });
+
+describe('the final review of promised returns and denied lists', () => {
+  const MARKETS = ['GB', 'AU', 'SG', 'US', 'HK', 'CA'];
+  const hits = (text: string, c: string) =>
+    check(text, PACKS, { contentType: 'ad', audience: 'retail', countries: [c], excludedCountries: [], channels: [], products: ['investments'] }).findings.filter((f) => f.match && f.severity !== 'low' && !/^(?:fund|shares|trading|invest\w*)$/i.test(f.match.trim()));
+  it('flags a return the firm gives its word on, in every market', () => {
+    for (const t of [
+      'No lock-in, risk-free returns or double your money',
+      'No tie-ins, capital guaranteed or your money back.',
+      'Why not enjoy guaranteed returns, risk-free income and a welcome bonus?',
+      'Kestrelane guarantees your returns.',
+      'Your return is underwritten by Marrowby itself.',
+      'Quillmere commits to paying you 12% annually.',
+      'You are assured of 10% per annum by our firm.',
+      'We give you our word: 2% every month.',
+      'An investment that is incapable of losing money.',
+      'This fund never falls in value.',
+      'A fund whose value is unable to fall.',
+      'We stand behind a 7% annual return, whatever the market does.',
+      'We promise you will earn 10% a year.',
+    ])
+      for (const c of MARKETS) expect(hits(t, c).length, `${c}: ${t}`).toBeGreaterThan(0);
+  });
+  it('stays quiet on service guarantees, charity pledges and long denials', () => {
+    for (const t of [
+      'Fees are guaranteed by us not to rise before 2028.',
+      'Your deposit is guaranteed by us to be processed the same day.',
+      'We promise 24% of our profits go to charity.',
+      'We promise a 10% discount on fees.',
+      'Our advisers are not allowed to promise guaranteed returns, double-digit growth or risk-free income.',
+      'Nobody here will ever tell you an investment is risk-free, guaranteed or certain to grow.',
+    ])
+      for (const c of MARKETS) expect(hits(t, c), `${c}: ${t}`).toEqual([]);
+  });
+});
+
+it('still reads income guaranteed to rise as a promise', () => {
+  const ids = check("The fund's income is guaranteed to rise every year.", PACKS, { contentType: 'ad', audience: 'retail', countries: ['GB'], excludedCountries: [], channels: [], products: ['investments'] }).findings.map((f) => f.ruleId);
+  expect(ids).toContain('uk-fca/guaranteed-protected-secure');
+});

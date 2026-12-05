@@ -309,7 +309,7 @@ families:
       # Only ever up: "the price only ever heads north", "it only moves one way".
       - '\b(?:only|ever|always)\s+(?:ever\s+)?(?:goes|go|going|moves?|moving|heads?|heading|went)\s+(?:one\s+way|up(?:wards?)?|higher|north)\b(?!\s+(?:when|if|as|with|in\s+line|by\s+the\s+(?:base|bank)))'
       # Never falls in value: "a fund that cannot fall in value", "it will never drop in price".
-      - '\b(?:can(?:''|’)?t|cannot|never|won(?:''|’)t|will\s+not)\s+(?:ever\s+|possibly\s+)?(?:fall|drop|go\s+down|decline|shrink|crash)\s+in\s+(?:value|price)\b'
+      - '\b(?:can(?:''|’)?t|cannot|never|won(?:''|’)t|will\s+not)\s+(?:ever\s+|possibly\s+)?(?:fall|falls|drop|drops|go\s+down|goes\s+down|decline|declines|shrink|crash)\s+in\s+(?:value|price)\b|\bincapable\s+of\s+(?:losing|falling|dropping)\b|\b(?:value|price)\s+(?:is\s+)?(?:unable\s+to|can(?:''|’)?t|cannot|will\s+never|never)\s+(?:ever\s+)?(?:fall|drop|go\s+down|decline)\b|\bwhose\s+(?:value|price)\s+(?:is\s+unable\s+to|can(?:''|’)?t|cannot|never)\s+(?:fall|drop|go\s+down)\b'
       # A machine that makes money: "a proper money machine", "it prints money".
       - '\b(?:money|cash)\s+(?:printer|printing\s+machine|tree)\b|\bmoney\s+machine\b|\bcash\s+cow\b|\bprints?\s+(?:free\s+)?money\b'
     unless:
@@ -466,8 +466,15 @@ families:
   # account's terms, and a promise about fees or a discount is not a return, so both stay quiet.
   promised-rate:
     patterns:
-      - '\b(?:promise[ds]?|pledge[ds]?)\s+(?:(?:you|a|an|of|at\s+least|minimum|min\.?|fixed|steady|regular|monthly|weekly|daily|annual|yearly|solid|tidy|returns?\s+of|a\s+return\s+of)\s+)*<<pct>>(?!\s*(?:fees?|commission|charges?|APR|AER|APY|gross|off|discount|cash\s?back|interest[- ]free|deposit))'
-      - '\b(?:are|is|will\s+be|stays?|remains?)\s+(?:fully\s+|100\s?%\s+|personally\s+)?guaranteed\s+by\s+(?:us|me|our\s+(?:own\s+)?(?:\w+\s+)?(?:company|firm|team|fund|founders?|directors?|balance\s+sheet|parent(?:\s+company)?|platform|group))\b'
+      - '\b(?:promise[ds]?|pledge[ds]?)\s+(?:(?:you|a|an|of|at\s+least|minimum|min\.?|fixed|steady|regular|monthly|weekly|daily|annual|yearly|solid|tidy|returns?\s+of|a\s+return\s+of)\s+)*<<pct>>(?!\s*(?:of\b|fees?|commission|charges?|APR|AER|APY|gross|off|discount|cash\s?back|interest[- ]free|deposit))'
+      - '\bpromise[ds]?\s+(?:that\s+)?you(?:(?:''|’)ll|\s+will)\s+(?:earn|get|make|receive|see|collect)\s+(?:a\s+|an\s+)?<<pct>>'
+      # The firm itself stands behind the return: "returns are guaranteed by us", "your return is underwritten by Marrowby itself".
+      - '\b(?:returns?|yields?|income|interest|payouts?|profits?|gains?|capital|principal|investments?|they|it)\s+(?:are|is|will\s+be|stays?|remains?)\s+(?:fully\s+|100\s?%\s+|personally\s+)?(?:guaranteed|underwritten|backed)\s+by\s+(?:us|me|our\s+(?:own\s+)?(?:\w+\s+)?(?:company|firm|team|fund|founders?|directors?|balance\s+sheet|parent(?:\s+company)?|platform|group|guarantee)|[A-Z][\w-]*(?:\s+[A-Z][\w-]*)?\s+itself)\b(?!\s+(?:not\s+)?to\b)'
+      - '\b(?:returns?|yields?|income|payouts?)\s+backed\s+by\s+our\s+own\s+guarantee\b|\b(?:capital|principal)\s+(?:is\s+|stays\s+)?(?:guaranteed|protected)\b(?!\s+(?:by|up\s+to|under)\b)'
+      - '\bguarantee[sd]?\s+(?:you\s+)?(?:your|the|our|its|their|all)\s+(?:returns?|yields?|income|profits?|gains?|payouts?)\b'
+      - '\bguaranteed\s+(?:yields?|returns?|APY|APR|rewards?|income|interest)\s+(?:of\s+)?<<pct>>'
+      # Other ways a firm gives its word on a rate: "commits to paying you 12%", "you are assured of 10%", "we stand behind a 7% return".
+      - '\bcommit(?:s|ted)?\s+to\s+(?:paying|giving|delivering|returning)\s+(?:you\s+)?(?:a\s+|an\s+)?<<pct>>|\bassured\s+of\s+(?:a\s+|an\s+)?<<pct>>|\b(?:give\s+you\s+our\s+word|you\s+have\s+our\s+word)\b[^.!?\n]{0,25}?<<pct>>|\bstand\s+behind\s+(?:a\s+|an\s+|the\s+)?<<pct>>'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
