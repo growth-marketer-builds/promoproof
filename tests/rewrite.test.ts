@@ -19,7 +19,7 @@ const flagged = findingsIn(target, before.findings).map((f) => f.match);
 describe('Suggest rewrites', () => {
   it('targets the whole sentence the problem sits in, and every problem inside it', () => {
     expect(target.original).toBe('Our funds have returned 9% a year, guaranteed, so you can relax.');
-    expect(findingsIn(target, before.findings).map((f) => f.ruleId).sort()).toEqual(['uk-fca/guaranteed-protected-secure', 'uk-fca/past-performance-period-source']);
+    expect(findingsIn(target, before.findings).map((f) => f.ruleId).sort()).toEqual(['uk-fca/guaranteed-protected-secure', 'uk-fca/past-performance-period-source', 'uk-fca/promised-returns']);
   });
 
   it('leaves a speaker label or bullet out of the sentence', () => {

@@ -52,7 +52,7 @@ function re(pattern: string, global = false): RegExp {
  */
 const NEGATION = new RegExp(
   String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|isn(?:'|’)?t|aren(?:'|’)?t|wasn(?:'|’)?t|no\s+such\s+thing\s+as|refus(?:e|es|ed)\s+to)` +
-    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|(?:[£$€]|[A-Z]{1,3}\$|(?:AED|SAR|SGD|USD|CAD|AUD|HKD|EUR|GBP)\s?)\d[\d,.]*k?|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
+    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|strateg(?:y|ies)|picks?|trades?|traders?|signals?|bots?|systems?|methods?|plans?|assets?|shares|stocks?|markets?|investors?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|(?:[£$€]|[A-Z]{1,3}\$|(?:AED|SAR|SGD|USD|CAD|AUD|HKD|EUR|GBP)\s?)\d[\d,.]*k?|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
   'i',
 );
 // "There is no safer place" and "never been a better time" deny nothing: a comparative after the denial still makes the claim.
@@ -155,7 +155,14 @@ const REPORTED_WARNING = new RegExp(
 );
 /** "Is this risk-free? No." A question that the copy answers with a denial straight after. */
 const DENIED_ANSWER =
-  /^[^.!?\n]*\?(?:\s*[^.!?\n]{1,40}\?)*\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily|here|ever|with\s+us|from\s+us|at\s+[A-Z][\w-]*)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b)/i;
+  /^[^.!?\n]*\?(?:\s*[^.!?\n]{1,40}\?)*\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily|here|ever|with\s+us|from\s+us|at\s+[A-Z][\w-]*)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b|not\s+(?:when|for|with|in|if|once|since)\s+\w|[^.!?\n]{0,40}\b(?:says?|said|answers?|answered|the\s+answer\s+is)\s*:?\s*["'“‘]?(?:no|nope|never)\b)/i;
+
+/**
+ * "Guaranteed returns do not exist", "risk-free returns are a myth": the claim is named only to say it
+ * is not real. Added after the seventh review on 5 December 2026.
+ */
+const DENIED_EXISTS =
+  /^\s*(?:[\w-]+\s+){0,2}?(?:(?:do|does|did)(?:\s+not|n(?:'|’)t)\s+(?:really\s+|actually\s+|truly\s+)?exist\b|(?:is|are)\s+(?:(?:just|only|simply|all|still)\s+)?(?:an?\s+)?(?:myths?|fiction|fantas(?:y|ies)|fairy\s*tales?|lies?|illusions?|not\s+(?:a\s+)?(?:real|thing)|nonsense|impossible)\b)/i;
 
 /** "Guaranteed returns and risk-free profits are things we never offer": the denial comes after the list. */
 const DENIED_AFTER = new RegExp(
@@ -258,6 +265,7 @@ function negated(lineText: string, start: number, match: string, end = start + m
     (!stands && (NEGATION.test(sentence.slice(-80)) || DENIED_PROMISE.test(sentence) || wideDenial(sentence))) ||
     REPORTED_WARNING.test(sentence) ||
     DENIED_ANSWER.test(lineText.slice(end)) ||
+    DENIED_EXISTS.test(lineText.slice(end)) ||
     (DENIED_AFTER.test(lineText.slice(end)) && !/\bwe\s+(?:do|will|always)\b/i.test(lineText.slice(end, end + 90).split(/[.!?]/)[0] ?? ''))
   );
 }
@@ -388,6 +396,26 @@ export function effectiveProducts(text: string, settings: CheckSettings): Produc
   const found = detectProducts(text);
   return found.length ? found : [...PRODUCTS];
 }
+
+/**
+ * Words that put money in the copy: a sum, a rate, a price, a gain or a loss, an asset. Copy with none of
+ * these and no product word, which names an everyday thing ("the fire door is guaranteed to hold for 30
+ * minutes", "our lift only goes one way"), is about that thing, so the promise and safety checks do not
+ * read it. A short line with no subject at all ("your approval is guaranteed") is still read. Added after
+ * the seventh review on 5 December 2026.
+ */
+const MONEY_WORDS = new RegExp(
+  String.raw`[£$€¥]|\d\s?%|\b\d+(?:\.\d+)?\s?x\b|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\b|\b(?:money|cash|value|valuable|prices?|priced|worth|returns?|returned|profits?|profitable|gains?|loss(?:es)?|lose|losing|lost|earn\w*|income|wealth\w*|rich|riches|millionaire|fortune|invest\w*|sav(?:e|es|er|ers|ing|ings)|deposits?|interest|yields?|pay(?:s|out|outs|ing|ment)?|paid|dividends?|capital|principal|assets?|markets?|trad(?:e|es|er|ers|ing)|banks?|banking|financ\w*|pensions?|retire\w*|salary|wages?|currency|currencies|dollars?|pounds?|euros?|bucks|grand|bonus(?:es)?|rewards?|figures?|units?|NAV|pot|nest\s+egg|portfolio|fund|funds|shares|stocks?|bonds?|coins?|tokens?|crypto\w*|bitcoin|stak(?:e|ed|ing)|win\s+rate|rates?|APY|APR|AER|double|triple|multiply|grow|growth|upside|downside)\b`,
+  'i',
+);
+const MONEYLESS_CHECKS = new Set(['promissory-language', 'performance-claims', 'forward-looking']);
+/** Everyday things a safety or certainty word can be about: a door, a lift, a parcel, a visitor. */
+const PLAIN_SUBJECT =
+  /\b(?:(?:fire\s+)?doors?|lifts?|elevators?|escalators?|stair(?:s|cases?)|buildings?|offices?|floors?|roofs?|(?:roof\s+)?gardens?|rooms?|walls?|windows?|locks?|parcels?|deliver(?:y|ies)|orders?|food|meals?|coffee|weather|cars?|vehicles?|tyres?|tires?|batter(?:y|ies)|phones?|laptops?|wi-?fi|broadband|visitors?|guests?|staff|children|kids|pets?|dogs?|cats?|plants?|parks?|events?|tickets?|flights?|trains?|trams?|buses|roads?|streets?|traffic|hotels?|holidays?|courses?|lessons?|classes|books?|bakery|bakeries|shops?|stores?|caf[eé]s?|restaurants?|gyms?|librar(?:y|ies)|museums?|schools?|clinics?|minutes|hours|(?:\d{1,2}(?::\d\d)?\s?(?:am|pm)))\b/i;
+
+/** Investing named only as the subject of a course: "our investing course", "a webinar on crypto". */
+const COURSE =
+  /\b(?:invest\w*|trading|crypto|pensions?|savings?|stock\s+market|money)\s+(?:course|lessons?|class(?:es)?|webinars?|workshops?|guides?|basics|101|modules?|quiz(?:zes)?|bootcamps?|tutorials?|academy)\b|\b(?:courses?|lessons?|class(?:es)?|webinars?|workshops?|guides?|tutorials?)\s+(?:on|about|in)\s+(?:invest\w*|trading|crypto|pensions?|saving)\b/gi;
 
 export const NO_PRODUCT_NOTE = 'The copy does not say what it promotes, so the rules for every product ran. If a finding is about a product this copy is not for, choose the product under "More settings" and check again.';
 
@@ -583,9 +611,13 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
   const passes = (list: string[] | undefined, gates: Product[] | undefined) =>
     !list || gates?.some((g) => gateOpen.has(g)) || anyMatch(list, text);
 
+  // Copy about an everyday thing that names no product and says nothing about money promises nothing about money.
+  const moneyless = !settings.products?.length && !detectProducts(text).length && !MONEY_WORDS.test(text) && PLAIN_SUBJECT.test(text);
+
   for (const pack of packs) {
     for (const rule of pack.rules) {
       if (!ruleApplies(rule, settings, products)) continue;
+      if (moneyless && MONEYLESS_CHECKS.has(rule.check) && (rule.kind ?? (rule.requires ? 'requires' : 'pattern')) === 'pattern') continue;
       if (!passes(rule.when, rule.gates?.when)) continue;
       if (!passes(rule.alsoWhen, rule.gates?.alsoWhen)) continue;
       if (rule.unlessAnywhere && anyMatch(rule.unlessAnywhere, text)) continue;
@@ -708,7 +740,9 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
   // says it can fall; "you will need photo ID to open an account" names no product. Each is should fix: the
   // market's exact wording is still asked for.
   const named = !!settings.products?.length || detectProducts(text).length > 0;
-  const softer = !named ? 'the copy does not say what it promotes' : !PROMO_CUE.test(text) ? 'the copy does not push the reader to buy or act' : OWN_RISK.test(text) ? 'the copy already warns in its own words' : '';
+  // "Lessons in our investing course" names investing, but sells a course: the product words sit only inside the course.
+  const course = named && !settings.products?.length && detectProducts(text.replace(COURSE, ' ')).length === 0;
+  const softer = !named ? 'the copy does not say what it promotes' : course ? 'the copy promotes a course about investing, not an investment' : !PROMO_CUE.test(text) ? 'the copy does not push the reader to buy or act' : OWN_RISK.test(text) ? 'the copy already warns in its own words' : '';
   if (softer) {
     for (const f of findings) {
       if (!f.missing || f.severity !== 'high' || f.line < -1) continue;
@@ -855,6 +889,10 @@ const HARMLESS = [
   /\b(?:the\s+)?safest\s+way\s+to\s+(?:learn|start\s+learning|understand|read\s+up|find\s+out|practi[cs]e|try|get\s+to\s+know|explore)\b/gi,
   /\bguaranteed\s+(?:minimum\s+of\s+)?(?:[\w-]+\s+){0,3}?(?:years?\s+of\s+experience|experience|response|reply|call[- ]?back|delivery|seat|spot|place|interview|refund\s+on\s+(?:the\s+)?(?:book|course|app|subscription))\b/gi,
   /\bhow\s+long\s+(?:does\s+it|it|will\s+it|would\s+it)\s+takes?\s+to\s+(?:double|triple)\s+your\s+money\b|\brule\s+of\s+72\b|\byears?\s+to\s+double\s+your\s+money\b/gi,
+  // A team or a place growing, not money: "our team is set to double in size this year".
+  /\b(?:team|staff|headcount|workforce|office|offices|company|business|community|audience|membership|event)\s+(?:is|are|will|(?:is|are)\s+(?:set|going|about|due)\s+to)\s+(?:double|triple|quadruple|grow)\b(?=\s+(?:in\s+size|its\s+(?:size|headcount)|this\s+year|next\s+year|by\b))/gi,
+  // A promise about learning, not money: "our lessons are guaranteed to make investing less confusing".
+  /\bguaranteed\s+to\s+(?:help\s+you\s+)?(?:make\s+(?:\w+\s+){1,3}?(?:less\s+(?:confusing|daunting|scary|stressful)|easier\s+to\s+(?:understand|follow|learn)|simpler|clearer)|teach\s+you|(?:learn|understand|make\s+sense\s+of))\b/gi,
   // Safe for people or a place, not for money: "our office is completely safe for visitors", "safe to use".
   /\b(?:(?:completely|totally|perfectly|entirely|100\s?%|always)\s+)?safe\s+(?:for\s+(?:visitors|children|kids|pets|staff|guests|families|everyone|the\s+environment|patients|pupils|students|the\s+whole\s+family)|to\s+(?:use|eat|drink|visit|wear|touch|travel|wash|recycle))\b/gi,
   // A claim word held up in quotes to be explained or knocked down: "what 'risk-free' really means".

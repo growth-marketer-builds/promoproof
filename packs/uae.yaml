@@ -655,7 +655,7 @@ rules:
         Virtual Assets, products and/or services to the audience being targeted ... hence must not
         exploit the credulity, inexperience or lack of knowledge of consumers.
     patterns:
-      - '\b(?:from|for|aged?|ages|open\s+to)\s+(?:(?:the\s+)?ages?\s+(?:of\s+)?)?(?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\b(?!\s*(?:years?\s+)?(?:of\s+)?(?:experience|history))'
+      - '\b(?:from|for|aged?|ages|open\s+to)\s+(?:(?:the\s+)?ages?\s+(?:of\s+)?)?(?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\b(?![,.]?\d)(?!\s*(?:years?\s+)?(?:of\s+)?(?:experience|history))'
       - '\b(?:1[0-7]|thirteen|fourteen|fifteen|sixteen|seventeen)\s*(?:\+|and\s+(?:over|up|above|older)|or\s+(?:over|older)|years?\s+and\s+(?:over|up))'
       - '\b(?:perfect|ideal|great|made|built|designed|fun)\s+for\s+(?:\w+\s+){0,2}(?:teens?|teenagers?|kids|children|minors|under[- ]18s|school\s*(?:kids|children|students|pupils)|pupils)\b'
       - '\bpocket\s+money\b'

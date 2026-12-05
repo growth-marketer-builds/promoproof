@@ -22,9 +22,10 @@ Two kinds of regression set run on every change.
    (denials, disclaimers, defined terms such as the guaranteed minimum pension, and sourced awards),
    each in its own market. All are in [bench/cases](../bench/cases). `npm run bench` runs them.
 
-Each market set was run once before the rules were changed for it. Every gap it found was fixed at its root, so the fix
-catches the whole family of wording and not one sentence, and each fix got its own tests with new
-wording and a close line that must stay clean. The sets then became permanent tests, so a later
+Each market set was run once before the rules were changed for it. Every gap it found was fixed
+with rules for the wording found and close variants of it, and each fix got its own tests with new
+wording and a close line that must stay clean. A fix does not cover every way of saying the same
+thing: the seventh review below shows how much fresh wording can still slip past. The sets then became permanent tests, so a later
 change cannot lose what the rules catch today. Because the rules were tuned against them, these sets
 are not blind. Only a set written after the rules are frozen, and never used to change them, would
 measure accuracy on new wording.
@@ -157,13 +158,43 @@ it found, all fixed and each now a test in `tests/review-round6.test.ts`:
    bot wins 100% of its trades", "You'll never see a loss", "cannot go down", "guaranteed by the fund",
    "Ethereum will hit 10,000", "Our investors made 40% last year. You will too." and "completely safe"
    in Germany. These now sit in the promise words every market shares, and the tests build them from
-   templates (who, verb, thing and outcome) so a whole family of wording is tested in every market.
+   templates (who, verb, thing and outcome), so those combinations are tested in every market.
 2. **Three harmless lines got a must-fix:** "what 'risk-free' really means, and why nothing is", "our
    new office only goes one way: up, to the 14th floor", and "you will need photo ID to open an
    account" in Hong Kong.
 3. **A missing warning was must fix on copy that sells nothing,** such as "Join our webinar to learn
    how bonds work", or that already warns in its own words, such as "the fund fell 8% last year and may
    fall again". These are now should fix: the market's exact wording is still asked for.
+
+A seventh round the same day showed those fixes were narrower than the docs then said: many fresh
+promise lines got no must-fix, so the docs no longer say a fix covers "the whole family" of wording.
+What changed, each now a test in `tests/review-round7.test.ts`:
+
+1. **Promises of a new life and a sure thing,** such as "replace your salary", "retire in three
+   years", "quit your job and live off your crypto earnings", "become a crypto millionaire", "95% win
+   rate, month after month", "always pays out, rain or shine", "can only grow", "none of the
+   downside", "secured by the government", "outperform every index, every quarter" and a past return
+   followed by a push ("22% last year. Imagine what it will do for you this year."), now sit in the
+   promise words every market shares.
+2. **The rules were then tried on three more sets written afterwards in other words** (75 promise
+   lines and 44 harmless ones), each run before the rules were changed for it, and each found more
+   wording that slipped past. Every miss was then fixed, so all three are tuning sets now and no rate
+   is claimed from them. What they show is the honest limit: rules catch the wording they were written
+   for and close variants, and new wording can still slip past. The optional AI second read is there
+   for that.
+3. **Four harmless lines got a must-fix:** "Guaranteed returns do not exist", "Is any investment ever
+   risk-free? Our new blog says no.", "The fire door is guaranteed to hold for 30 minutes" in the UK,
+   and, in the UAE, "a 4.8 star rating from 10,000 reviews" read as an age. A claim said not to exist
+   or answered "no" is now read as a denial. Copy that names no product, has no money word at all and
+   is about an everyday thing (a door, a lift, a shop) is no longer read by the promise and safety
+   checks. A short line with no subject, such as "Your approval is guaranteed", still is.
+4. **A missing warning on a course** ("Earn a badge when you finish all five lessons in our investing
+   course") was must fix in the UK. Copy whose only product words sit inside a course, a webinar or a
+   guide now gets it as should fix, since it sells the course, not an investment.
+
+One line stays should fix outside the UK and the UAE: "Last chance: buy FNK tokens before midnight and
+get a 20% bonus." Those two markets ban bonuses for buying crypto outright. Elsewhere the deadline and
+the bonus are flagged as pressure to act, which a person should still review.
 
 ## Why it can still miss things
 

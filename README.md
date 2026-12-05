@@ -217,9 +217,11 @@ below are what the tuned rules get on the copy they were tuned on.
 | Canada | 20 | 35 | 35 | 0 of 6 |
 | Saudi Arabia | 20 | 35 | 35 | 0 of 6 |
 
-Every gap was fixed at its root with new tests, and the sets now run on every change so nothing is
-lost later. Because the rules were tuned on them, they are not blind: only a set written after the
-rules are frozen, and never used to change them, would measure accuracy on new wording. A second
+Every gap was fixed with rules for the wording found and close variants of it, with new tests, and
+the sets now run on every change so nothing is lost later. A fix does not cover every way of saying
+the same thing, and fresh wording can still slip past. Because the rules were tuned on these sets,
+they are not blind: only a set written after the rules are frozen, and never used to change them,
+would measure accuracy on new wording. A second
 regression set of 111 documents, 57 written for the [personas](docs/personas.md) and 54 clean lines
 that look risky but are fine, runs with `npm run bench`. [docs/results.md](docs/results.md)
 has both, and what each set taught the rules.

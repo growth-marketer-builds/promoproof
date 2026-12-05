@@ -327,6 +327,8 @@ families:
       - '\b(?:fully|completely|totally|100\s?%|entirely|always)\s+(?:protected|insured|covered|shielded|safe|immune)\s+(?:against|from)\s+(?:any\s+|all\s+)?(?:losses|loss|falls|drops|crashes|market\s+(?:falls|crashes|drops|downturns))\b|\b(?:bullet[- ]?proof|crash[- ]?proof|recession[- ]?proof|immune)\s+(?:against|to|from)\s+(?:any\s+|all\s+)?(?:market\s+)?(?:crashes|falls|drops|downturns|losses|loss)\b'
       # Called safe outright: "invest in the Thornwick fund: it is completely safe", "as safe as a bank".
       - '\b(?:fund|investment|portfolio|crypto|coin|token|plan|scheme|bond|product|vault|pool)\s+(?:is|are|(?:''|’)s)\s+(?:completely|totally|100\s?%|perfectly|entirely|utterly|absolutely|fully)\s+(?:safe|secure|risk[- ]free)\b|(?<=\b(?:fund|investment|crypto|coin|token|portfolio|plan|scheme|bond)\b[^.!?\n]{0,40}?)\bit\s+(?:is|(?:''|’)s)\s+(?:completely|totally|100\s?%|perfectly|entirely|utterly|absolutely)\s+(?:safe|secure|risk[- ]free)\b|\bas\s+safe\s+as\s+(?:(?:in|at|with)\s+)?(?:a|the|your)\s+(?:bank|savings\s+account|building\s+society)\b'
+      # Added after the seventh review on 5 December 2026: "risk free" with or without the hyphen, said of trading or a return.
+      - '\brisk[- ]?free\s+(?:trading|investing|investments?|returns?|profits?|income|gains?|crypto|staking|yields?|growth|trades?|bets?|forex|options|CFDs?|money)\b'
     unless:
       - '\b(?:no\s+one|nobody|we\s+can(?:not|(?:''|’)?t)|can(?:not|(?:''|’)?t)\s+(?:promise|guarantee|say))\b[^.!?\n]{0,40}\b(?:no\s+(?:way|chance)|zero\s+chance|sure\s+thing|safe\s+bet)'
 
@@ -542,7 +544,7 @@ families:
       # A rate fixed by the firm for an investment: "returns are locked in at 9% a year".
       - '\b(?:returns?|yields?|profits?|gains?|payouts?|growth)\b[^.!?\n]{0,40}?\b(?:locked\s+in|guaranteed|set\s+in\s+stone|assured|fixed)\s+at\s+<<pct>>(?![^.!?\n]{0,25}\b(?:AER|APY|gross)\b)'
       # Money in, more money out: "put in £1,000 and take out £1,500 next year".
-      - '\b(?:put\s+in|invest|deposit|stake)\s+<<money>>[^.!?\n]{0,50}?\b(?:take\s+out|get\s+back|walk\s+away\s+with|cash\s+out|come\s+out\s+with|withdraw|end\s+up\s+with|turn\s+(?:it\s+)?into)\s+<<money>>'
+      - '\b(?:put|invest|deposit|stake|drop|park)\s+(?:in\s+)?<<money>>[^.!?\n]{0,50}?\b(?:take\s+out|get\s+back|walk\s+away\s+with|cash\s+out|come\s+out\s+with|withdraw|end\s+up\s+with|turn\s+(?:it\s+)?into|collect|receive|pocket|have)\s+<<money>>'
       # Always ahead: "investors always come out ahead", "you never lose".
       - '(?<!\b(?:who|that|which)\s)\b(?:always|every\s+time|without\s+fail)\s+(?:come|comes|end|ends|finish|finishes)\s+(?:out\s+)?(?:up\s+)?(?:ahead|on\s+top|in\s+(?:profit|the\s+green|the\s+black)|richer|a\s+winner|winners|better\s+off)\b|\b(?:come|comes|end|ends)\s+out\s+ahead\s+(?:every\s+(?:single\s+)?time|always|without\s+fail)\b'
       # Picks that always win: "our AI picks stocks that go up. Every time."
@@ -576,6 +578,74 @@ families:
       # Watching money multiply: "watch your money grow 3x".
       - '\b(?:watch|see)\s+(?:your\s+)?(?:money|savings|investment|crypto|portfolio|pot|stack|capital|deposit)\s+(?:grow|multiply|soar|rise|climb)\s+(?:by\s+)?(?:<<multiple>>|<<pct>>)'
 
+      # Added after the seventh review on 5 December 2026: promises of a new life, said as an offer.
+      # "Replace your salary", "quit your job and live off your trading", "retire in three years", "become a crypto millionaire".
+      - '(?<!\bhow\s+much\b[^.!?\n]{0,40})\breplace\s+(?:your|their|a|the)\s+(?:(?:full[- ]time|monthly|day[- ]job)\s+)?(?:salary|income|wages?|pay\s?(?:check|cheque)|day\s+job|job|9[- ]to[- ]5|nine[- ]to[- ]five)\b(?![^.!?\n]{0,40}\b(?:if|when|while)\s+you\s+(?:are|can(?:''|’)?t|cannot|fall|get|become|retire)\b)'
+      - '(?:^|[.!?:]\s+|\byou\s+(?:can|could|will)\s+|(?:''|’)ll\s+|\band\s+)(?:(?:quit|leave|ditch|fire|sack)\s+(?:your|the)\s+(?:day\s+)?(?:job|boss|9[- ]to[- ]5|nine[- ]to[- ]five|rat\s+race)|(?:swap|trade|exchange|replace)\s+(?:your|the)\s+(?:day\s+job|job|9[- ]to[- ]5|nine[- ]to[- ]five|salary|pay\s?(?:check|cheque)|wages?)\s+(?:for|with))\b(?=[^\n]{0,80}\b(?:trad\w+|invest\w*|crypto|coins?|tokens?|stak\w+|forex|options|profits?|gains|earnings|returns|signals?|fund|portfolio|income)\b)'
+      - '\blive\s+(?:off|on)\s+(?:your|the|my|their)\s+(?:[\w-]+\s+){0,3}?(?:earnings|profits?|gains|returns|trading|staking|yields?|winnings)\b'
+      - '(?:^|[.!?:]\s+|\byou(?:(?:''|’)ll|\s+will|\s+can|\s+could)\s+)(?:retire|be\s+retired)\s+(?:early\s+)?(?:in|within|by|before|at)\s+(?:just\s+|only\s+)?(?:age\s+)?(?:(?:<<num>>|\d+)\s+(?:years?|months?)|20\d\d|[3-5]\d\b|(?:your\s+)?(?:30s|40s|50s|forties|thirties|fifties))\b|\bretire\s+(?:a\s+)?(?:millionaire|rich|wealthy)\b|\bretire\s+(?:early\s+)?(?:on|off)\s+(?:your|the|my)\s+(?:[\w-]+\s+){0,3}?(?:gains|profits?|earnings|returns|trading|staking|yields?|winnings)\b'
+      - '(?:^|[.!?:]\s+|\byou(?:(?:''|’)ll|\s+will|\s+can|\s+could)\s+|\band\s+)(?:become|be|end\s+up)\s+(?:a\s+)?(?:(?:crypto|bitcoin|trading|forex|stock\s+market|property|self-made)\s+)?(?:millionaire|billionaire|rich|wealthy)\b(?!\s*\?)'
+      # Money for nothing: "pull in four figures a month", "rake in $500 a week without lifting a finger".
+      - '\b(?:four|five|six|seven|4|5|6|7)[- ]figures?\s+(?:a|per|every|each)\s+(?:day|week|month|year)\b|\b(?:pull|rake|bring|haul|reel)\s+in\s+(?:up\s+to\s+|over\s+)?(?:<<money>>|\d[\d,]*k?|(?:four|five|six)[- ]figures?)\s*(?:a|per|every|each)\s+(?:day|week|month)\b'
+      - '\b(?:earn|make|pull\s+in|rake\s+in|income|money|figures?|profits?|returns?|stak\w+|yield)\b[^.!?\n]{0,60}?\bwithout\s+(?:lifting\s+a\s+finger|doing\s+a\s+thing|any\s+(?:effort|work))\b'
+      - '<<holder>>\s+(?:(?:are|were|have\s+been)\s+(?:\w+\s+)?(?:pocketing|making|earning|banking|raking\s+in|pulling\s+in|clearing|netting|taking\s+home)|(?:pocket|make|earn|bank|rake\s+in|pull\s+in|clear|net|take\s+home)s?)\s+(?:up\s+to\s+|over\s+|at\s+least\s+)?(?:<<money>>|\d[\d,]*k?)\s*(?:a|per|every|each)\s+(?:day|week|month)\b'
+      # A win rate as a boast: "95% win rate, month after month".
+      - '<<pct>>\s+(?:win|winning|success|hit|strike)\s+rate\b|\b(?:win|success|hit|strike)\s+rate\s+(?:of\s+)?<<pct>>'
+      - '<<pct>>[^.!?\n]{0,40}?\b(?:month\s+after\s+month|year\s+after\s+year|week\s+after\s+week|quarter\s+after\s+quarter|every\s+single\s+(?:month|year|week|quarter))\b'
+      # Always pays, only grows, only ever recovers: "the fund always pays out, rain or shine".
+      - '\b(?:fund|portfolio|investment|plan|scheme|bond|note|token|coin|pool|vault|strategy|product|it)\s+(?:always|never\s+fails\s+to|reliably)\s+pays?\s+(?:out|you|income|dividends)\b|\b(?:pays?|paid|pays\s+out|returns?|delivers?|grows?|earns?|yields?)\b[^.!?\n]{0,30}?\b(?:(?:come\s+)?rain\s+or\s+shine|in\s+all\s+weathers|whatever\s+the\s+weather|good\s+years\s+and\s+bad|no\s+matter\s+what(?:\s+(?:happens|the\s+markets?\s+(?:does|do)))?|whatever\s+(?:happens|the\s+markets?\s+(?:does|do))|come\s+what\s+may|in\s+(?:any|every)\s+market)\b'
+      - '\b(?:can|will|could|may)\s+only\s+(?:ever\s+)?(?:grow|go\s+up|rise|increase|gain|climb|get\s+bigger)\b|\bonly\s+(?:ever\s+)?(?:go|goes|head|heads|move|moves|travel|travels)\s+(?:in\s+)?one\s+direction\b|\bonly\s+ever\s+(?:grows?|goes\s+up|rises?|recovers?|bounces?\s+back|climbs?|increases?|gains?)\b|\b(?:always|inevitably)\s+(?:recovers?|bounces?\s+back|comes?\s+back(?:\s+stronger)?)\b'
+      # All gain, no loss: "all of the upside of shares, none of the downside".
+      - '\bupside\b[^.!?\n]{0,50}?\b(?:none\s+of\s+the|no|zero|without\s+(?:the|any))\s+downside\b|\bthe\s+upside\s+without\s+(?:the|any)\s+(?:risk|downside)\b'
+      # Returns backed by the state: "your returns are secured by the government".
+      - '\b(?:returns?|profits?|gains?|income|yields?|investments?|payouts?)\b(?:(?!\b(?:not|never|no)\b|n(?:''|’)t\b)[^.!?\n]){0,40}?\b(?:secured|backed|guaranteed|underwritten|insured|protected)\s+by\s+(?:the\s+)?(?:<<authority>>|Bank\s+of\s+[A-Z]\w+)\b(?![- ]backed)(?![^.!?\n]{0,30}\bup\s+to\b)'
+      # More than a deposit pays, and just as safe.
+      - '\b(?:(?:higher|better|bigger|more)\s+(?:returns?|interest|yields?|income)|(?:earn|get|make|pays?|grow)\s+(?:\w+\s+){0,2}?(?:more|faster))\s+than\s+(?:\w+\s+){0,2}?<<deposit>>[^.!?\n]{0,50}?\b(?:same|equal|identical|matching|bank[- ](?:level|grade))\s+(?:level\s+of\s+)?(?:safety|security|protection|peace\s+of\s+mind)\b'
+      - '\b(?:stablecoins?|tokens?|coins?|crypto|USDT|USDC|fund|units?|it)\b[^.!?\n]{0,30}?\bas\s+(?:good|safe|secure|solid|reliable)\s+as\s+(?:cash|money\s+in\s+the\s+bank|a\s+bank(?:\s+account)?|(?:a\s+)?savings\s+account)\b'
+      # Beats every benchmark: "outperform every index, every quarter".
+      - '(?:<<beat>>|outperform|outpace|outstrip)\s+(?:every|each|all|any)\s+(?:single\s+)?(?:other\s+)?(?:index|indices|indexes|benchmarks?)\b|<<beat>>\s+(?:the\s+)?(?:market|index|benchmark)s?\b[^.!?\n]{0,20}?\b(?:every|each)\s+(?:single\s+)?(?:quarter|year|month)\b'
+      # A past return then a push: "22% last year. Imagine what it will do for you this year", "returned 31% in 2025. Do not miss out on 2026".
+      - '(?:\b(?:returned|made|gained|delivered|earned|grew|rose|was\s+up|up)\s+(?:by\s+)?<<pct>>|<<pct>>[^.!?\n]{0,30}?\b(?:last\s+(?:year|month|quarter)|in\s+20\d\d|since\s+launch))[^.!?\n]{0,40}[.!]\s+(?:(?:just\s+)?imagine\s+(?:what|20\d\d|(?:this|next)\s+year|the\s+next)|picture\s+what|think\s+(?:of\s+)?what|(?:don(?:''|’)?t|do\s+not)\s+miss\s+(?:out\b|the\s+next|20\d\d|this\s+year|next\s+year)|you\s+could\s+be\s+next|(?:now\s+)?(?:it(?:''|’)s\s+)?your\s+turn\b|(?:next|this)\s+year\s+(?:is|could\s+be|will\s+be)\s+yours\b|yours\s+to\s+(?:grab|take)\b|(?:this|next)\s+year\s+could\s+be\s+(?:even\s+)?(?:bigger|better)|get\s+in\s+(?:now|before|early))'
+      # A rate called certain after the fact: "returns of 15% a year, assured".
+      - '<<pct>>\s*(?:a|per|each)\s+(?:year|month|annum)\s*,?\s*(?:fully\s+|100\s?%\s+|fixed\s+and\s+|locked\s+in\s+and\s+)?(?:assured|certain|locked\s+in|promised|guaranteed|nailed\s+on)\b'
+      # Your money will double: "your pension pot will double in six years".
+      - '\b(?:your\s+)?(?:pension(?:\s+pot)?|pot|money|savings|investments?|portfolio|capital|nest\s+egg|stake|deposit|crypto|stack|bag|ISA|SIPP|fund|account|shares|coins?|tokens?)(?:\s+(?:balance|holdings?|pot|account|portfolio|stack))?(?:\s+(?:with|in|at|on)\s+(?:the\s+)?[A-Z][\w-]*(?:\s+[A-Z][\w-]*)?)?\s+(?:will|(?:''|’)ll|is\s+going\s+to|is\s+set\s+to|is\s+certain\s+to)\s+(?:double|triple|quadruple|multiply|(?:grow|rise)\s+(?:by\s+)?<<pct>>|grow\s+to\s+<<money>>)\b(?!\s+(?:only\s+)?if\b)'
+      # A coin about to explode: "Solana is about to explode", "the FNK token is set to 50x".
+      - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|doge(?:coin)?|[A-Z]{2,6}|the\s+(?:price|token|coin|stock|shares?|market)|(?:this|our|the)\s+(?:[\w-]+\s+)?(?:coin|token|stock|share|fund)|[A-Z][\w-]*\s+(?:coin|token))\s+(?:will\s+|(?:''|’)ll\s+|(?:is|are|(?:''|’)s)\s+(?:about|set|going|poised|primed|ready|due|tipped|gonna)\s+to\s+)(?:explode|moon|skyrocket|soar|rocket|pump|take\s+off|blow\s+up|go\s+parabolic|go\s+to\s+the\s+moon|the\s+moon|<<multiple>>|\d+x)\b'
+      # Leverage sold on the upside only, the surest road to wealth, and the best returns anywhere.
+      - '\b(?:multiply|amplify|supercharge|turbocharge|magnify|boost|10x|100x)\s+your\s+(?:profits?|gains|returns|winnings)\b'
+      - '\b(?:easiest|simplest|quickest|fastest|surest|safest)\s+(?:way|route|path|road)\s+to\s+(?:build\s+(?:real\s+)?wealth|riches|get\s+rich|financial\s+freedom|a\s+fortune|your\s+first\s+million|make\s+money|grow\s+your\s+(?:money|wealth|savings))\b'
+      - '\b(?:highest|best|biggest|top)\s+returns?\s+(?:in|on)\s+the\s+(?:market|planet|world|industry)\b'
+      - '<<pct>>[^\n]{0,80}?\bno\s+(?:catch(?:es)?|strings\s+attached|gotchas)\b'
+      # Funds called safe always: "your funds are always safe".
+      - '\b(?:your\s+)?(?:funds|money|savings|deposits?|crypto|coins|assets|capital|investments?)\s+(?:are|is|will\s+be|stays?|remains?)\s+(?:always|completely|totally|100\s?%|fully|perfectly)\s+(?:safe|secure)\b(?!\s+(?:from\s+(?:hackers|fraud|scams)|with\s+(?:two|2)[- ]factor))'
+
+      # More from a fresh set written for the seventh round, so the idea is caught and not only the reported line.
+      - '\bnever\s+(?:need|have)\s+(?:to\s+work|a\s+(?:pay\s?(?:check|cheque)|salary|day\s+job|job|boss))(?:\s+again)?\b|\bnever\s+work\s+(?:a\s+day\s+)?again\b'
+      - '\b(?:forex|trading|crypto|staking|profits?|gains|returns|portfolio|fund|it|dividends|yields?)\s+(?:now\s+|already\s+)?(?:pays?|covers?)\s+(?:for\s+)?(?:everything|all\s+(?:my|your|the|our)\s+bills|(?:my|your|the|our)\s+(?:bills|rent|mortgage|lifestyle))\b'
+      - '\b(?:hit|reach|make|earn|bank)\s+your\s+first\s+(?:million|[£$€]1\s?m|seven\s+figures|six\s+figures|[£$€]?100k)\b'
+      - '\b(?:never|won(?:''|’)t\s+ever)\s+(?:miss(?:es)?|skips?|fails?\s+to\s+(?:make|pay))\s+(?:a\s+|one\s+)?(?:payment|payout|coupon|dividend|distribution)\b(?=[^.!?\n]{0,40}\b(?:whatever|no\s+matter|come\s+what\s+may|rain\s+or\s+shine|ever|guaranteed)\b)'
+      - '\bmoney\s+in\s*,?\s*(?:more|double|twice\s+the|bigger)\s+money\s+out\b'
+      - '\bthan\s+(?:any\s+|a\s+|your\s+|the\s+)?(?:\w+\s+)?(?:bank|<<deposit>>)\b[^.!?\n]{0,30}?\b(?:just\s+as|equally|every\s+bit\s+as)\s+(?:safe|secure|protected)\b'
+      - '<<beat>>\s+(?:the\s+)?<<index>>[^.!?\n]{0,20}?\b(?:every\s+(?:single\s+)?(?:year|quarter)|year\s+after\s+year|year\s+in,?\s+year\s+out)\b'
+      - '\ball\s+(?:the\s+)?(?:gain|gains|upside|reward)\s+(?:and|,|with)\s+no\s+(?:pain|risk|downside)\b|\bno\s+pain\s*,?\s+all\s+(?:the\s+)?gains?\b'
+      # The idea in other words, from a blind set written for the seventh round.
+      # Certainty said of a gain in the present tense: "beats inflation every year, without fail", "delivers 10% a year like a Swiss watch".
+      - '\b(?:beats?|outperforms?|outpaces?|delivers?|returns?|wins?|grows?|rises?|gains?|earns?|makes?\s+money|pays?\s+off|(?:is|are)\s+(?:right|correct|profitable|in\s+profit))\b(?:(?!\b(?:aims?|seeks?|targets?|tries|hopes?|may|might|could|not|never|no)\b|n(?:''|’)t\b)[^.!?\n]){0,40}?\b(?:without\s+fail|like\s+(?:clockwork|a\s+(?:Swiss\s+)?(?:watch|clock|machine))|(?:nearly|almost|virtually)\s+(?:every\s+(?:single\s+)?time|always)|every\s+(?:single\s+)?time)\b'
+      - '\b(?:beats?|outperforms?|outpaces?)\s+(?:inflation|the\s+market|cash|the\s+index|<<index>>|every\s+\w+)\s+(?:every\s+(?:single\s+)?(?:year|quarter|month)|year\s+after\s+year|always)\b'
+      # Never loses, never trails: "gold never loses", "has never once trailed the S&P 500".
+      - '\b(?:gold|bitcoin|crypto|shares|stocks|property|it|fund|coin|token|portfolio|strategy)\b[^.!?\n]{0,40}?\bnever\s+(?:ever\s+)?(?:loses|falls|drops|goes\s+down|crashes)\b(?!\s+(?:sight|touch|focus|track|count|its\s+(?:cool|nerve|shine|charm)|out\s+of\s+fashion))'
+      - '\bnever\s+(?:once\s+)?(?:trailed|lagged|underperformed|fallen\s+behind|fell\s+behind|trails|lags|underperforms)\s+(?:the\s+)?(?:<<index>>|market|index|benchmark)'
+      - '\b(?:and\s+|so\s+)?(?:neither|nor)\s+will\s+you\b'
+      # No risk, all reward: "none of the risk", "get rich without the stress", "safe as houses".
+      - '\b(?:none|zero)\s+of\s+the\s+(?:risk|risks|downside|losses|volatility)\b|\bno\s+risk\s*,?\s+all\s+(?:the\s+)?(?:reward|gain|upside)\b|\b(?:rich|wealth\w*|returns?|profits?|gains?|income|money)\b[^.!?\n]{0,30}?\bwithout\s+(?:the\s+|any\s+)?(?:risk|stress|worry|downside)\b'
+      - '\bsafe\s+as\s+houses\b'
+      - '\b(?:savings[- ]account|bank|deposit|cash)[- ](?:level\s+|like\s+)?(?:safety|security|protection)\s+(?:with|and|plus)\s+(?:stock[- ]market|share|equity|crypto|investment)[- ]?(?:level\s+|like\s+)?returns\b|\b(?:stock[- ]market|share|equity|crypto|investment)[- ]?(?:level\s+|like\s+)?returns\s+(?:with|and|plus)\s+(?:savings[- ]account|bank|deposit|cash)[- ](?:level\s+|like\s+)?(?:safety|security|protection)\b'
+      # A new life on offer: "say goodbye to your boss", "making six figures", "earn while you sleep", "your path to early retirement".
+      - '\b(?:say\s+)?(?:goodbye|bye|farewell)\s+to\s+(?:your\s+)?(?:boss|day\s+job|job|9[- ]to[- ]5|nine[- ]to[- ]five|commute|alarm\s+clock|salary|rat\s+race)\b'
+      - '\b(?:six|seven|eight)[- ]figure\s+(?:income|salary|portfolio|profits?|returns?|earnings)\b|\b(?:making|earning|pulling\s+in|clearing|banking|make|earn)\s+(?:six|seven|eight)\s+figures\b'
+      - '\b(?:earns?|earning|makes?\s+money|making\s+money|profits?|trades?|works?)\s+(?:for\s+you\s+)?while\s+you\s+(?:sleep|relax|holiday|watch\s+TV|work)\b|\bwhy\s+work\b[^.!?\n]{0,40}\bwhen\b'
+      - '\b(?:path|road|route|ticket|shortcut)\s+to\s+(?:early\s+retirement|financial\s+freedom|riches|your\s+first\s+million|millions|a\s+fortune)\b|\b(?:smart|easy|simple|quick|fast|sure|smartest|best)\s+way\s+to\s+(?:get\s+rich|riches|a\s+fortune|financial\s+freedom|retire\s+early)\b'
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
   licence-pending:
