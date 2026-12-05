@@ -1,0 +1,263 @@
+// The room: five readers push back on the copy before it is signed off. Every challenge has to point at
+// something on the page: a finding the rules raised, a warning that is missing, a hard sentence, or a word
+// a rewrite dropped. A challenge that points at nothing real, or quotes words or numbers the copy does
+// not have, is dropped and listed. Without a key the challenges are built from the findings alone; with
+// the visitor's own key an AI writes them and can answer back, and the same checks apply to every line.
+import { splitLines } from './engine.js';
+import type { Finding, Report, Rule } from './types.js';
+
+export type RoomPersona = 'compliance' | 'regulator' | 'customer' | 'marketing' | 'journalist';
+
+export const ROOM: { id: RoomPersona; name: string; short: string; cares: string }[] = [
+  { id: 'compliance', name: 'Your compliance reviewer', short: 'CR', cares: 'whether each claim can be backed up and the right warnings are there' },
+  { id: 'regulator', name: 'The regulator', short: 'RG', cares: 'whether an ordinary reader would be misled' },
+  { id: 'customer', name: 'A first-time customer', short: 'CU', cares: 'what they think they are being promised' },
+  { id: 'marketing', name: 'Your head of marketing', short: 'MK', cares: 'whether the fixed copy still sells' },
+  { id: 'journalist', name: 'A consumer journalist', short: 'JN', cares: 'the line that would make a headline' },
+];
+
+export type Evidence =
+  | { kind: 'finding'; ruleId: string; quote: string }
+  | { kind: 'missing'; ruleId: string }
+  | { kind: 'quote'; quote: string }
+  | { kind: 'readability'; line: number }
+  | { kind: 'rewrite'; quote: string };
+
+export interface Challenge {
+  persona: RoomPersona;
+  says: string;
+  /** What would settle it, in one line. */
+  ask: string;
+  evidence?: Evidence;
+}
+
+export type RoomStatus = 'checked' | 'opinion' | 'dropped';
+
+export interface Checked extends Challenge {
+  status: RoomStatus;
+  /** What the challenge was checked against, or why it was dropped. */
+  why: string;
+  /** The finding it points at, so the page can open its fix. */
+  finding?: Finding;
+}
+
+export interface RoomContext {
+  text: string;
+  /** Open findings only: dismissed ones are not up for debate. */
+  findings: Finding[];
+  rules: Map<string, Rule>;
+  readability: Report['readability'];
+  /** The writer's rewrites so far. */
+  rewrites: { line: number; original: string; replacement: string }[];
+}
+
+const squash = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+const numKey = (n: string) => n.replace(/,/g, '').replace(/\.0+$/, '');
+const numbersIn = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numKey);
+const lineOf = (lines: string[], i: number) => lines.slice(0, i + 1).filter((t) => t.trim()).length;
+const matches = (f: Finding, ruleId: string) => f.ruleId === ruleId || !!f.also?.some((a) => a.ruleId === ruleId);
+
+/** Numbers a line may quote: those in the copy, the line numbers, and the reading figures shown on the page. */
+function allowedNumbers(ctx: RoomContext): Set<string> {
+  const lines = splitLines(ctx.text);
+  const ok = new Set(numbersIn(ctx.text));
+  for (let i = 1; i <= Math.max(lines.length, 1); i++) ok.add(String(i));
+  ok.add(String(ctx.readability.score));
+  ok.add(String(ctx.readability.averageSentenceLength));
+  for (const h of ctx.readability.hardSentences) ok.add(String(h.words));
+  for (const r of ctx.rewrites) for (const n of numbersIn(r.replacement)) ok.add(n);
+  // Rule citations carry their own numbers (COBS 4.6.2R), and quoting the rule is fair.
+  for (const f of ctx.findings) for (const n of numbersIn(`${f.source.citation} ${f.title} ${f.plain}`)) ok.add(n);
+  ok.add('100');
+  return ok;
+}
+
+/** Checks one challenge against the page, and says what it was checked against or why it was dropped. */
+export function verifyChallenge(c: Challenge, ctx: RoomContext): Checked {
+  const lines = splitLines(ctx.text);
+  const drop = (why: string): Checked => ({ ...c, status: 'dropped', why });
+  if (!ROOM.some((p) => p.id === c.persona)) return drop('It came from a reader who is not in the room.');
+  if (!c.says.trim()) return drop('It was empty.');
+  const ok = allowedNumbers(ctx);
+  const made = [...new Set([...numbersIn(c.says), ...numbersIn(c.ask)].filter((n) => !ok.has(n)))];
+  if (made.length) return drop(`It quotes ${made.length === 1 ? 'a number' : 'numbers'} your copy does not have (${made.join(', ')}).`);
+  const e = c.evidence;
+  if (!e) return { ...c, status: 'opinion', why: 'It does not point at anything on the page, so it is one reader’s view.' };
+  const inCopy = (q: string) => !!q.trim() && squash(ctx.text).includes(squash(q));
+  switch (e.kind) {
+    case 'finding': {
+      if (!inCopy(e.quote)) return drop(`It quotes words that are not in your copy ("${e.quote}").`);
+      const f = ctx.findings.find((x) => matches(x, e.ruleId) && !x.missing && (squash(x.match).includes(squash(e.quote)) || squash(e.quote).includes(squash(x.match)) || squash(lines[x.line] ?? '').includes(squash(e.quote))));
+      if (f) return { ...c, status: 'checked', why: `Matches the finding on line ${lineOf(lines, f.line)}: ${f.title}.`, finding: f };
+      if (!ctx.rules.has(e.ruleId)) return drop('It names a rule that does not apply to this copy.');
+      return { ...c, status: 'opinion', why: 'The words are in your copy, but the rules do not flag them there.' };
+    }
+    case 'missing': {
+      const f = ctx.findings.find((x) => matches(x, e.ruleId) && x.missing);
+      if (f) return { ...c, status: 'checked', why: `Matches the finding for the whole piece: ${f.title}.`, finding: f };
+      return drop('It says something is missing that the rules found in place.');
+    }
+    case 'quote':
+      return inCopy(e.quote)
+        ? { ...c, status: 'opinion', why: 'The words are in your copy. No rule covers this point, so it is one reader’s view.' }
+        : drop(`It quotes words that are not in your copy ("${e.quote}").`);
+    case 'readability': {
+      const h = ctx.readability.hardSentences.find((x) => x.line === e.line);
+      return h
+        ? { ...c, status: 'checked', why: `Line ${lineOf(lines, h.line)} has a ${h.words}-word sentence.` }
+        : drop('It says a sentence is hard to read, but that line has no long sentence.');
+    }
+    case 'rewrite': {
+      const r = ctx.rewrites.find((x) => squash(x.original).includes(squash(e.quote)) && !squash(x.replacement).includes(squash(e.quote)));
+      return r
+        ? { ...c, status: 'checked', why: `Your rewrite on line ${lineOf(lines, r.line)} took out "${e.quote}".` }
+        : drop('It says a rewrite took words out, but no rewrite did.');
+    }
+  }
+}
+
+const SAFE = new Set(['promissory-language', 'tax-guaranteed-income']);
+const PAST = new Set(['performance-claims', 'forward-looking']);
+
+/** Challenges built from the findings alone, so the room works with no key. Each one checks out by construction. */
+export function fixedChallenges(ctx: RoomContext): Challenge[] {
+  const lines = splitLines(ctx.text);
+  const rank = (f: Finding) => (f.severity === 'high' ? 0 : f.severity === 'medium' ? 1 : 2);
+  const open = [...ctx.findings].sort((a, b) => rank(a) - rank(b) || a.line - b.line);
+  const inline = open.filter((f) => !f.missing && f.line >= 0 && f.end > f.start);
+  const missing = open.filter((f) => f.missing);
+  const at = (f: Finding) => `line ${lineOf(lines, f.line)}`;
+  const out: Challenge[] = [];
+
+  for (const f of inline.slice(0, 1)) {
+    out.push({ persona: 'compliance', says: `On ${at(f)} you say "${f.match}". What is that based on, and where would I find it?`, ask: f.plain, evidence: { kind: 'finding', ruleId: f.ruleId, quote: f.match } });
+  }
+  const m = missing[0];
+  if (m) out.push({ persona: 'compliance', says: `I can't sign this off yet: ${m.title.charAt(0).toLowerCase()}${m.title.slice(1)}.`, ask: m.plain, evidence: { kind: 'missing', ruleId: m.ruleId } });
+
+  // Each reader takes a different finding where there is one, so the room does not repeat itself.
+  const used = new Set<Finding>();
+  const pick = (...prefs: (Finding | undefined)[]) => {
+    const f = prefs.find((x) => x && !used.has(x)) ?? prefs.find(Boolean);
+    if (f) used.add(f);
+    return f;
+  };
+  for (const f of inline.slice(0, 1)) used.add(f);
+  const top = pick(...inline.filter((f) => f.severity === 'high'), ...inline);
+  if (top) {
+    out.push({ persona: 'regulator', says: `Read the way an ordinary customer would read it, "${top.match}" on ${at(top)} is the line I would ask you about. ${top.title}.`, ask: `Show the evidence behind it, or change the words. The rule is ${top.source.citation}.`, evidence: { kind: 'finding', ruleId: top.ruleId, quote: top.match } });
+  }
+
+  const promise = inline.find((f) => SAFE.has(f.check));
+  const past = inline.find((f) => PAST.has(f.check));
+  if (promise) used.add(promise);
+  if (promise) out.push({ persona: 'customer', says: `"${promise.match}" sounds like I can't lose. Is that what you're telling me?`, ask: 'Say plainly what could go wrong, in the same place as the claim.', evidence: { kind: 'finding', ruleId: promise.ruleId, quote: promise.match } });
+  else if (past) out.push({ persona: 'customer', says: `You say "${past.match}". So that is what I will get?`, ask: 'Say over what period and from what source, and that past results are no promise of future ones.', evidence: { kind: 'finding', ruleId: past.ruleId, quote: past.match } });
+  const warn = missing.find((f) => f.check === 'missing-disclosure');
+  if (warn) out.push({ persona: 'customer', says: 'Nothing here tells me what happens if it goes wrong for me.', ask: warn.plain, evidence: { kind: 'missing', ruleId: warn.ruleId } });
+
+  for (const r of ctx.rewrites) {
+    const lost = numbersIn(r.original).find((n) => !numbersIn(r.replacement).includes(n));
+    if (!lost) continue;
+    const quote = r.original.match(new RegExp(`[^\\s]*${lost.replace('.', '\\.')}[^\\s]*`))?.[0] ?? lost;
+    out.push({ persona: 'marketing', says: `The rewrite on line ${lineOf(lines, r.line)} took out "${quote}". That was the hook. Can we keep it and add what the rules need around it?`, ask: 'Keep the figure and add the period, the source or the warning the rule asks for.', evidence: { kind: 'rewrite', quote } });
+    break;
+  }
+  const hard = [...ctx.readability.hardSentences].sort((a, b) => b.words - a.words)[0];
+  if (hard) out.push({ persona: 'marketing', says: `Line ${lineOf(lines, hard.line)} runs to ${hard.words} words in one sentence. Most people will stop reading before the end.`, ask: 'Split it into two or three short sentences.', evidence: { kind: 'readability', line: hard.line } });
+
+  const head = pick(promise, ...inline.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...inline);
+  if (head) out.push({ persona: 'journalist', says: `If I were writing about misleading money ads, "${head.match}" is the line I would quote.`, ask: 'Change it so the claim would stand up if it were quoted on its own.', evidence: { kind: 'finding', ruleId: head.ruleId, quote: head.match } });
+  return out;
+}
+
+export const ROOM_SCHEMA = {
+  type: 'object',
+  properties: {
+    challenges: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          persona: { type: 'string', enum: ROOM.map((p) => p.id) },
+          says: { type: 'string' },
+          ask: { type: 'string' },
+          kind: { type: 'string', enum: ['finding', 'missing', 'quote', 'readability', 'rewrite', 'none'] },
+          ruleId: { type: 'string' },
+          quote: { type: 'string' },
+          line: { type: 'integer' },
+        },
+        required: ['persona', 'says', 'ask', 'kind', 'ruleId', 'quote', 'line'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['challenges'],
+  additionalProperties: false,
+} as const;
+
+function evidenceBrief(ctx: RoomContext): string {
+  const lines = splitLines(ctx.text);
+  const f = ctx.findings.map((x) =>
+    x.missing ? `- missing ${x.ruleId}: ${x.title}` : `- finding ${x.ruleId} on line ${lineOf(lines, x.line)} (index ${x.line}): "${x.match}". ${x.title}`,
+  );
+  const h = ctx.readability.hardSentences.map((x) => `- readability line index ${x.line}: ${x.words} words in one sentence`);
+  const r = ctx.rewrites.map((x) => `- rewrite on line index ${x.line}: "${x.original}" became "${x.replacement}"`);
+  return [...f, ...h, ...r].join('\n') || '- nothing flagged';
+}
+
+export function roomPrompt(ctx: RoomContext): { system: string; user: string } {
+  const people = ROOM.map((p) => `- ${p.id}: ${p.name}, who cares about ${p.cares}`).join('\n');
+  const system =
+    'You play five readers who push back on a piece of financial marketing before it is signed off. ' +
+    'Each reader gives one or two short, specific challenges in their own voice, and says in one line what would settle it. ' +
+    'Every challenge must point at one item from the evidence list: kind finding (give its ruleId and quote the flagged words exactly), ' +
+    'missing (give its ruleId), readability (give the line index), rewrite (quote the words the rewrite took out), ' +
+    'or quote (words copied exactly from the copy, for a point no rule covers). Use kind none only for a pure opinion. ' +
+    'Never quote a number that is not in the copy or the evidence list. Write plain, everyday sentences.';
+  const numbered = splitLines(ctx.text).map((l, i) => `${i}: ${l}`).join('\n');
+  const user =
+    `The readers:\n${people}\n\nThe copy, with line indexes:\n${numbered}\n\nThe evidence list:\n${evidenceBrief(ctx)}\n\n` +
+    'Return JSON: {"challenges":[{"persona":"...","says":"...","ask":"...","kind":"...","ruleId":"","quote":"","line":0}]}';
+  return { system, user };
+}
+
+export function replyPrompt(ctx: RoomContext, c: Challenge, answer: string): { system: string; user: string } {
+  const p = ROOM.find((x) => x.id === c.persona)!;
+  const system =
+    `You are ${p.name}, who cares about ${p.cares}. The writer has answered your challenge. ` +
+    'Reply in two or three plain sentences: say whether the answer settles it and, if not, exactly what is still missing. ' +
+    'Point at one item from the evidence list the same way as before (kind, ruleId, quote, line). Never quote a number that is not in the copy or the evidence list.';
+  const user =
+    `The copy:\n${ctx.text}\n\nThe evidence list:\n${evidenceBrief(ctx)}\n\nYour challenge: ${c.says}\nThe writer's answer: ${answer}\n\n` +
+    `Return JSON: {"challenges":[{"persona":"${c.persona}","says":"...","ask":"...","kind":"...","ruleId":"","quote":"","line":0}]}`;
+  return { system, user };
+}
+
+/** Reads the AI's challenges into the shared shape. Anything malformed is skipped. */
+export function parseRoom(raw: string): Challenge[] {
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) throw new Error('The AI reply could not be read');
+  let data: { challenges?: unknown };
+  try {
+    data = JSON.parse(raw.slice(start, end + 1)) as { challenges?: unknown };
+  } catch {
+    throw new Error('The AI reply could not be read');
+  }
+  if (!Array.isArray(data.challenges)) throw new Error('The AI reply could not be read');
+  return data.challenges.flatMap((x) => {
+    const o = x as Record<string, unknown>;
+    if (typeof o.persona !== 'string' || typeof o.says !== 'string') return [];
+    const str = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).trim() : '');
+    const kind = str('kind');
+    const evidence: Evidence | undefined =
+      kind === 'finding' ? { kind, ruleId: str('ruleId'), quote: str('quote') }
+      : kind === 'missing' ? { kind, ruleId: str('ruleId') }
+      : kind === 'quote' ? { kind, quote: str('quote') }
+      : kind === 'readability' ? { kind, line: typeof o.line === 'number' ? o.line : -1 }
+      : kind === 'rewrite' ? { kind, quote: str('quote') }
+      : undefined;
+    return [{ persona: o.persona as RoomPersona, says: o.says.trim(), ask: str('ask'), evidence }];
+  });
+}

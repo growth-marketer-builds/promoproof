@@ -3150,3 +3150,80 @@ section.step.dropping {
   margin: 0 0 12px;
   font-size: 0.9375rem;
 }
+
+/* The room: five readers push back before sign-off. */
+.room {
+  margin: 24px 0 8px;
+}
+
+.room-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.room-card {
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.room-card.reply {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+}
+
+.room-card p {
+  margin: 0 0 6px;
+}
+
+.room-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar.small {
+  width: 32px;
+  height: 32px;
+  font-size: 0.8125rem;
+}
+
+.room .badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  border: 1px solid currentColor;
+}
+
+.room .badge.checked {
+  color: var(--go);
+  background: var(--go-bg);
+}
+
+.room .badge.opinion {
+  color: var(--ink-2);
+}
+
+.room-card .says {
+  font-size: 1.0625rem;
+}
+
+.room-card .answer {
+  margin-top: 10px;
+}
+
+.room-card .answer textarea {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.room-drop {
+  margin-top: 12px;
+}

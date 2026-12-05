@@ -309,6 +309,23 @@
         <h1 id="s4-h" tabindex="-1">Sign-off</h1>
         <p class="lede">Marketing signs off first, then compliance, then legal. Each sign-off is tied to the exact words, so any later edit shows up.</p>
         <ol id="stages" class="stages"></ol>
+
+        <section id="room" class="room" aria-labelledby="room-h">
+          <h2 id="room-h">Before you sign: five readers push back</h2>
+          <p class="hint">
+            Your compliance reviewer, the regulator, a first-time customer, your head of marketing and a consumer
+            journalist each push on the copy. Every point is tied to something on the page. A point that is not tied
+            to anything is marked as one reader's view, and anything that quotes words or numbers your copy does
+            not have is dropped.
+          </p>
+          <ol id="room-list" class="room-list"></ol>
+          <div id="room-dropped"></div>
+          <div class="actions-row">
+            <button id="room-ai" type="button" class="button secondary">Ask the AI readers instead</button>
+            <button id="room-reset" type="button" class="button ghost" hidden>Back to the readers built from the rules</button>
+          </div>
+          <p id="room-status" class="hint" role="status" aria-live="polite"></p>
+        </section>
         <p id="open-note" class="note should" hidden></p>
         <p id="coverage-note-4" class="note should" hidden></p>
         <p id="changed-note-4" class="note warn" hidden></p>

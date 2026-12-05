@@ -166,6 +166,18 @@ thing in the brand's voice, and none of them is trusted on its own word:
    so you can see whether the punch survived. The options that were held back are listed with the
    reason.
 
+## Five readers push back
+
+Before sign-off, five readers push on the copy: your compliance reviewer, the regulator, a first-time
+customer, your head of marketing and a consumer journalist. With no key, their points are built from
+the findings, so each one is tied to a flagged line, a missing warning, a long sentence or a number a
+rewrite took out. With your own key an AI writes the points and you can answer back, and the same
+check runs on every line it writes:
+
+- **Checked** points match something on the page, and **Go to the fix** opens that problem.
+- **Opinion** points quote your copy but no rule covers them, so they are one reader's view.
+- **Dropped** points quote words or numbers your copy does not have, and are listed with the reason.
+
 ## Sign-off record
 
 Three stages: marketing, then compliance, then legal. Each decision records the reviewer, role,
