@@ -86,4 +86,21 @@ describe('the room', () => {
     expect(got[1]!.evidence).toBeUndefined();
     expect(() => parseRoom('nope')).toThrow('could not be read');
   });
+
+  it('fits each reader line to the kind of problem, and never quotes half a phrase', () => {
+    const crypto = 'Get £25 in free BTC when you sign up. Our ISA returned 11% last year. Crypto is high risk and you may lose all your money.';
+    const r = check(crypto, PACKS, s);
+    const c2: RoomContext = { text: crypto, findings: r.findings, rules: new Map(rulesInPlay(r, PACKS).map((x) => [x.id, x])), readability: r.readability, rewrites: [] };
+    const room = fixedChallenges(c2);
+    for (const x of room) {
+      const e = x.evidence;
+      const f = e?.kind === 'finding' ? r.findings.find((y) => y.ruleId === e.ruleId) : undefined;
+      // Only a claim is asked for its evidence: a banned reward or a reworded warning is not.
+      if (f && ['incentives', 'prominence', 'restricted-products', 'audience-legend'].includes(f.check)) expect(x.says + x.ask).not.toMatch(/what is that based on|show the evidence/i);
+      if (x.persona === 'journalist' && f) expect(f.check).not.toBe('prominence');
+      if (e?.kind === 'finding') expect(e.quote).not.toMatch(/\b(?:last|first|your|the|of|for)$/i);
+      expect(verifyChallenge(x, c2).status).not.toBe('dropped');
+    }
+  });
 });
+

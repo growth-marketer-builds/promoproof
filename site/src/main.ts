@@ -507,11 +507,15 @@ const dismissedCount = () => report.findings.length - activeFindings().length;
 function openFindings() {
   return [...activeFindings().filter((f) => !isFixed(f)), ...raisedByFixes()];
 }
+/** Counts in cards, as the list shows them, so every count on the page and in the record agrees. */
+function cardCounts(findings: Finding[]) {
+  const counts = { high: 0, medium: 0, low: 0 };
+  for (const c of cardsOf(ordered(findings))) counts[c[0]!.severity]++;
+  return counts;
+}
 function signoffReport(): Report {
   const findings = openFindings();
-  const counts = { high: 0, medium: 0, low: 0 };
-  for (const f of findings) counts[f.severity]++;
-  return { ...effectiveReport(), findings, counts };
+  return { ...effectiveReport(), findings, counts: cardCounts(findings) };
 }
 
 // One numbered list of every change still open, to paste into an email, a ticket or a brief,
@@ -2448,7 +2452,9 @@ function renderRoom() {
     return li;
   };
   const voices = new Set(kept.map((c) => c.persona)).size;
-  $('room-h').textContent = voices ? `Before you sign: ${voices} of ${ROOM.length} readers push back` : 'Before you sign: readers push back';
+  $('room-h').textContent = voices
+    ? `Before you sign: ${plural(kept.length, 'point', 'points')} from ${voices} of ${ROOM.length} readers`
+    : 'Before you sign: readers push back';
   const list = $('room-list');
   list.replaceChildren(...(kept.length ? kept.map((c, i) => card(c, i)) : [h('li', { class: 'room-card' }, h('p', {}, 'Nobody in the room has anything to push on. Every finding is fixed or set aside.'))]));
   $('room-dropped').replaceChildren(
@@ -2548,7 +2554,7 @@ async function renderSignoff() {
   $('stages').replaceChildren(...stages);
 
   // Sign-off is never blocked, but open must-fix items are said out loud before anyone approves.
-  const openMust = openFindings().filter((f) => f.severity === 'high').length;
+  const openMust = cardCounts(openFindings()).high;
   const openNote = $('open-note');
   const items = `${openMust} must-fix ${openMust === 1 ? 'item' : 'items'}`;
   openNote.hidden = openMust === 0;
@@ -2655,7 +2661,7 @@ async function onSignoff(e: Event) {
     $('reviewer').focus();
     return;
   }
-  const openMust = openFindings().filter((f) => f.severity === 'high').length;
+  const openMust = cardCounts(openFindings()).high;
   if (decision === 'approve' && openMust > 0 && val('comments').split(/\s+/).filter(Boolean).length < 5) {
     say(`${openMust} must-fix ${openMust === 1 ? 'item is' : 'items are'} still open. To approve anyway, explain why in Comments, in a full sentence of at least five words.`);
     $('comments').focus();

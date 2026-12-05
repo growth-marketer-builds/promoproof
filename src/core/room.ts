@@ -151,12 +151,35 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const inline = open.filter((f) => !f.missing && f.line >= 0 && f.end > f.start);
   const missing = open.filter((f) => f.missing);
   const at = (f: Finding) => `line ${lineOf(lines, f.line)}`;
+  // The flagged words, run on when they stop mid-phrase, so a reader never quotes half a thought:
+  // "returned 11% last" reads as "returned 11% last year". Up to three more words, never past punctuation.
+  const DANGLING = /\b(?:last|first|next|your|our|my|the|a|an|of|for|to|in|on|with|by|per|over|than|and|or|at|from|every|each|this|that|its|their)$/i;
+  const quoted = (f: Finding) => {
+    let run = f.match.trim();
+    const after = (lines[f.line] ?? '').slice(f.end).match(/^(?:\s+[^\s.,;:!?"“”()]+){1,3}/)?.[0]?.trim().split(/\s+/) ?? [];
+    while (DANGLING.test(run) && after.length) run = `${run} ${after.shift()}`;
+    return run;
+  };
+  // What a reader can fairly say depends on the kind of problem: only a claim can be asked for its evidence.
+  const EVIDENCE = new Set(['comparisons-rankings', 'performance-claims', 'ai-claims', 'testimonials-endorsements', 'forward-looking']);
+  const CLAIM = new Set([...EVIDENCE, 'promissory-language', 'tax-guaranteed-income', 'incentives']);
   const out: Challenge[] = [];
 
-  for (const f of inline.slice(0, 1)) {
-    out.push({ persona: 'compliance', says: `On ${at(f)} you say "${f.match}". What is that based on, and where would I find it?`, ask: f.plain, evidence: { kind: 'finding', ruleId: f.ruleId, quote: f.match } });
+  const first = inline[0];
+  if (first) {
+    const q = quoted(first);
+    const says = EVIDENCE.has(first.check)
+      ? `On ${at(first)} you say "${q}". What is that based on, and where would I find it?`
+      : first.check === 'incentives'
+        ? `${at(first).replace(/^l/, 'L')} offers "${q}". The rules do not allow that reward here, so I can't sign it off.`
+        : first.check === 'promissory-language' || first.check === 'tax-guaranteed-income'
+          ? `On ${at(first)} you say "${q}". I can't sign off a promise like that.`
+          : `I can't sign off "${q}" on ${at(first)} as it stands: ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}.`;
+    out.push({ persona: 'compliance', says, ask: first.plain, evidence: { kind: 'finding', ruleId: first.ruleId, quote: q } });
   }
-  const m = missing[0];
+  // The customer takes a risk warning where there is one, so the compliance reviewer names a different gap.
+  const risk = missing.find((f) => f.check === 'missing-disclosure' && /risk|lose|loss|capital/i.test(`${f.title} ${f.plain}`));
+  const m = missing.find((f) => f !== risk) ?? (risk && !missing.some((f) => f !== risk) ? risk : undefined);
   if (m) out.push({ persona: 'compliance', says: `I can't sign this off yet: ${m.title.charAt(0).toLowerCase()}${m.title.slice(1)}.`, ask: m.plain, evidence: { kind: 'missing', ruleId: m.ruleId } });
 
   // Each reader takes different words where there are any, so the room does not repeat itself: two findings on
@@ -169,18 +192,30 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
     if (f) used.add(f);
     return f;
   };
-  for (const f of inline.slice(0, 1)) used.add(f);
+  if (first) used.add(first);
   const top = pick(...inline.filter((f) => f.severity === 'high'), ...inline);
   if (top) {
-    out.push({ persona: 'regulator', says: `Read the way an ordinary customer would read it, "${top.match}" on ${at(top)} is the line I would ask you about. ${top.title}.`, ask: `Show the evidence behind it, or change the words. The rule is ${top.source.citation}.`, evidence: { kind: 'finding', ruleId: top.ruleId, quote: top.match } });
+    const q = quoted(top);
+    const says = CLAIM.has(top.check)
+      ? `Read the way an ordinary customer would read it, "${q}" on ${at(top)} is the line I would ask you about. ${top.title}.`
+      : `"${q}" on ${at(top)} is where I would start. ${top.title}.`;
+    const ask = EVIDENCE.has(top.check) ? `Show the evidence behind it, or change the words. The rule is ${top.source.citation}.` : `${top.plain} The rule is ${top.source.citation}.`;
+    out.push({ persona: 'regulator', says, ask, evidence: { kind: 'finding', ruleId: top.ruleId, quote: q } });
   }
 
   const promise = pick(...inline.filter((f) => SAFE.has(f.check)));
   const past = promise ? undefined : pick(...inline.filter((f) => PAST.has(f.check)));
-  if (promise) out.push({ persona: 'customer', says: `"${promise.match}" sounds like I can't lose. Is that what you're telling me?`, ask: 'Say plainly what could go wrong, in the same place as the claim.', evidence: { kind: 'finding', ruleId: promise.ruleId, quote: promise.match } });
-  else if (past) out.push({ persona: 'customer', says: `You say "${past.match}". So that is what I will get?`, ask: 'Say over what period and from what source, and that past results are no promise of future ones.', evidence: { kind: 'finding', ruleId: past.ruleId, quote: past.match } });
-  const warn = missing.find((f) => f.check === 'missing-disclosure');
-  if (warn) out.push({ persona: 'customer', says: 'Nothing here tells me what happens if it goes wrong for me.', ask: warn.plain, evidence: { kind: 'missing', ruleId: warn.ruleId } });
+  if (promise) out.push({ persona: 'customer', says: `"${quoted(promise)}" sounds like I can't lose. Is that what you're telling me?`, ask: 'Say plainly what could go wrong, in the same place as the claim.', evidence: { kind: 'finding', ruleId: promise.ruleId, quote: quoted(promise) } });
+  else if (past) out.push({ persona: 'customer', says: `You say "${quoted(past)}". So that is what I will get?`, ask: 'Say over what period and from what source, and that past results are no promise of future ones.', evidence: { kind: 'finding', ruleId: past.ruleId, quote: quoted(past) } });
+  const warn = risk && risk !== m ? risk : missing.find((f) => f.check === 'missing-disclosure' && f !== m);
+  if (warn) {
+    const says = /past performance|past returns/i.test(`${warn.title} ${warn.plain}`)
+      ? 'Nothing here tells me the past returns might not happen again.'
+      : /tax/i.test(warn.title)
+        ? 'Nothing here tells me whether the tax benefit applies to me.'
+        : 'Nothing here tells me what happens if it goes wrong for me.';
+    out.push({ persona: 'customer', says, ask: warn.plain, evidence: { kind: 'missing', ruleId: warn.ruleId } });
+  }
 
   // A figure taken out of a promise ("guaranteed returns of 7%") should stay out, so only a past result is argued for.
   const PROMISE = /\b(?:guarantee\w*|promis\w*|risk[- ]free|zero[- ]risk|no[- ]risk|can(?:'|’)?t\s+lose|assured|certain|fixed\s+returns?)\b/i;
@@ -195,8 +230,10 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const hard = [...ctx.readability.hardSentences].sort((a, b) => b.words - a.words)[0];
   if (hard) out.push({ persona: 'marketing', says: `Line ${lineOf(lines, hard.line)} runs to ${hard.words} words in one sentence. Most people will stop reading before the end.`, ask: 'Split it into two or three short sentences.', evidence: { kind: 'readability', line: hard.line } });
 
-  const head = pick(...inline.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...inline);
-  if (head) out.push({ persona: 'journalist', says: `If I were writing about misleading money ads, "${head.match}" is the line I would quote.`, ask: 'Change it so the claim would stand up if it were quoted on its own.', evidence: { kind: 'finding', ruleId: head.ruleId, quote: head.match } });
+  // The journalist quotes a claim, never a warning that is in the wrong place or a missing legend.
+  const claims = inline.filter((f) => CLAIM.has(f.check));
+  const head = pick(...claims.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...claims);
+  if (head) out.push({ persona: 'journalist', says: `If I were writing about misleading money ads, "${quoted(head)}" is the line I would quote.`, ask: 'Change it so the claim would stand up if it were quoted on its own.', evidence: { kind: 'finding', ruleId: head.ruleId, quote: quoted(head) } });
   return out;
 }
 
