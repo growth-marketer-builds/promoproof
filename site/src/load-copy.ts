@@ -3,13 +3,13 @@ import { detectProducts, splitLines } from '../../src/core/index.js';
 import { type CheckSettings } from '../../src/core/types.js';
 import { SAMPLES } from './samples.js';
 import { parseFile, ReadError } from './parse.js';
-import { h, $, save, typePhrase } from './ui.js';
+import { h, $, typePhrase, norm } from './ui.js';
 import { DEFAULT_SETTINGS, state, PRODUCT_NONE } from './state.js';
-import { renderCoverageWarn, renderLongNotes, runCheck, ai, withAi, report, fixed, guessType, keyOf, rewriteEnds, rewriteStarts, setAi, setReport } from './checking.js';
+import { renderCoverageWarn, renderLongNotes, runCheck, withAi, report, fixed, guessType, keyOf, rewriteEnds, rewriteStarts, setAi, setReport } from './checking.js';
 import { goTo, renderStepper } from './steps.js';
-import { guessCountries, syncSettingsForm } from './setup.js';
-import { norm, rerun } from './results-view.js';
-import { work, openHandoff } from './signoff.js';
+import { rerun } from './results-view.js';
+import { openHandoff } from './signoff.js';
+import { nav } from './nav.js';
 
 // ---------- Loading copy ----------
 
@@ -38,7 +38,7 @@ export function toStep2() {
     state.typeNeeded = !guess;
     if (guess) {
       state.settings.contentType = guess;
-      syncSettingsForm();
+      nav.syncSettingsForm();
       hint.textContent = `Guessed from your copy: ${typePhrase(guess)}. Change it if that is wrong.`;
     } else {
       document.querySelectorAll<HTMLInputElement>('input[name="type"]').forEach((i) => (i.checked = false));
@@ -48,10 +48,10 @@ export function toStep2() {
   // What the copy promotes is read from its words, so the first answer is already filled in.
   if (!state.productsTouched) {
     state.settings.products = detectProducts(state.text);
-    syncSettingsForm();
+    nav.syncSettingsForm();
     $('product-hint').textContent = state.settings.products.length ? 'Picked from your words. Change it if that is wrong.' : PRODUCT_NONE;
   }
-  if (!SAMPLES.some((s) => s.id === state.docId)) guessCountries();
+  if (!SAMPLES.some((s) => s.id === state.docId)) nav.guessCountries();
   renderCoverageWarn();
   goTo(2);
 }
@@ -81,7 +81,7 @@ export function setDocument(id: string, title: string, text: string, hasImages: 
   $<HTMLTextAreaElement>('editor').value = text;
   $('clear-copy').hidden = !text;
   fitEditor();
-  syncSettingsForm();
+  nav.syncSettingsForm();
   renderLongNotes();
 }
 
@@ -190,3 +190,8 @@ export function toggleEdit() {
     $('edit').focus();
   }
 }
+
+// Lower modules call these through nav, so they never import this module back.
+nav.setDocument = setDocument;
+nav.fitEditor = fitEditor;
+nav.loadSample = loadSample;

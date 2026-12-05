@@ -1,25 +1,16 @@
 // The results: the summary at the top and the copy with each problem marked.
-import { check, COUNTRY_PACKS, countryLabel, insertAfterLine, PACKS, ruleApplies, splitLines } from '../../src/core/index.js';
-import { PRODUCT_LABELS, PRODUCTS, type Finding, type Product } from '../../src/core/types.js';
-import { runOnEnd, type Checked } from '../../src/core/room.js';
-import { h, $, icon, SEV, store, typePhrase, AUDIENCES } from './ui.js';
+import { insertAfterLine, PACKS, ruleApplies, splitLines } from '../../src/core/index.js';
+import { type Finding } from '../../src/core/types.js';
+import { runOnEnd } from '../../src/core/room.js';
+import { h, $, icon, SEV } from './ui.js';
 import { state } from './state.js';
-import { usFirm, gapWords, reportGaps, notFullyChecked, renderLongNotes, runCheck, withAi, report, fixed, buildFixed, isFixed, raisedByFixes, keyOf, activeFindings, sevRank, isInline, rwEnd, rwStart, ordered, effectiveReport, notEnglish, dismissedCount, openFindings, setReport, setFixed } from './checking.js';
-import { goTo } from './steps.js';
-import { cardsOf, openItem, renderChecklist, item } from './checklist.js';
+import { gapWords, reportGaps, notFullyChecked, renderLongNotes, runCheck, withAi, report, fixed, buildFixed, isFixed, raisedByFixes, keyOf, activeFindings, sevRank, isInline, rwEnd, rwStart, ordered, effectiveReport, notEnglish, dismissedCount, openFindings, setReport, setFixed, cardsOf, settingsSentence } from './checking.js';
 import { renderReadability } from './rewrites.js';
 import { renderSignoff, keepWork } from './signoff.js';
+import { nav } from './nav.js';
 
 // ---------- Rendering ----------
 
-// Wording marked as approved by compliance is remembered on this device. It is never skipped
-// silently: the item still shows, says when it was marked, and a person chooses to skip it again.
-export interface Approved { ruleId: string; words: string; date: string }
-export let approved = store<Approved[]>('approved', []);
-export const setApproved = (v: Approved[]) => { approved = v; };
-export const APPROVED_REASON = 'Compliance has approved this wording';
-export const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
-export const approvalFor = (f: Finding) => approved.find((a) => a.ruleId === f.ruleId && a.words === norm(f.match));
 
 export function rerun() {
   setReport(withAi(runCheck(state.text)));
@@ -31,7 +22,7 @@ export function renderResults() {
   setFixed(buildFixed());
   renderHead();
   renderDoc();
-  renderChecklist();
+  nav.renderChecklist();
   renderReadability();
   keepWork();
 }
@@ -40,26 +31,7 @@ export const rulesRun = () =>
   PACKS.filter((p) => report.packs.includes(p.id)).reduce((n, p) => n + p.rules.filter((r) => ruleApplies(r, report.settings, report.products)).length, 0);
 export const REPO = 'https://github.com/growth-marketer-builds/fairpromo';
 
-export function listAnd(items: string[]): string {
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '');
-}
 
-export function settingsSentence() {
-  const s = state.settings;
-  const aud = AUDIENCES.find((a) => a[0] === s.audience)?.[1].toLowerCase() ?? s.audience;
-  const firmNote = usFirm === 'adviser' ? ' (as an investment adviser)' : usFirm === 'broker' ? ' (as a broker-dealer)' : ' (adviser and broker-dealer rules)';
-  const names = [...new Set(s.countries.map((c) => (COUNTRY_PACKS[c]?.includes('eu-mica') ? 'the European Union' : c === 'US' ? countryLabel(c) + firmNote : countryLabel(c))))];
-  const places = listAnd(names);
-  // One product reads in full ("investments and funds"); several read short, so the list never doubles up its "and".
-  const SHORT: Record<Product, string> = { investments: 'investments', crypto: 'crypto', savings: 'savings', payments: 'payments', credit: 'credit' };
-  const about =
-    report.products.length < PRODUCTS.length
-      ? ` about ${report.products.length === 1 ? PRODUCT_LABELS[report.products[0]!] : listAnd(report.products.map((p) => SHORT[p]))}`
-      : s.products?.length
-        ? ''
-        : ' about any product, since the copy names none, so every product’s rules ran';
-  return `Checked as ${typePhrase(s.contentType)}${about} for ${aud} in ${places || 'no country'}.`;
-}
 
 // A rough guess at copy in another language: common small words from other European languages
 // outnumber English ones, or most letters are outside the Latin alphabet, or the copy has accented
@@ -188,7 +160,7 @@ function renderHead() {
   $('copy-fixed').hidden = fixed.text === state.text;
   $('settings-summary').replaceChildren(
     `${settingsSentence()} ${rulesRun()} of ${PACKS.reduce((n, p) => n + p.rules.length, 0)} rules apply to this copy. `,
-    h('button', { type: 'button', onclick: () => goTo(2) }, 'Change', h('span', { class: 'visually-hidden' }, ' these answers')),
+    h('button', { type: 'button', onclick: () => nav.goTo(2) }, 'Change', h('span', { class: 'visually-hidden' }, ' these answers')),
   );
   $('image-note').hidden = !state.hasImages;
   // When the engine finds no English at all it says so in the coverage note, so this one is not shown twice.
@@ -233,7 +205,7 @@ function renderDoc() {
           h(
             'li',
             { class: `missing-here ${SEV[f.severity].cls}` },
-            h('button', { type: 'button', onclick: () => openItem(keyOf(f)) }, h('b', {}, 'Missing here: '), h('span', {}, f.plain)),
+            h('button', { type: 'button', onclick: () => nav.openItem(keyOf(f)) }, h('b', {}, 'Missing here: '), h('span', {}, f.plain)),
           ),
         );
       }
@@ -280,12 +252,12 @@ function renderDoc() {
               tabindex: '0',
               role: 'button',
               'aria-label': `${SEV[o.severity].word}: ${o.title}. Words: ${chunk}`,
-              onclick: () => openItem(key),
+              onclick: () => nav.openItem(key),
               onkeydown: (e: Event) => {
                 const k = (e as KeyboardEvent).key;
                 if (k === 'Enter' || k === ' ') {
                   e.preventDefault();
-                  openItem(key);
+                  nav.openItem(key);
                 }
               },
             },

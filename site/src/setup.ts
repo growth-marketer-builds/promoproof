@@ -1,19 +1,20 @@
 // Wiring the page: buttons, the settings form and the markets.
-import { check, COUNTRY_PACKS, countryLabel, DISCLAIMER, guessMarkets, longDate, PACKS, packsForCountries } from '../../src/core/index.js';
+import { COUNTRY_PACKS, countryLabel, DISCLAIMER, guessMarkets, longDate, PACKS, packsForCountries } from '../../src/core/index.js';
 import { CONTENT_TYPES, PRODUCTS, type Channel, type Product } from '../../src/core/types.js';
 import { LOG_LIMITS, logToCsv } from '../../src/core/approval.js';
 import { SAMPLES } from './samples.js';
 import { ACCEPT, looksLikeHtml, parseHtml } from './parse.js';
-import { h, $, icon, SEV, sevIcon, store, save, download, TYPE_LABEL, TYPE_ICON, AUDIENCES, CHANNELS, REGIONS, EXCLUDABLE, DECISIONS, MAIN_EXAMPLES } from './ui.js';
+import { h, $, icon, SEV, sevIcon, store, save, download, TYPE_LABEL, TYPE_ICON, AUDIENCES, CHANNELS, REGIONS, EXCLUDABLE, DECISIONS, MAIN_EXAMPLES, listAnd, readChecked } from './ui.js';
 import { DEFAULT_SETTINGS, state, PRODUCT_CHOICE } from './state.js';
-import { readProducts, UsFirm, PACKS_NOTE, usFirm, renderCoverageWarn, renderLongNotes, report, fixed, keyOf, effectiveReport, dismissedCount, amendsText, setUsFirm } from './checking.js';
+import { readProducts, UsFirm, PACKS_NOTE, usFirm, renderCoverageWarn, renderLongNotes, report, fixed, keyOf, effectiveReport, dismissedCount, amendsText, setUsFirm, revisions } from './checking.js';
 import { goTo } from './steps.js';
 import { exampleTile, fitShow, setupShow } from './showcase.js';
 import { toStep2, setText, fitEditor, readFile, clearCopy, toggleEdit } from './load-copy.js';
-import { rulesRun, listAnd } from './results-view.js';
+import { rulesRun } from './results-view.js';
 import { copyText } from './rewrites.js';
-import { revisions, fileBase, exportDocx } from './exports.js';
+import { fileBase, exportDocx } from './exports.js';
 import { onSignoff, exportPdf, clearLog, keepWork, exportHandoff, log } from './signoff.js';
+import { nav } from './nav.js';
 
 export function setupStatic() {
   $('disclaimer').textContent = DISCLAIMER;
@@ -312,9 +313,6 @@ export function setupStatic() {
   });
 }
 
-export function readChecked(name: string): string[] {
-  return [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
-}
 function readCountries() {
   state.countriesTouched = true;
   state.settings.countries = readChecked('country').flatMap((c) => (c === 'EU' ? ['FR'] : [c]));
@@ -357,3 +355,7 @@ export function syncSettingsForm() {
   document.querySelectorAll<HTMLInputElement>('input[name="product"]').forEach((i) => (i.checked = (s.products ?? []).includes(i.value as Product)));
   $('us-firm-q').hidden = !s.countries.includes('US');
 }
+
+// Lower modules call these through nav, so they never import this module back.
+nav.guessCountries = guessCountries;
+nav.syncSettingsForm = syncSettingsForm;

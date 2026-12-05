@@ -1,12 +1,11 @@
 // The three steps and the stepper at the top of the page.
-import { check } from '../../src/core/index.js';
 import { h, $, HOME_TITLE, STEPS } from './ui.js';
 import { state } from './state.js';
 import { renderCoverageWarn, LONG_COPY, tooLong, TOO_LONG } from './checking.js';
 import { fitShow } from './showcase.js';
-import { fitEditor } from './load-copy.js';
 import { rerun } from './results-view.js';
 import { keepWork } from './signoff.js';
+import { nav } from './nav.js';
 
 // ---------- Steps ----------
 
@@ -52,7 +51,7 @@ export function goTo(step: number, focus = true, push = true) {
   keepWork();
   document.querySelectorAll<HTMLElement>('section.step').forEach((s) => (s.hidden = Number(s.dataset.step) !== step));
   if (step === 1) {
-    fitEditor();
+    nav.fitEditor();
     fitShow();
   }
   if (step === 2) renderCoverageWarn();
@@ -87,3 +86,6 @@ export function renderStepper() {
     }),
   );
 }
+
+// Lower modules call these through nav, so they never import this module back.
+nav.goTo = goTo;

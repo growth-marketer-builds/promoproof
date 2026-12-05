@@ -4,10 +4,10 @@ import { TOOK_TOO_LONG, askModel, rulesInPlay, type SecondReadProvider } from '.
 import { ROOM, ROOM_SCHEMA, fixedChallenges, parseRoom, replyPrompt, roomPrompt, verifyChallenge, type Challenge, type Checked, type RoomContext } from '../../src/core/room.js';
 import { h, $ } from './ui.js';
 import { state } from './state.js';
-import { ai, report, fixed, isFixed, keyOf, activeFindings, plural } from './checking.js';
+import { report, isFixed, keyOf, activeFindings, plural, revisions } from './checking.js';
 import { goTo } from './steps.js';
-import { openItem, item } from './checklist.js';
-import { revisions } from './exports.js';
+import { openItem } from './checklist.js';
+import { nav } from './nav.js';
 
 // The room: five readers push back before sign-off. Built from the findings, or written by the AI with the
 // visitor's key. Either way every point is checked against the page each time it is shown.
@@ -152,3 +152,6 @@ function setupRoom() {
   });
 }
 setupRoom();
+
+// Lower modules call these through nav, so they never import this module back.
+nav.renderRoom = renderRoom;

@@ -2,15 +2,10 @@
 import { splitLines } from '../../src/core/index.js';
 import { $, download } from './ui.js';
 import { state } from './state.js';
-import { isFixed, raisedOnOriginal, keyOf, activeFindings, isInline, rwEnd, rwStart, draftLead, effectiveReport } from './checking.js';
+import { isFixed, raisedOnOriginal, keyOf, draftLead, effectiveReport, revisions } from './checking.js';
 
 // ---------- Exports ----------
 
-export function revisions() {
-  return activeFindings()
-    .filter((f) => isInline(f) && state.rewrites[keyOf(f)] !== undefined)
-    .map((f) => ({ line: f.line, start: rwStart(f), end: rwEnd(f), replacement: state.rewrites[keyOf(f)] ?? '' }));
-}
 
 // Pasted copy has no file name, so files and records are named from its opening words instead of "Your copy".
 export function docTitle() {

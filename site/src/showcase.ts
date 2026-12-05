@@ -4,8 +4,8 @@ import { type Finding } from '../../src/core/types.js';
 import { SAMPLES } from './samples.js';
 import { runOnEnd } from '../../src/core/room.js';
 import { h, $, icon, SEV, TYPE_ICON } from './ui.js';
-import { ai, tidy, sevRank } from './checking.js';
-import { loadSample } from './load-copy.js';
+import { tidy, sevRank } from './checking.js';
+import { nav } from './nav.js';
 
 // ---------- Setup ----------
 
@@ -17,7 +17,7 @@ export function exampleTile(id: string) {
     {},
     h(
       'button',
-      { type: 'button', class: 'example', 'data-id': s.id, onclick: () => loadSample(s.id) },
+      { type: 'button', class: 'example', 'data-id': s.id, onclick: () => nav.loadSample(s.id) },
       icon(TYPE_ICON[s.settings.contentType]),
       h('span', { class: 'example-text' }, h('strong', {}, s.label), h('span', {}, s.role)),
       icon(['M9 6l6 6-6 6'], 'icon chevron'),
@@ -308,7 +308,7 @@ export function setupShow() {
     if (!area.contains((e as FocusEvent).relatedTarget as Node)) hold(false);
   });
   document.addEventListener('visibilitychange', () => hold(document.hidden));
-  $('show-open').addEventListener('click', () => loadSample(SHOWS[showAt]?.sample ?? 'lena-post'));
+  $('show-open').addEventListener('click', () => nav.loadSample(SHOWS[showAt]?.sample ?? 'lena-post'));
   // The sheet keeps the height of its tallest example, so the page never jumps as they change.
   const sheet = $('show-panel');
   const fit = (fitShow = () => {

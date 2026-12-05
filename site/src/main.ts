@@ -1,15 +1,18 @@
 // FairPromo's demo page: start-up and the optional AI second read. Each step of the page lives in its own
 // module in this folder (ui, state, checking, steps, showcase, setup, load-copy, results-view, checklist,
 // rewrites, exports, room-view and signoff).
-import { check, PACKS } from '../../src/core/index.js';
+import { PACKS } from '../../src/core/index.js';
 import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, secondRead, type SecondReadProvider } from '../../src/core/second-read.js';
 import { h, $ } from './ui.js';
 import { state } from './state.js';
-import { runCheck, ai, plural, setAi } from './checking.js';
+import { runCheck, plural, setAi } from './checking.js';
 import { goTo } from './steps.js';
 import { setupStatic, syncSettingsForm } from './setup.js';
 import { rerun } from './results-view.js';
 import { restoreWork } from './signoff.js';
+// The checklist and the room fill in their nav calls when they load. Nothing imports them back, so load them here.
+import './checklist.js';
+import './room-view.js';
 // ---------- Start ----------
 
 setupStatic();

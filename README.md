@@ -250,15 +250,16 @@ annotation on the exact line, with the rule and its source.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: growth-marketer-builds/fairpromo@ff3f249656147eac4b7cc2cf7f760d54694d623e  # 0.2.1
+- uses: growth-marketer-builds/fairpromo@1d3a1aa4c9c541fa5e6c49eb960724f4413bfb75  # main, 5 Dec 2026
   with:
     files: copy/launch-email.md copy/landing.md
     type: email
     country: GB
 ```
 
-The snippet pins a full commit, the 0.2.1 code, so the rules in your workflow change only when you move
-the pin.
+The snippet pins a full commit, the rules on main on 5 December 2026, so the rules in your workflow change
+only when you move the pin. The newest tagged release is v0.2.0; `package.json` already says 0.2.1 for the
+next one, which is not tagged yet.
 
 ## Privacy
 

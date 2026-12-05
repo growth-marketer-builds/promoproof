@@ -1,24 +1,18 @@
 // Sign-off, the approval log, work kept while the tab is open, and handing the work on.
-import { check } from '../../src/core/index.js';
 import { type CheckSettings, type Finding } from '../../src/core/types.js';
 import { addApproval, formatWhen, nextStage, normalise, sha256, STAGES, verifyLog, type ApprovalEntry, type Decision, type Stage } from '../../src/core/approval.js';
 import { type TextImage } from '../../src/export/approval-pdf.js';
-import { h, $, icon, ICONS, SEV, save, download, STAGE_TEXT, LOGGED } from './ui.js';
+import { h, $, icon, ICONS, SEV, save, download, STAGE_TEXT, LOGGED, readChecked } from './ui.js';
 import { DEFAULT_SETTINGS, state } from './state.js';
-import { UsFirm, usFirm, notFullyChecked, gapSentence, ai, report, Fixed, fixed, isFixed, raisedByFixes, keyOf, rewriteEnds, plural, openFindings, cardCounts, signoffReport, setAi, setUsFirm } from './checking.js';
-import { goTo } from './steps.js';
-import { readChecked } from './setup.js';
-import { setDocument } from './load-copy.js';
-import { approved } from './results-view.js';
-import { item } from './checklist.js';
+import { UsFirm, usFirm, notFullyChecked, gapSentence, ai, report, fixed, isFixed, raisedByFixes, keyOf, rewriteEnds, plural, openFindings, cardCounts, signoffReport, setAi, setUsFirm } from './checking.js';
 import { docTitle, fileBase } from './exports.js';
-import { renderRoom } from './room-view.js';
+import { nav } from './nav.js';
 
 /** The sign-off record for the copy open now. */
 export const log = () => state.logs[state.docId] ?? [];
 
 export async function renderSignoff() {
-  renderRoom();
+  nav.renderRoom();
   const entries = log();
   const hash = await sha256(normalise(fixed.text));
   const next = nextStage(entries, hash);
@@ -277,7 +271,7 @@ export function keepWork() {
 function applyWork(w: Partial<Work>): boolean {
   if (typeof w.text !== 'string' || !w.text.trim()) return false;
   restoring = true;
-  setDocument(String(w.docId ?? 'custom'), String(w.title ?? 'Your copy'), w.text, !!w.hasImages, w.settings && Array.isArray(w.settings.countries) ? { ...DEFAULT_SETTINGS, ...w.settings } : undefined);
+  nav.setDocument(String(w.docId ?? 'custom'), String(w.title ?? 'Your copy'), w.text, !!w.hasImages, w.settings && Array.isArray(w.settings.countries) ? { ...DEFAULT_SETTINGS, ...w.settings } : undefined);
   state.typeTouched = !!w.typeTouched;
   state.productsTouched = !!w.productsTouched;
   state.countriesTouched = !!w.countriesTouched;
@@ -299,7 +293,7 @@ export function restoreWork(): boolean {
       const n = w.ai.findings.length;
       $('ai-status').textContent = `Kept from before the page reloaded: the AI second read found ${plural(n, 'more thing', 'more things')} to check, marked AI read. Run it again after you change the copy.`;
     }
-    goTo(Math.max(1, Math.min(state.reached, Number(w.step) || 1)), false, false);
+    nav.goTo(Math.max(1, Math.min(state.reached, Number(w.step) || 1)), false, false);
     // Rebuild the step history, so Back after a reload goes to the step before, not off the site.
     history.replaceState({ step: 1 }, '');
     for (let s = 2; s <= state.step; s++) history.pushState({ step: s }, '');
@@ -345,7 +339,7 @@ export function openHandoff(raw: string): boolean {
     }
     // A reviewer sees the copy and what is still open before the sign-off form, not the form on its own.
     state.reached = 4;
-    goTo(3);
+    nav.goTo(3);
     const last = entries[entries.length - 1];
     const note = $('handoff-note');
     note.textContent = last

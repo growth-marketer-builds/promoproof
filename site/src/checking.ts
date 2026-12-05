@@ -1,12 +1,8 @@
 // Reading the settings, running the check, what could not be checked, fixes and what is left to do.
-import { applyFixes, check, coverageGaps, effectiveProducts, insertAfterLine, PACKS, packsForCountries, splitLines, type CoverageGap } from '../../src/core/index.js';
-import { PRODUCT_LABELS, type CheckSettings, type ContentType, type Finding, type Product, type Report, type Severity } from '../../src/core/types.js';
-import { h, $, SEV, store } from './ui.js';
+import { applyFixes, check, coverageGaps, effectiveProducts, insertAfterLine, PACKS, packsForCountries, splitLines, COUNTRY_PACKS, countryLabel, type CoverageGap } from '../../src/core/index.js';
+import { PRODUCT_LABELS, PRODUCTS, type CheckSettings, type ContentType, type Finding, type Product, type Report, type Severity } from '../../src/core/types.js';
+import { h, $, SEV, store, norm, listAnd, readChecked, typePhrase, AUDIENCES } from './ui.js';
 import { state, PRODUCT_NONE } from './state.js';
-import { readChecked } from './setup.js';
-import { norm, listAnd, settingsSentence } from './results-view.js';
-import { groups, cardsOf } from './checklist.js';
-import { revisions } from './exports.js';
 
 export function readProducts() {
   state.productsTouched = true;
@@ -310,4 +306,59 @@ export function amendsText(): string {
     return `${i + 1}. ${SEV[f.severity].word}. ${where}${f.title}. ${f.plain} (${f.source.citation}, ${f.source.url})`;
   });
   return [`Changes to make, most serious first (checked by FairPromo on ${new Date().toISOString().slice(0, 10)}):`, ...lines, '', ...gapLine, settingsSentence(), 'An aid for the person who approves the copy, not a replacement for them.'].join('\n');
+}
+
+// Wording marked as approved by compliance is remembered on this device. It is never skipped
+// silently: the item still shows, says when it was marked, and a person chooses to skip it again.
+export interface Approved { ruleId: string; words: string; date: string }
+export let approved = store<Approved[]>('approved', []);
+export const setApproved = (v: Approved[]) => { approved = v; };
+export const APPROVED_REASON = 'Compliance has approved this wording';
+export const approvalFor = (f: Finding) => approved.find((a) => a.ruleId === f.ruleId && a.words === norm(f.match));
+
+/** The settings the check ran with, in one sentence. */
+export function settingsSentence() {
+  const s = state.settings;
+  const aud = AUDIENCES.find((a) => a[0] === s.audience)?.[1].toLowerCase() ?? s.audience;
+  const firmNote = usFirm === 'adviser' ? ' (as an investment adviser)' : usFirm === 'broker' ? ' (as a broker-dealer)' : ' (adviser and broker-dealer rules)';
+  const names = [...new Set(s.countries.map((c) => (COUNTRY_PACKS[c]?.includes('eu-mica') ? 'the European Union' : c === 'US' ? countryLabel(c) + firmNote : countryLabel(c))))];
+  const places = listAnd(names);
+  // One product reads in full ("investments and funds"); several read short, so the list never doubles up its "and".
+  const SHORT: Record<Product, string> = { investments: 'investments', crypto: 'crypto', savings: 'savings', payments: 'payments', credit: 'credit' };
+  const about =
+    report.products.length < PRODUCTS.length
+      ? ` about ${report.products.length === 1 ? PRODUCT_LABELS[report.products[0]!] : listAnd(report.products.map((p) => SHORT[p]))}`
+      : s.products?.length
+        ? ''
+        : ' about any product, since the copy names none, so every product’s rules ran';
+  return `Checked as ${typePhrase(s.contentType)}${about} for ${aud} in ${places || 'no country'}.`;
+}
+
+/** Findings grouped into cards: the same rule on the same words, and rules on overlapping words. */
+export function cardsOf(items: Finding[]): Finding[][] {
+  const byWords = new Map<string, Finding[]>();
+  for (const f of items) {
+    const id = isInline(f) && !f.ai ? `${f.ruleId}|${norm(f.match)}` : keyOf(f);
+    const list = byWords.get(id) ?? [];
+    list.push(f);
+    byWords.set(id, list);
+  }
+  // Rules that flag overlapping words on the same line are one thing to fix: "guaranteed returns of 7%" is one card
+  // that lists every rule it breaks, not four cards. The first card in order (the most serious) leads.
+  const cards = [...byWords.values()];
+  const overlaps = (a: Finding, b: Finding) => isInline(a) && isInline(b) && !a.ai && !b.ai && a.line === b.line && a.start < b.end && b.start < a.end;
+  const out: Finding[][] = [];
+  for (const card of cards) {
+    const into = out.find((c) => c.some((x) => card.some((y) => overlaps(x, y))));
+    if (into) into.push(...card);
+    else out.push([...card]);
+  }
+  return out;
+}
+
+/** The rewrites the writer kept, as edits to the copy. */
+export function revisions() {
+  return activeFindings()
+    .filter((f) => isInline(f) && state.rewrites[keyOf(f)] !== undefined)
+    .map((f) => ({ line: f.line, start: rwStart(f), end: rwEnd(f), replacement: state.rewrites[keyOf(f)] ?? '' }));
 }

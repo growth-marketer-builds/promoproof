@@ -1,5 +1,4 @@
 // Small DOM helpers, icons, storage, downloads and the labels the page shows.
-import { check } from '../../src/core/index.js';
 import { CHANNEL_LABELS, type Audience, type Channel, type ContentType, type Severity } from '../../src/core/types.js';
 import { type Decision, type Stage } from '../../src/core/approval.js';
 
@@ -168,3 +167,16 @@ export const STEPS: [string, string][] = [
 ];
 // The four examples most people will recognise go first; the rest sit behind "More examples".
 export const MAIN_EXAMPLES = ['priya-email', 'lena-post', 'marcus-ad', 'newsletter', 'institutional-blog', 'token-release'];
+
+/** Ticked boxes in a group, by name. */
+export function readChecked(name: string): string[] {
+  return [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+}
+
+/** Words compared without case or spacing. */
+export const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** "a, b and c". */
+export function listAnd(items: string[]): string {
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '');
+}

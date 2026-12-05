@@ -2,13 +2,12 @@
 import { PACKS, splitLines } from '../../src/core/index.js';
 import { type Finding } from '../../src/core/types.js';
 import { SAMPLE_REWRITES } from './samples.js';
+import { h, $, icon, ICONS, listAnd } from './ui.js';
+import { state } from './state.js';
+import { runCheck, report, lineNo, keyOf, rwEnd, rwStart, plural } from './checking.js';
 import { TOOK_TOO_LONG, askModel, rulesInPlay, type SecondReadProvider } from '../../src/core/second-read.js';
 import { REWRITE_SCHEMA, findingsIn, parseRewrites, rewritePrompt, rewriteTarget, ruleRewrites, vetRewrite, type Vetted } from '../../src/core/rewrite.js';
-import { h, $, icon, ICONS } from './ui.js';
-import { state } from './state.js';
-import { runCheck, ai, report, lineNo, keyOf, rwEnd, rwStart, plural } from './checking.js';
-import { listAnd } from './results-view.js';
-import { item, useSpan } from './checklist.js';
+import { nav } from './nav.js';
 
 // Suggest rewrites: the AI suggests, every rule checks each suggestion, and only what passes is offered.
 export async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, members: Finding[], button: HTMLButtonElement) {
@@ -93,7 +92,7 @@ export async function suggestRewrites(body: HTMLElement, f: Finding, done: () =>
     v.status === 'held' ? h('p', { class: 'hint' }, v.reason ?? '') : null,
     v.status === 'pass'
       ? h('button', { type: 'button', class: 'button primary small', onclick: () => {
-          if (!phrase) useSpan(f, target.start, target.end);
+          if (!phrase) nav.useSpan(f, target.start, target.end);
           for (const m of members) state.rewrites[keyOf(m)] = v.text;
           done();
         } }, 'Use this one')
@@ -158,7 +157,7 @@ export function openRewrite(body: HTMLElement, f: Finding, done: () => void, mem
           area.focus();
           return;
         }
-        if (span) useSpan(f, span.start, span.end);
+        if (span) nav.useSpan(f, span.start, span.end);
         for (const m of members) state.rewrites[keyOf(m)] = value;
         done();
       } }, 'Save rewrite'),

@@ -1,17 +1,17 @@
 // The checklist: findings grouped by rule into cards, each with its fix.
-import { check, longDate, splitLines } from '../../src/core/index.js';
+import { longDate, splitLines } from '../../src/core/index.js';
 import { type Finding } from '../../src/core/types.js';
 import { SAMPLES, SAMPLE_REWRITES } from './samples.js';
-import { rewriteTarget } from '../../src/core/rewrite.js';
-import { type Checked } from '../../src/core/room.js';
-import { h, $, icon, ICONS, SEV, sevIcon, save, DISMISS_REASONS } from './ui.js';
+import { h, $, icon, ICONS, SEV, sevIcon, save, DISMISS_REASONS, norm, listAnd } from './ui.js';
 import { state } from './state.js';
-import { notFullyChecked, gapSentence, ai, report, Fixed, fixed, isFixed, raisedByFixes, actedOn, lineNo, keyOf, activeFindings, isInline, rewriteEnds, rwEnd, rewriteStarts, rwStart, sentenceEnd, ordered, uniqBy, plural, effectiveReport, notEnglish, dismissedCount } from './checking.js';
+import { notFullyChecked, gapSentence, report, fixed, isFixed, raisedByFixes, actedOn, lineNo, keyOf, activeFindings, isInline, rewriteEnds, rwEnd, rewriteStarts, rwStart, sentenceEnd, ordered, uniqBy, plural, effectiveReport, notEnglish, dismissedCount, approved, APPROVED_REASON, approvalFor, setApproved, cardsOf } from './checking.js';
 import { keepHyphens } from './showcase.js';
 import { toggleEdit } from './load-copy.js';
-import { approved, APPROVED_REASON, norm, approvalFor, renderResults, rulesRun, REPO, listAnd, setApproved } from './results-view.js';
+import { renderResults, rulesRun, REPO } from './results-view.js';
 import { suggestRewrites, openRewrite, copyText } from './rewrites.js';
 import { renderSignoff } from './signoff.js';
+import { rewriteTarget } from '../../src/core/rewrite.js';
+import { nav } from './nav.js';
 
 
 // The same rule flagging the same words more than once shows as one card with a count, so a long paste
@@ -19,26 +19,6 @@ import { renderSignoff } from './signoff.js';
 // applies to every place. groupOf maps each finding to its card; groups holds each card's findings.
 let groupOf = new Map<string, string>();
 export let groups = new Map<string, Finding[]>();
-export function cardsOf(items: Finding[]): Finding[][] {
-  const byWords = new Map<string, Finding[]>();
-  for (const f of items) {
-    const id = isInline(f) && !f.ai ? `${f.ruleId}|${norm(f.match)}` : keyOf(f);
-    const list = byWords.get(id) ?? [];
-    list.push(f);
-    byWords.set(id, list);
-  }
-  // Rules that flag overlapping words on the same line are one thing to fix: "guaranteed returns of 7%" is one card
-  // that lists every rule it breaks, not four cards. The first card in order (the most serious) leads.
-  const cards = [...byWords.values()];
-  const overlaps = (a: Finding, b: Finding) => isInline(a) && isInline(b) && !a.ai && !b.ai && a.line === b.line && a.start < b.end && b.start < a.end;
-  const out: Finding[][] = [];
-  for (const card of cards) {
-    const into = out.find((c) => c.some((x) => card.some((y) => overlaps(x, y))));
-    if (into) into.push(...card);
-    else out.push([...card]);
-  }
-  return out;
-}
 /** The findings on a card that share its first finding's rule: the repeats a fix on the card changes. */
 const sameRule = (members: Finding[]) => members.filter((m) => m.ruleId === members[0]!.ruleId);
 function buildGroups(items: Finding[]) {
@@ -453,3 +433,9 @@ export function useSpan(f: Finding, start: number, end: number) {
   rewriteStarts[keyOf(f)] = start;
   rewriteEnds[keyOf(f)] = end;
 }
+
+// Lower modules call these through nav, so they never import this module back.
+nav.openItem = openItem;
+nav.renderChecklist = renderChecklist;
+nav.item = item;
+nav.useSpan = useSpan;
