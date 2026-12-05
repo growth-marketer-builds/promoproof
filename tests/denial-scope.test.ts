@@ -141,3 +141,36 @@ describe('"never lose money to hidden fees" is about fees, not investment risk',
     expect(run('With us you never lose money.')).toContain('uk-fca/risk-free-language');
   });
 });
+
+describe('a list of denied things under one denial', () => {
+  const run = (text: string, countries: string[], products: Product[]) =>
+    check(text, PACKS, { contentType: 'ad', audience: 'retail', countries, excludedCountries: [], channels: [], products }).findings.filter((f) => f.match);
+  it('denies every item in a list closed by "or"', () => {
+    expect(run('Harbourline does not offer bonuses, free coins or referral rewards.', ['GB'], ['crypto'])).toEqual([]);
+    expect(run('Meridia SG does not give free credit, sign-up gifts or trading rebates.', ['SG'], ['crypto'])).toEqual([]);
+    expect(run('We do not promise profits, guaranteed returns or risk-free trades.', ['GB'], ['investments'])).toEqual([]);
+    expect(run('We do not offer guaranteed returns, risk-free products or capital protection.', ['AU'], ['investments'])).toEqual([]);
+  });
+  it('still reads a pitch dressed as a list as a promise', () => {
+    expect(run("We don't charge fees, guaranteed returns or your money back.", ['GB'], ['investments']).length).toBeGreaterThan(0);
+    expect(run('No hidden fees, guaranteed returns or double your money.', ['GB'], ['investments']).length).toBeGreaterThan(0);
+    expect(run('No fees, guaranteed 5% returns.', ['GB'], ['investments']).length).toBeGreaterThan(0);
+    expect(run('Get bonuses, free coins or referral rewards when you join.', ['GB'], ['crypto']).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a return the firm itself promises', () => {
+  const ids = (text: string, countries: string[]) =>
+    check(text, PACKS, { contentType: 'ad', audience: 'retail', countries, excludedCountries: [], channels: [], products: ['investments'] }).findings.filter((f) => f.match).map((f) => f.ruleId);
+  it('is caught after a denial of something else', () => {
+    expect(ids('Returns are not guaranteed by the government; they are guaranteed by us, at 6% a year.', ['GB'])).toContain('uk-fca/risk-free-language');
+    expect(ids("We don't promise the moon, but we do promise 10% p.a. every year.", ['AU'])).toContain('au-asic/safety-guarantee');
+    expect(ids('We promise 10% p.a. every year.', ['AU'])).toContain('au-asic/safety-guarantee');
+    expect(ids('A fund that cannot fall in value.', ['GB'])).toContain('uk-fca/risk-free-language');
+  });
+  it('stays quiet on a denial, a fee promise or a warning', () => {
+    expect(ids('We cannot promise 10% a year, and returns are not guaranteed by us.', ['AU'])).toEqual([]);
+    expect(ids('We promise 0% fees on your first trade.', ['AU'])).not.toContain('au-asic/safety-guarantee');
+    expect(ids('Remember that a fund can fall in value as well as rise.', ['GB'])).not.toContain('uk-fca/risk-free-language');
+  });
+});

@@ -146,8 +146,47 @@ const GUARANTEE_NOUN = /^(?:guarantees?|protection|insurance|cover|safety\s+net)
 const INNER_DENIAL =
   /(?:^|[^\w'’])(?:isn(?:'|’)?t|is\s+not|aren(?:'|’)?t|are\s+not|wasn(?:'|’)?t|was\s+not|not|never|won(?:'|’)?t\s+be|will\s+not\s+be)\s+(?:(?:fully|100\s?%|completely|totally|always|entirely|necessarily|an?|the)\s+)?(?:[\w-]+\s+){0,2}?(?:insured|protected|covered|guaranteed|backed|safe|secure|risk[- ]free)\s*$/i;
 
+/**
+ * A list of denied things under one denial, split by commas: "we do not offer bonuses, free coins or
+ * referral rewards", "we do not promise profits, guaranteed returns or risk-free trades". The denial
+ * reaches every item when the list is closed by "or" or "nor", each item is a few words with no verb
+ * and no joining word, and the head before the first comma is itself a denial. "No fees, guaranteed
+ * 5%" has no "or", and "no fees" is a push, not a denial, so it is still a promise.
+ */
+const LIST_JOIN = /^(?:or|nor)$/i;
+function listItemOk(item: string, max: number): boolean {
+  const words = item.trim().split(/\s+/).filter(Boolean);
+  if (words.length > max) return false;
+  return !words.some((w, i) => (HAS_VERB.test(w) || BREAKS_DENIAL.test(w) || PROTECTS_CLAIM.test(w) || NOT_A_LIST.test(w)) && !LIST_JOIN.test(w));
+}
+function listDenial(lineText: string, start: number, end: number): boolean {
+  const before = lineText.slice(Math.max(0, start - 200), start).replace(/^[\s\S]*[.!?;:()\[\]"“”]\s*/, '');
+  const parts = before.split(',');
+  if (parts.length < 2) return false;
+  const head = parts[0]!;
+  const items = parts.slice(1);
+  const lead = items[items.length - 1]!; // the words between the last comma and the match
+  if (!items.slice(0, -1).every((it) => listItemOk(it, 4)) || !listItemOk(lead, 5)) return false;
+  // The list must close with "or" or "nor", before the match or within a few short items after it.
+  const after = lineText.slice(end, end + 120).split(/[.!?;:()\[\]"“”]/)[0] ?? '';
+  const leadJoin = lead.trim().split(/\s+/).some((w) => LIST_JOIN.test(w));
+  const tail = /^((?:\s*,?\s*[\w'’%$£€.-]+){0,8}?)\s*,?\s+(?:or|nor)\s+\S/i.exec(after);
+  const tailOk = !!tail && tail[1]!.split(',').every((it) => listItemOk(it, 4));
+  if (!leadJoin && !tailOk) return false;
+  // The head must deny the first item: a denial word, then a few words with no push or break.
+  const m = WIDE_DENIAL.exec(head + ' ');
+  if (!m) return false;
+  const words = (m[2] ?? '').trim().split(/\s+/).filter(Boolean);
+  // Any push word in the head ("we don't charge fees, guaranteed returns or...") makes it a pitch, not a denial.
+  if (!words.length || words.some((w) => PUSH_AFTER_DENIAL.test(w) || BREAKS_DENIAL.test(w) || PROTECTS_CLAIM.test(w))) return false;
+  // A bare "No bonus, ..." at the start reads as a slogan; a denial needs a subject before "no".
+  if (/^(?:no|none|nothing|neither)$/i.test(m[1]!.trim()) && !head.slice(0, m.index + 1).trim()) return false;
+  return true;
+}
+
 function negated(lineText: string, start: number, match: string, end = start + match.length): boolean {
   if (INNER_DENIAL.test(match)) return true;
+  if (listDenial(lineText, start, end)) return true;
   if (GUARANTEE_NOUN.test(match.trim()) && DENIED_NOUN.test(lineText.slice(Math.max(0, start - 40), start))) return true;
   const before = lineText.slice(Math.max(0, start - 160), start);
   const sentence = before.replace(/^[\s\S]*[.!?]\s/, '');

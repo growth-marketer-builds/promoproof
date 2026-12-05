@@ -65,6 +65,7 @@ rules:
       - '@family:certain-forecast'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:ease'
       - '@family:deposit-comparison'
       - '@family:outcome-promise'

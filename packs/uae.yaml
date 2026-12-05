@@ -77,6 +77,7 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:guaranteed-return'
     unless:
       - '\b(?:not|never|no)\s+(?:a\s+|any\s+)?guarantee'

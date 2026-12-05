@@ -739,6 +739,7 @@ rules:
       - '@family:regulator-halo'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:deposit-comparison'
     unless:
       - '\?\s*$|؟'

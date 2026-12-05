@@ -121,6 +121,7 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b(?!\s+(?:to|on|through|in|via)\s+(?:hidden\s+|surprise\s+|extra\s+)?(?:fees|charges|costs|commissions?|fx|exchange\s+rates?|fraud|scams?))'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
     # A warning that something is not risk-free is the opposite of the claim this rule looks for.
     unless:
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:a\\s+|an\\s+)?risk[- ]free\\b"

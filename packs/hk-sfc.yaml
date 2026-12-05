@@ -71,6 +71,7 @@ rules:
       - '\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%[^.\n]{0,30}?\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\b(?:month|year|week)\s+in,?\s+(?:and\s+)?(?:month|year|week)\s+out\b|\blike\s+clockwork\b|\b(?:steady|reliable|consistent|dependable)\s+\d+(?:\.\d+)?\s*%'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
     unless:
       - '\bguarantee(?:d)?\s+by\s+(?!us\b|our\b)[A-Z]'
       - '\bguarantor\b'

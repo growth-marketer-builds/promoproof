@@ -98,6 +98,7 @@ rules:
       - '\b(?:even\s+)?(?:complete\s+|total\s+)?(?:beginners?|newbies?|novices?|first[- ]timers?|noobs?|grandma|your\s+(?:mum|mom|nan|gran))\s+(?:can|could|will)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains|bank)|earn|win|get\s+rich|cash\s+in|turn\s+a\s+profit)\b|\b(?:anyone|anybody|everyone)\s+(?:can|could)\s+(?:easily\s+)?(?:profit|make\s+(?:money|a\s+profit|profits|gains)|get\s+rich|turn\s+a\s+profit)\b|\b(?:profits?|money|gains|returns|rich)\b[^.\n]{0,40}\bit(?:''|’)?s\s+(?:that|so|really|super|dead)\s+(?:simple|easy)\b|\b(?:anyone|anybody)\s+with\s+a\s+pulse\b|\b(?:making|earning)\s+(?:money|profits?)\b[^.\n]{0,40}\bnever\s+been\s+(?:easier|simpler)\b|\beasy\s+(?:money|profits?|gains|wins)\b|\bprint(?:ing)?\s+money\b'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:deposit-comparison'
       # "It's safe, simple and..." said of the product, not of data, logins or a payment.
       - '\b(?:it(?:''|’)?s|it\s+is|this\s+is|trading\s+is|investing\s+is|(?:CFDs?|forex|FX|crypto|options|trading)\s+(?:is|are))\s+(?:totally\s+|completely\s+|perfectly\s+|super\s+|really\s+|very\s+|so\s+)?safe\b(?!\s+to\s+(?:say|assume|share|use\s+(?:your|our)\s+(?:card|app|login)))'

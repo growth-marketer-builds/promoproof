@@ -121,6 +121,7 @@ rules:
       - '@family:regulator-halo'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:worry-free'
       - '@family:deposit-equivalence'
       - '@family:capital-protection'

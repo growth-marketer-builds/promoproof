@@ -76,6 +76,7 @@ rules:
       - '@family:gains-anecdote'
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:outcome-promise'
     unless:
       - 'not\s+(?:be\s+)?guaranteed'

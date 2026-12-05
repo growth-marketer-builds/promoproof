@@ -477,6 +477,7 @@ rules:
     patterns:
       - '@family:loss-denial'
       - '@family:loss-refund'
+      - '@family:promised-rate'
       - '@family:guaranteed-return'
       - '@family:capital-protection'
       - '@family:fixed-return'

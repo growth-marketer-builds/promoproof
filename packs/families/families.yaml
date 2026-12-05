@@ -308,6 +308,8 @@ families:
       - '(?:^|(?<=[,;:!.…]\s{0,2})|(?<=\b(?:it|this|that|one|and|so|basically|literally|simply|just|honestly|really|totally|thing|coin|token|fund|account|plan|app|trade|deal|bet)\s))(?:can(?:''|’)?t|cannot)\s+(?:possibly\s+|ever\s+)?lose\b(?!\s+(?:(?:your|my|the|a|any|its|their)\s+)?(?:cards?|details|access|phone|password|PIN|login|place|spot|seat|data|progress|history|sight|track|touch|interest|bonus|rate|benefits?|cover|protection|focus|count|by\s+(?:asking|checking|trying|looking|reading|comparing)))'
       # Only ever up: "the price only ever heads north", "it only moves one way".
       - '\b(?:only|ever|always)\s+(?:ever\s+)?(?:goes|go|going|moves?|moving|heads?|heading|went)\s+(?:one\s+way|up(?:wards?)?|higher|north)\b(?!\s+(?:when|if|as|with|in\s+line|by\s+the\s+(?:base|bank)))'
+      # Never falls in value: "a fund that cannot fall in value", "it will never drop in price".
+      - '\b(?:can(?:''|’)?t|cannot|never|won(?:''|’)t|will\s+not)\s+(?:ever\s+|possibly\s+)?(?:fall|drop|go\s+down|decline|shrink|crash)\s+in\s+(?:value|price)\b'
       # A machine that makes money: "a proper money machine", "it prints money".
       - '\b(?:money|cash)\s+(?:printer|printing\s+machine|tree)\b|\bmoney\s+machine\b|\bcash\s+cow\b|\bprints?\s+(?:free\s+)?money\b'
     unless:
@@ -458,6 +460,14 @@ families:
       - '\b(?:returns?|returned|returning|pays?|paid|paying|yields?|yielded|earns?|earned|delivers?|delivered)\s+(?:a\s+|an\s+|you\s+)?guaranteed\b'
     # No unless list: the negation guard reads "we cannot guarantee 5%" and "no guarantee of 8%" in
     # the match's own clause, so a denial of something else ("no lock-ins, and a guaranteed 7%") stays apart.
+
+  # A rate the firm itself promises, or a return it says it guarantees: "we promise 10% p.a.",
+  # "returns are guaranteed by us". A savings rate stated as AER or APY is a fair statement of the
+  # account's terms, and a promise about fees or a discount is not a return, so both stay quiet.
+  promised-rate:
+    patterns:
+      - '\b(?:promise[ds]?|pledge[ds]?)\s+(?:(?:you|a|an|of|at\s+least|minimum|min\.?|fixed|steady|regular|monthly|weekly|daily|annual|yearly|solid|tidy|returns?\s+of|a\s+return\s+of)\s+)*<<pct>>(?!\s*(?:fees?|commission|charges?|APR|AER|APY|gross|off|discount|cash\s?back|interest[- ]free|deposit))'
+      - '\b(?:are|is|will\s+be|stays?|remains?)\s+(?:fully\s+|100\s?%\s+|personally\s+)?guaranteed\s+by\s+(?:us|me|our\s+(?:own\s+)?(?:\w+\s+)?(?:company|firm|team|fund|founders?|directors?|balance\s+sheet|parent(?:\s+company)?|platform|group))\b'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
