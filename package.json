@@ -19,7 +19,7 @@
     "lint": "npm run build:packs && tsc --noEmit && node scripts/lint-copy.mjs",
     "check": "npm run build && node dist/cli.js check",
     "build:site": "node scripts/build-site.mjs",
-    "check:demo": "npm run build:site && node scripts/check-demo.mjs",
+    "check:demo": "npm run build:packs && npm run build:site && node scripts/check-demo.mjs",
     "demo": "npm run build && node scripts/serve.mjs"
   },
   "engines": {
@@ -31,6 +31,7 @@
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "jszip": "^3.10.2",
+    "playwright": "1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
@@ -41,6 +42,6 @@
     "js-yaml": "^5.5.0",
     "jspdf": "^4.2.1",
     "mammoth": "^1.13.0",
-    "pdfjs-dist": "^5.7.284"
+    "pdfjs-dist": "^6.5.438"
   }
 }

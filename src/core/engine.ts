@@ -480,7 +480,7 @@ export function splitLines(text: string): string[] {
 
 const ENGLISH_WORDS = new Set('the and to of a in is you your for with on it our we are be this that or as at by from can will not an have more all if get up now no its it’s it\'s they their how what who when can’t can\'t don’t don\'t only just per year money invest returns fund'.split(' '));
 const FOREIGN_WORDS = new Set(
-  'der die das und ist nicht sie mit von zu den ein eine einen für auf ihr ihre sind wir jetzt bevor sehr mehr oder nur auch le la les et est des une pour avec que dans du au sur pas vous votre nous el los las y es con para por una del su sus il di che per non sono della een het en van voor niet zijn wij jij je och att är för inte på med jag ett och não com uma os seu sua mais'.split(' '),
+  'der die das und ist nicht sie mit von zu den kein keine jahr jahre ohne zum zur im am bei aus ihren unsere sans aux ces cette sin sobre muy ein eine einen für auf ihr ihre sind wir jetzt bevor sehr mehr oder nur auch le la les et est des une pour avec que dans du au sur pas vous votre nous el los las y es con para por una del su sus il di che per non sono della een het en van voor niet zijn wij jij je och att är för inte på med jag ett och não com uma os seu sua mais'.split(' '),
 );
 /**
  * Whether the copy is written in English, which is all the rules can read. "none" when it is not
@@ -495,6 +495,8 @@ export function englishCoverage(text: string): 'all' | 'part' | 'none' {
   const en = words.filter((w) => ENGLISH_WORDS.has(w)).length;
   const foreign = words.filter((w) => FOREIGN_WORDS.has(w)).length;
   if (words.length >= 5 && foreign >= 3 && foreign > en * 2) return 'none';
+  // Short copy: "Garantierte Rendite von 10% pro Jahr. Kein Risiko." has no English word and some foreign ones.
+  if (words.length >= 4 && en === 0 && foreign >= 1) return 'none';
   if (nonLatin >= 2) return 'part';
   // A line in another language among English lines.
   for (const line of text.split('\n')) {

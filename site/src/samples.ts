@@ -280,7 +280,7 @@ Apply in 2 minutes.`,
     role: 'Social lead, buy now, pay later app',
     label: 'Buy now, pay later post',
     settings: { contentType: 'social-post', audience: 'retail', countries: ['GB'], excludedCountries: [], channels: ['public-social'] },
-    text: `Black Friday just got easier with Pellora.
+    text: `Black Friday just got easier with Vellobray.
 Buy now, pay later: split any basket into 3 interest-free payments.
 No fees, no fuss, and you're pre-approved in the app.
 Shop the deals before they're gone.`,
@@ -309,7 +309,7 @@ Every attendee gets a free copy of our 2026 income outlook. Register now. Seats 
 export const SAMPLE_REWRITES: Record<string, Record<string, { text: string; keeps: string }[]>> = {
   'priya-email': {
     'The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year.': [
-      { text: 'The new Growth Pot from Moorvane is here, built for growth over five years or more.', keeps: 'Keeps the launch and the growth story, without promising a return.' },
+      { text: 'The new Growth Pot from Moorvane is here, built for long-term growth.', keeps: 'Keeps the launch and the growth story, without promising a return.' },
       { text: 'Meet the new Growth Pot from Moorvane, a simple way to put your money to work for the long term.', keeps: 'Keeps the launch news and the simple, friendly tone.' },
       { text: 'The new Growth Pot from Moorvane is here, with guaranteed growth every year.', keeps: 'Keeps the confident promise.' },
     ],

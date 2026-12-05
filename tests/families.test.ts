@@ -62,7 +62,7 @@ family(
     { rule: 'uk-fca/incentives', text: "Tindle Vault just dropped.\nBring a friend along and we'll drop a tenner of SOL into both your wallets." },
   ],
   [
-    { rule: 'uk-fca/incentives', text: 'Introduce a colleague to Pellora and you both earn 20 USDC.', products: crypto },
+    { rule: 'uk-fca/incentives', text: 'Introduce a colleague to Vellobray and you both earn 20 USDC.', products: crypto },
     { rule: 'sg-mas/dpt-incentives', text: 'Share Quorra with your buddies: every buddy who signs up puts S$30 of BTC in your account.', products: crypto },
     { rule: 'uae/va-incentive', text: 'For every friend you invite, we credit AED 50 in coins.', products: crypto },
     { rule: 'ca-ciro/crypto-trading-incentives', text: 'Refer two pals to Larchwood and pocket $25 each.', products: crypto },

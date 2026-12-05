@@ -254,4 +254,6 @@ export interface Readability {
   label: string;
   averageSentenceLength: number;
   hardSentences: { line: number; text: string; words: number }[];
+  /** Under about 30 words a reading-ease score means little, so none is given. */
+  tooShort?: boolean;
 }

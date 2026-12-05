@@ -1,6 +1,6 @@
 # Personas
 
-Six fictional people FairPromo is designed and tested against. Every feature has to help at least one
+Six made-up people FairPromo is designed and tested against. Every feature has to help at least one
 of them. The benchmark documents in `bench/cases/` are written in their voices, and all companies in
 them are invented, with made-up names checked against web searches.
 
@@ -15,7 +15,7 @@ them are invented, with made-up names checked against web searches.
 
 ## What the walkthroughs changed
 
-Each persona was played end to end through the demo by the maintainer before release. These were simulated walkthroughs, not sessions with real users, so they show likely friction rather than proven demand. The validation plan in [next steps](next-steps.md) covers testing with real people. The friction found led to:
+Each persona was played end to end through the demo by AI reviewers before release. These were simulated walkthroughs, not sessions with real users, so they show likely friction rather than proven demand. The validation plan in [next steps](next-steps.md) covers testing with real people. The friction found led to:
 
 - one-click "Add it for me" and "Swap it in for me" fixes, re-checked as you go, with a progress count
 - a note when a fix raises a new issue, such as a warning that is now too far down a post

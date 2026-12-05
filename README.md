@@ -6,9 +6,9 @@ See what compliance would likely flag in your financial marketing copy, before y
 
 1. **The copy.** "The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year."
 2. **FairPromo.** Must fix: "guaranteed" describes an investment, a return is promised, and there is no capital at risk warning. Each flag links to the FCA rule it comes from.
-3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for growth over five years or more." Each rewrite is checked by the rules before you see it.
+3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for long-term growth." Each rewrite is checked by the rules before you see it.
 
-Before sign-off, up to five readers (compliance, legal, marketing, a customer and a consumer journalist) push on what is left. Every point quotes your copy or a rule, and the page labels which points came from the checks and which from the optional AI.
+Before sign-off, up to five readers (your compliance reviewer, the regulator, a first-time customer, your head of marketing and a consumer journalist) push on what is left. Every point quotes your copy or a rule, and the page labels which points came from the checks and which from the optional AI.
 
 **[Try the live demo](https://growth-marketer-builds.github.io/fairpromo/)**. No sign-up, and nothing you paste leaves your browser unless you turn on the optional AI second read.
 

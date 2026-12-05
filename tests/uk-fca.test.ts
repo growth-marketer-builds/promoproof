@@ -469,3 +469,18 @@ describe('uk-fca: claims a reviewer found missed', () => {
     expect(ids('Example is FCA registered, so trade bitcoin with us.')).toContain('uk-fca/regulated-unregulated-mix');
   });
 });
+
+describe('review round six', () => {
+  it('asks for a capital at risk warning on returns sold against a bank account', () => {
+    expect(ids('Tax-free returns. Withdraw any time. Better than a bank account.')).toContain('uk-fca/capital-at-risk');
+  });
+  it('reads short copy in another language as not checked, not clean', () => {
+    const r = check('Garantierte Rendite von 10% pro Jahr. Kein Risiko.', PACKS, retailUk);
+    expect(r.language).toBe('none');
+  });
+  it('gives no reading-ease verdict for a line or two', () => {
+    const r = check('Returns are not guaranteed. Capital at risk.', PACKS, retailUk);
+    expect(r.readability.tooShort).toBe(true);
+    expect(r.readability.label).toMatch(/^Too short/);
+  });
+});

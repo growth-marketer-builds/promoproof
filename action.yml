@@ -1,7 +1,7 @@
 # Run FairPromo in a GitHub workflow. Each finding shows as an annotation on the exact line in a
 # pull request. Everything runs inside the workflow; nothing is sent anywhere else.
 name: FairPromo
-description: Pre-check financial marketing copy against UK FCA, US SEC, FINRA and EU MiCA rules, with the official source for every flag. Not legal advice.
+description: Pre-check financial marketing copy against rules from nine markets, with the official source for every flag. Not legal advice.
 branding:
   icon: check-square
   color: blue

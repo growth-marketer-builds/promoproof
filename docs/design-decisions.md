@@ -84,8 +84,8 @@ contributor again.
 
 "Redline" was dropped because a direct competitor is called Red Marker, RedLine is a known malware
 family and REDLINE is a registered software trademark. "PreLegal" was dropped because hundreds of
-student projects use it. The logo is the P of FairPromo with a tick in its bowl: short, readable at
-favicon size, and deliberately not a seal or stamp, because FairPromo does not approve anything.
+student projects use it. The logo is a plum tile with a white price tag and gold bars: readable at favicon size, and
+deliberately not a seal or stamp, because FairPromo does not approve anything.
 
 ## A proofreading desk, not a dashboard
 

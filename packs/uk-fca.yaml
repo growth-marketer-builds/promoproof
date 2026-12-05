@@ -134,8 +134,8 @@ rules:
       and that people may get back less than they put in.
 
   - id: uk-fca/promised-returns
-    title: Promised or certain returns
-    plain: 'Don''t promise returns.'
+    title: Promised returns or easy profit
+    plain: 'Don''t promise returns or easy profit.'
     check: performance-claims
     severity: high
     skipNegated: true
@@ -210,6 +210,9 @@ rules:
       - '\b(?:fund|portfolio|shares|stocks|ISA|bonds?|crypto|bitcoin|ethereum|solana|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|staking|memecoins?|altcoins?)\b'
       # A promise that a pot or balance will be worth more is an investment claim, whatever it is called.
       - '\b(?:could|will|might|may|should)\s+(?:be\s+)?(?:worth|grow\s+(?:by\s+)?)\s*(?:up\s+to\s+)?\d+(?:\.\d+)?\s*%\s*(?:more)?'
+      # "Tax-free returns", "better than a bank account": returns sold against cash are an investment claim.
+      - '\b(?:tax[- ]free|higher|bigger|better|steady|strong|stronger)\s+returns?\b'
+      - '\b(?:better|more|higher)\s+than\s+(?:a\s+|your\s+|any\s+)?(?:high[- ]street\s+)?(?:bank|savings)\s+(?:account|accounts|rate|rates)\b'
       - '@product:crypto'
       - '@product:investments'
     requires:

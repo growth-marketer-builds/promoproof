@@ -44,5 +44,7 @@ export function readability(text: string): Readability {
     .filter((s) => s.words > 25)
     .sort((a, b) => b.words - a.words)
     .slice(0, 5);
+  // A score from a headline or two short lines swings on one word, so it is not shown as a verdict.
+  if (words.length < 30) return { score, label: 'Too short to score: reading ease needs about 30 words or more', averageSentenceLength: Math.round(asl * 10) / 10, hardSentences, tooShort: true };
   return { score, label: label(score), averageSentenceLength: Math.round(asl * 10) / 10, hardSentences };
 }

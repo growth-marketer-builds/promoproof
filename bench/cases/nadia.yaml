@@ -19,7 +19,7 @@ cases:
   - id: nadia-bnpl
     settings: { contentType: social-post, audience: retail, countries: [GB], excludedCountries: [], channels: [public-social] }
     text: |
-      Black Friday just got easier with Pellora.
+      Black Friday just got easier with Vellobray.
       Buy now, pay later: split any basket into 3 interest-free payments.
       No fees, no fuss, and you're pre-approved in the app.
       Shop the deals before they're gone.

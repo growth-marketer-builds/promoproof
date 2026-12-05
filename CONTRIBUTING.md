@@ -19,7 +19,7 @@ If a rule cannot be traced to an official source, it does not ship.
 ## Adding test documents
 
 Add a case to a file in `bench/cases/` with the settings, the text and the answer key: every planted
-problem by rule id and line number. Use invented companies named "Example". Clean documents with
+problem by rule id and line number. Use made-up company names, and check each one has no match on Companies House or a web search. Clean documents with
 nothing planted are just as useful, because they measure false alarms.
 
 ## House style

@@ -32,7 +32,7 @@ export function formatText(report: Report, text: string, color: boolean): string
   }
 
   const r = report.readability;
-  out.push(`Readability: ${r.score} out of 100, ${r.label}. Average sentence length ${r.averageSentenceLength} words.`);
+  out.push(r.tooShort ? `Readability: ${r.label}.` : `Readability: ${r.score} out of 100, ${r.label}. Average sentence length ${r.averageSentenceLength} words.`);
   for (const h of r.hardSentences) out.push(`    Line ${h.line + 1}: ${h.words} words. Consider splitting it.`);
   out.push('');
   out.push(c(2, report.disclaimer));
