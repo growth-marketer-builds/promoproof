@@ -167,7 +167,7 @@ rules:
       - '\bguaranteed\s+to\s+(?:grow|rise|double|earn|make|pay|beat|outperform)\b'
       - '\bguaranteed\s+(?:an?\s+)?(?:\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+(?:per\s?cent|percent)\b)'
       - '\bguaranteed\s+by\s+(?:us|our\s+(?:firm|company|fund|team|managers?)|the\s+(?:company|firm|fund|fund\s+manager|manager|issuer|sponsor|platform|bank\s+that\s+runs\s+it))\b'
-      - '\b(?:we|the\s+(?:company|firm|fund\s+manager|manager|fund|issuer)|[A-Z][\w-]*(?:\s+[A-Z][\w-]*){0,2})\s+guarantees?\s+(?:you\s+)?(?:your|the|all|every|our)\s+(?:capital|returns?|money|investment|principal|income|profits?|payouts?|distributions?)\b'
+      - '\b(?:we|the\s+(?:company|firm|fund\s+manager|manager|fund|issuer)|(?<![''’])(?!(?:can|cannot|not|never|do|does|will|won|don|t)\b)[A-Z][\w-]*(?:\s+(?!(?:can|cannot|not|never|do|does|will|won|don)\b)[A-Z][\w-]*){0,2})\s+guarantees?\s+(?:you\s+)?(?:your|the|all|every|our)\s+(?:capital|returns?|money|investment|principal|income|profits?|payouts?|distributions?)\b'
       - '(?:^|[\s،.:])(?:مضمون|مضمونة|مضمونًا|نضمن|يضمن|تضمن|ضمان)(?=$|[\s،.!:])'
     unless:
       - '\bguarantee(?:d)?\s+by\s+(?!us\b|our\b|its\b|the\s+(?:company|firm|fund|manager|issuer|sponsor|platform)\b|(?:the\s+)?fund\s+manager\b)\w'

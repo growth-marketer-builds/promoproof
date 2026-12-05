@@ -149,6 +149,22 @@ test in `tests/review-round5.test.ts`:
    safest way to learn about investing is to start by reading" and "a guaranteed minimum of ten years
    of experience". They are now clean lines in the persona set, with two more.
 
+A sixth round the same day tried 47 fresh promise lines and 30 harmless ones in all nine markets. What
+it found, all fixed and each now a test in `tests/review-round6.test.ts`:
+
+1. **Promises in new words went through in some markets,** such as "We guarantee your investment will
+   grow" in Australia, Singapore, Hong Kong and Canada, "Make 2,000 a week trading forex", "Our trading
+   bot wins 100% of its trades", "You'll never see a loss", "cannot go down", "guaranteed by the fund",
+   "Ethereum will hit 10,000", "Our investors made 40% last year. You will too." and "completely safe"
+   in Germany. These now sit in the promise words every market shares, and the tests build them from
+   templates (who, verb, thing and outcome) so a whole family of wording is tested in every market.
+2. **Three harmless lines got a must-fix:** "what 'risk-free' really means, and why nothing is", "our
+   new office only goes one way: up, to the 14th floor", and "you will need photo ID to open an
+   account" in Hong Kong.
+3. **A missing warning was must fix on copy that sells nothing,** such as "Join our webinar to learn
+   how bonds work", or that already warns in its own words, such as "the fund fell 8% last year and may
+   fall again". These are now should fix: the market's exact wording is still asked for.
+
 ## Why it can still miss things
 
 Pattern rules match wording. A new way of saying something can still slip past, and a rule cannot

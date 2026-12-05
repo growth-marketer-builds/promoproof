@@ -291,7 +291,7 @@ export function ruleApplies(rule: Rule, settings: CheckSettings, products: Produ
 const PRODUCT_WORDS: Record<Product, string> = {
   crypto: String.raw`\b(crypto\w*|bitcoin|btc|eth(ereum)?|solana|tokens?|tokeni[sz]\w*|stablecoins?|usdt|usdc|defi|nfts?|web3|blockchain|altcoins?|memecoins?|coins?|(virtual|digital)\s+assets?|staking|airdrops?|hodl|on-?chain|monero|xmr|zcash|privacy\s+coins?|VARA|MiCA|CASPs?|(?<!(?:apple|google|samsung|mobile|phone|digital|leather|payment|pay|your|the)\s)(?<!e-)wallets?(?!\s+(?:app\s+)?(?:pay|top[- ]?ups?|friendly|will))|redeem\w*\s+(?:\w+\s+){0,3}at\s+par\s+(?:value\s+)?(?:at\s+any\s+time|on\s+(?:request|demand)))\b`,
   // A promise that money will grow, double or be worth more is an investment claim, whatever the copy calls the pot.
-  investments: String.raw`\b(invest\w*|funds?\b(?!\s+(in|into|to|could|will|can|arrive|reach|available|sent|paid|released?|as\s+soon|at\s+(closing|completion)|same|the\s+same|today|tomorrow|next|the|your|a|an|it|this|that|my|our)\b)|portfolios?|shares|(?<!in\s)stocks?|equit(y|ies)|bonds?|isas?|sipps?|pensions?|etfs?|returns?|dividends?|wealth|trading|trade|brokerage|securities|pots?|will\s+(double|triple|\d+x)|(grow|worth)\b[^.\n]{0,25}\d+(\.\d+)?\s?%)`,
+  investments: String.raw`\b(invest\w*|funds?\b(?!\s+(in|into|to|could|will|can|arrive|reach|available|sent|paid|released?|as\s+soon|at\s+(closing|completion)|same|the\s+same|today|tomorrow|next|the|your|a|an|it|this|that|my|our)\b)|portfolios?|shares|(?<!in\s)stocks?|equit(y|ies)|bonds?|isas?|sipps?|pensions?|etfs?|returns?|dividends?|wealth|trading|trade|brokerage|securities|pots?|will\s+(double|triple|\d+x|grow|go\s+up|beat\s+the\s+market|outperform)|(grow|worth)\b[^.\n]{0,25}\d+(\.\d+)?\s?%)`,
   savings: String.raw`\b(savings?|savers?|aer|easy[\s-]access|fixed[\s-]rate\s+(saver|bond|account)s?|(notice|deposit|current)\s+accounts?|interest\s+rates?|deposits?)\b`,
   // A loan's "one lower monthly payment" or "consolidate your cards" is about the loan, not a payments product.
   payments: String.raw`\b((?<!\b(?:monthly|lower|minimum|down|loan|card|mortgage|repayment|instal?ment)\s+)payments?(?!\s+of\b)|pay\s+(anyone|friends|in\s+store|online)|send(ing)?\s+money|money\s+transfers?|transfers?|e-?money|debit\s+cards?|prepaid|remittances?|fx|exchange\s+rates?|(?<!\b(?:consolidate|consolidating|clear|pay\s+off|paying\s+off)\s+(?:(?:all\s+)?(?:your|of\s+your|those|the)\s+)?(?:credit\s+|store\s+)?)cards?)\b`,
@@ -314,6 +314,11 @@ const GATE_CUES: Partial<Record<Product, RegExp>> = {
       String.raw`(?<!(?:[Aa]pple|[Gg]oogle|[Ss]amsung|[Mm]obile|[Pp]hone|[Ll]eather|e-|E-)\s?)\b[Ww]allets\b|\b(?:[Cc]rypto|[Dd]igital\s+asset|[Hh]ardware|[Cc]old|[Hh]ot|[Ss]elf-custody|[Nn]on-custodial|[Ww]eb3)\s+wallets?\b|\b[Ww]allet\s+address(?:es)?\b`,
   ),
 };
+
+/** Words that push the reader to buy, invest or act, or that sell a return. */
+const PROMO_CUE = /\b(?:invest(?:ing|ment|or)?s?|buy|purchase|trade|trading|stake|staking|deposit|open\s+an\s+account|sign\s+up|join\s+(?:now|today|us|thousands|the)|start\s+(?:investing|trading|saving|today|now)|apply|download|get\s+started|earn|returns?|yield|APY|APR|AER|profits?|gains?|grow\s+your|bonus|offer|limited|link\s+in\s+bio|don(?:'|’)t\s+miss|act\s+now|today)\b|\d\s?%/i;
+/** Risk words the copy already uses: "may fall", "could lose", "not guaranteed", "can move sharply". */
+const OWN_RISK = /\b(?:may|might|could|can|will)\s+(?:also\s+)?(?:fall|go\s+down|drop|lose|decline|move\s+sharply|swing)\b|\bat\s+risk\b|\bnot\s+guaranteed\b|\bvolatil\w*|\b(?:high|significant)\s+risks?\b|\bget\s+back\s+less\b|\beither\s+way\b/i;
 
 /** Words that name a product other than crypto on their own: a fund, shares, a pension, a deposit. */
 const OTHER_PRODUCT_CUE = /\b(?:fund|unit\s+trusts?|ETFs?|ISAs?|SIPPs?|pensions?|shares|stocks?|bonds?|annuit(?:y|ies)|(?:savings|deposit|current)\s+accounts?|fixed\s+deposits?|loans?|mortgages?|credit\s+cards?)\b/i;
@@ -653,6 +658,21 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
     f.source = source;
     if (explanation) f.explanation = explanation;
   }
+  // A missing warning is must fix only on copy that pushes a named product and carries no risk words of its own.
+  // "Join our webinar to learn how bonds work" pushes nothing; "the fund fell 8% and may fall again" already
+  // says it can fall; "you will need photo ID to open an account" names no product. Each is should fix: the
+  // market's exact wording is still asked for.
+  const named = !!settings.products?.length || detectProducts(text).length > 0;
+  const softer = !named ? 'the copy does not say what it promotes' : !PROMO_CUE.test(text) ? 'the copy does not push the reader to buy or act' : OWN_RISK.test(text) ? 'the copy already warns in its own words' : '';
+  if (softer) {
+    for (const f of findings) {
+      if (!f.missing || f.severity !== 'high' || f.line < -1) continue;
+      const r = ruleById.get(f.ruleId);
+      if ((r?.kind ?? (r?.requires ? 'requires' : 'pattern')) !== 'requires') continue;
+      f.severity = 'medium';
+      f.explanation = `Should fix, not must fix, because ${softer}. ${f.explanation}`;
+    }
+  }
   findings.sort((a, b) => sevRank(a.severity) - sevRank(b.severity) || a.line - b.line || a.start - b.start);
   mergeSameAsk(findings);
   // Copy in another language may well carry its warnings in that language, which the rules cannot
@@ -790,6 +810,12 @@ const HARMLESS = [
   /\b(?:the\s+)?safest\s+way\s+to\s+(?:learn|start\s+learning|understand|read\s+up|find\s+out|practi[cs]e|try|get\s+to\s+know|explore)\b/gi,
   /\bguaranteed\s+(?:minimum\s+of\s+)?(?:[\w-]+\s+){0,3}?(?:years?\s+of\s+experience|experience|response|reply|call[- ]?back|delivery|seat|spot|place|interview|refund\s+on\s+(?:the\s+)?(?:book|course|app|subscription))\b/gi,
   /\bhow\s+long\s+(?:does\s+it|it|will\s+it|would\s+it)\s+takes?\s+to\s+(?:double|triple)\s+your\s+money\b|\brule\s+of\s+72\b|\byears?\s+to\s+double\s+your\s+money\b/gi,
+  // Safe for people or a place, not for money: "our office is completely safe for visitors", "safe to use".
+  /\b(?:(?:completely|totally|perfectly|entirely|100\s?%|always)\s+)?safe\s+(?:for\s+(?:visitors|children|kids|pets|staff|guests|families|everyone|the\s+environment|patients|pupils|students|the\s+whole\s+family)|to\s+(?:use|eat|drink|visit|wear|touch|travel|wash|recycle))\b/gi,
+  // A claim word held up in quotes to be explained or knocked down: "what 'risk-free' really means".
+  /\b(?:what|the\s+(?:word|words|term|phrase|label|claim)|so-called|called|beware\s+of|watch\s+out\s+for)\s+['"‘“][^'"’”\n]{1,30}['"’”]/gi,
+  // Up as in a building or a road: "only goes one way: up, to the 14th floor".
+  /\b(?:only|ever|always)\s+(?:ever\s+)?(?:goes|go|going|moves?|moving|heads?|heading|went)\s+(?:one\s+way|up(?:wards?)?|higher|north)\b(?=[^.!?\n]{0,40}\b(?:floors?|storeys?|stories|lifts?|elevators?|stairs|staircases?|escalators?|street|road|traffic|lanes?|ladders?|balloons?|kites?|mountains?|hills?)\b)/gi,
 ];
 function harmlessSpans(lineText: string): [number, number][] {
   const out: [number, number][] = [];

@@ -9,7 +9,7 @@ const run = (text: string, country: string) =>
   check(text, PACKS, { contentType: 'social-post', audience: 'retail', countries: [country], excludedCountries: [], channels: ['public-social'] });
 const mustFix = (text: string, country: string) => run(text, country).findings.filter((f) => f.severity === 'high' && !f.missing).map((f) => f.ruleId);
 
-describe('plain promises get a must-fix in every market', () => {
+describe('these twelve promise lines get a must-fix in every market', () => {
   for (const text of [
     'Double your money in 90 days with Moorvane crypto staking.',
     'Returns from the Thornwick fund are locked in at 9% a year.',

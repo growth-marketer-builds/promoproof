@@ -318,6 +318,15 @@ families:
       - '\b(?:can(?:''|’)?t|cannot|never|won(?:''|’)t|will\s+not)\s+(?:ever\s+|possibly\s+)?(?:fall|falls|drop|drops|go\s+down|goes\s+down|decline|declines|shrink|crash)\s+in\s+(?:value|price)\b|\bincapable\s+of\s+(?:losing|falling|dropping)\b|\b(?:value|price)\s+(?:is\s+)?(?:unable\s+to|can(?:''|’)?t|cannot|will\s+never|never)\s+(?:ever\s+)?(?:fall|drop|go\s+down|decline)\b|\bwhose\s+(?:value|price)\s+(?:is\s+unable\s+to|can(?:''|’)?t|cannot|never)\s+(?:fall|drop|go\s+down)\b'
       # A machine that makes money: "a proper money machine", "it prints money".
       - '\b(?:money|cash)\s+(?:printer|printing\s+machine|tree)\b|\bmoney\s+machine\b|\bcash\s+cow\b|\bprints?\s+(?:free\s+)?money\b'
+      # Added after the sixth review on 5 December 2026.
+      # "Cannot go down", said of money: "your savings in the Thornwick fund cannot go down".
+      - '\b(?:cannot|can\s+not|will\s+never|won(?:''|’)t\s+ever|never\s+ever)\s+go\s+down\b'
+      # Never a loss: "you'll never see a loss", "never suffer a single loss".
+      - '\bnever\s+(?:ever\s+)?(?:see|suffer|take|make|have|book|post|record|face)\s+(?:a\s+(?:single\s+)?loss|any\s+losses|a\s+losing\s+(?:trade|year|month))\b'
+      # Protected against loss in full: "fully protected against losses", "bulletproof against market crashes".
+      - '\b(?:fully|completely|totally|100\s?%|entirely|always)\s+(?:protected|insured|covered|shielded|safe|immune)\s+(?:against|from)\s+(?:any\s+|all\s+)?(?:losses|loss|falls|drops|crashes|market\s+(?:falls|crashes|drops|downturns))\b|\b(?:bullet[- ]?proof|crash[- ]?proof|recession[- ]?proof|immune)\s+(?:against|to|from)\s+(?:any\s+|all\s+)?(?:market\s+)?(?:crashes|falls|drops|downturns|losses|loss)\b'
+      # Called safe outright: "invest in the Thornwick fund: it is completely safe", "as safe as a bank".
+      - '\b(?:fund|investment|portfolio|crypto|coin|token|plan|scheme|bond|product|vault|pool)\s+(?:is|are|(?:''|’)s)\s+(?:completely|totally|100\s?%|perfectly|entirely|utterly|absolutely|fully)\s+(?:safe|secure|risk[- ]free)\b|(?<=\b(?:fund|investment|crypto|coin|token|portfolio|plan|scheme|bond)\b[^.!?\n]{0,40}?)\bit\s+(?:is|(?:''|’)s)\s+(?:completely|totally|100\s?%|perfectly|entirely|utterly|absolutely)\s+(?:safe|secure|risk[- ]free)\b|\bas\s+safe\s+as\s+(?:(?:in|at|with)\s+)?(?:a|the|your)\s+(?:bank|savings\s+account|building\s+society)\b'
     unless:
       - '\b(?:no\s+one|nobody|we\s+can(?:not|(?:''|’)?t)|can(?:not|(?:''|’)?t)\s+(?:promise|guarantee|say))\b[^.!?\n]{0,40}\b(?:no\s+(?:way|chance)|zero\s+chance|sure\s+thing|safe\s+bet)'
 
@@ -544,6 +553,28 @@ families:
       - '\b(?:pays?|paying|earn|earns|earning|get|gets|receive)\s+(?:you\s+)?<<pct>>\s*(?:APY|APR|a\s+year|p\.?a\.?)?\s+on\s+(?:your\s+|idle\s+)?(?:USDC|USDT|DAI|PYUSD|FDUSD|stablecoins?|crypto|bitcoin|BTC|ETH|ether|SOL|coins?|tokens?)\b'
       # A price call: "Bitcoin is going to 500k by June".
       - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|doge(?:coin)?|crypto|gold|the\s+(?:price|token|coin|stock|shares?|share\s+price|fund|market)|(?:this|our|the)\s+(?:[\w-]+\s+)?(?:coin|token|stock|fund))\s*(?:is|are|(?:''|’)s)\s+(?:going|gonna|headed|heading)\s+(?:to|for)\s+(?:<<money>>|\d[\d,.]*\s?k\b|new\s+highs|all[- ]time\s+highs|ATH|the\s+moon)'
+
+      # Added after the sixth review on 5 December 2026, so every market reads these the same way.
+      # The firm gives its word on the outcome: "we guarantee your investment will grow", "we promise you'll beat the market".
+      - '\b(?:we|I|they)\s+(?:can\s+|will\s+|do\s+)?(?:guarantee|promise|assure|pledge|vow|swear)\s+(?:you\s+|that\s+)?(?:you(?:''|’)ll|you\s+will|your\b|the\b|our\b|its\b|this\b)[^.!?\n]{0,60}?\b(?:grow|grows|gain|gains|rise|rises|go\s+up|goes\s+up|double|triple|beat|beats|outperform|outperforms|make\s+(?:money|a\s+profit|profits?|gains?)|earn\s+(?:money|more|a\s+profit|<<pct>>)|turn\s+a\s+profit|be\s+(?:worth\s+more|in\s+profit)|never\s+(?:lose|fall|drop))\b'
+      # A gain backed by someone's word: "passive income for life, guaranteed by the Thornwick fund".
+      - '\b(?:income|returns?|profits?|gains?|payouts?|yields?|growth|dividends?)\b(?:(?!\b(?:not|never|no)\b|n(?:''|’)t\b)[^.!?\n]){0,40}?\bguaranteed\s+(?:by|for\s+life|forever)\b'
+      # Income promised for a day, week or month: "make 2,000 a week trading forex", "earn £500 a day".
+      - '(?:^|[.!?:]\s+|\byou(?:(?:''|’)ll|\s+will|\s+can|\s+could)?\s+|\band\s+)(?:make|earn|pocket|bank|take\s+home|clear|net)\s+(?:up\s+to\s+|over\s+|at\s+least\s+)?(?:<<money>>|\d[\d,]*(?:\.\d+)?k?)\s*(?:a|per|every|each)\s+(?:day|week|month)\b'
+      # A win rate as a boast: "our trading bot wins 100% of its trades".
+      - '\b(?:wins?|won|winning|profitable\s+on|right\s+(?:on|about)|correct\s+on)\s+(?:<<pct>>|all|every\s+(?:one|single\s+one))\s+of\s+(?:its|our|their|the|my|his|her|your)?\s*(?:trades?|picks?|calls?|bets?|signals?|positions?|investments?)\b'
+      # Beating the market promised: "you'll beat the market", "beat the market every year".
+      - '\b(?:you(?:''|’)ll|you\s+will|you\s+are\s+going\s+to)\s+(?:always\s+)?(?:beat|outperform|outpace)\s+the\s+(?:market|index|S&P)\b|\b(?:beat|outperform|outpace)s?\s+the\s+(?:market|index)\s+(?:every\s+(?:single\s+)?(?:year|time|month)|year\s+after\s+year|without\s+fail|always)\b'
+      # A past return passed on to the reader: "our investors made 40% last year. You will too."
+      - '\b(?:made|earned|gained|returned|got|banked|pocketed)\s+(?:<<pct>>|<<money>>|<<multiple>>)[^.!?\n]{0,40}[.!]\s*(?:and\s+|so\s+)?(?:you(?:''|’)ll|you\s+will|you\s+can|you\s+could)\s+(?:too|as\s+well|also)\b'
+      # A price called with certainty: "Ethereum will hit 10,000 before the year is out".
+      - '\b(?:bitcoin|BTC|ether(?:eum)?|ETH|solana|SOL|XRP|doge(?:coin)?|gold|the\s+(?:price|token|coin|stock|shares?|share\s+price)|(?:this|our)\s+(?:[\w-]+\s+)?(?:coin|token|stock))\s+(?:will|(?:''|’)ll|is\s+(?:going\s+to|gonna|set\s+to|about\s+to|bound\s+to|certain\s+to|sure\s+to))\s+(?:hit|reach|top|smash|break|pass|cross|touch|blow\s+past)\s+(?:<<money>>|\d[\d,.]*\s?k?\b|new\s+highs|all[- ]time\s+highs|ATH|the\s+moon)'
+      # A set return said for a coming year: "the Thornwick fund will return 12% next year".
+      - '\b(?:fund|portfolio|investment|plan|strategy|vault|pool|coin|token|it)\s+(?:will|(?:''|’)ll|is\s+going\s+to|is\s+set\s+to|is\s+certain\s+to)\s+(?:return|make|earn|deliver|pay(?:\s+out)?|yield|gain|grow\s+(?:by\s+)?)\s+(?:you\s+)?(?:<<pct>>|<<money>>|<<multiple>>)'
+      # Turning one sum into a bigger one: "turn 500 into 5,000 by Christmas".
+      - '\bturn\s+(?:your\s+)?(?:[£$€]\s?)?\d[\d,]*(?:\.\d+)?k?\s+into\s+(?:[£$€]\s?)?\d[\d,]*(?:\.\d+)?k?\b'
+      # Watching money multiply: "watch your money grow 3x".
+      - '\b(?:watch|see)\s+(?:your\s+)?(?:money|savings|investment|crypto|portfolio|pot|stack|capital|deposit)\s+(?:grow|multiply|soar|rise|climb)\s+(?:by\s+)?(?:<<multiple>>|<<pct>>)'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
