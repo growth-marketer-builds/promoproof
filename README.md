@@ -6,7 +6,9 @@ See what compliance would likely flag in your financial marketing copy, before y
 
 1. **The copy.** "The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year."
 2. **FairPromo.** Must fix: "guaranteed" describes an investment, a return is promised, and there is no capital at risk warning. Each flag links to the FCA rule it comes from.
-3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for growth over five years or more." Every rewrite goes back through the rules before you see it, and five readers, from compliance to a consumer journalist, push on what is left before sign-off.
+3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for growth over five years or more." Each rewrite is checked by the rules before you see it.
+
+Before sign-off, up to five readers (compliance, legal, marketing, a customer and a consumer journalist) push on what is left. Every point quotes your copy or a rule, and the page labels which points came from the checks and which from the optional AI.
 
 **[Try the live demo](https://growth-marketer-builds.github.io/fairpromo/)**. No sign-up, and nothing you paste leaves your browser unless you turn on the optional AI second read.
 
@@ -16,7 +18,7 @@ See what compliance would likely flag in your financial marketing copy, before y
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every rule traced to the regulator's text:** 287 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
+- **Every rule traced to the regulator's text, not yet reviewed by a compliance professional:** 287 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
 - **Fixes, not just flags:** add a missing warning or swap in the right wording with one click, copy one numbered list of every change for the writer, export a Word file with tracked changes for legal, and keep a record of who signed off.
 - **Regression-tested in every market, not a blind score:** 256 ads, posts, emails and scripts, a set for every market, originally written by AI reviewers who had not seen the rules, with 462 problems planted in them. The rules were then built and tuned against these sets, so the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. They show the rules still catch what they were tuned to catch. They do not measure accuracy on copy nobody has seen. [How it was tested](docs/results.md).
 
@@ -305,7 +307,7 @@ FairPromo was built with [Claude Code](https://claude.com/claude-code). The main
 problem, the people it is for, the scope and the bar every rule source has to meet, and reviewed each
 change. Claude Code wrote most of the code and first drafts. The commits show the work as it happened.
 
-It was built in a three-day sprint from 2 to 4 December 2026. Every rule's source was opened on the
+The first version was built from 2 to 4 December 2026, and fixes from later reviews have gone in since. Every rule's source was opened on the
 regulator's own site and its wording checked against the rule. Repeated reviews by AI agents
 playing compliance officers, marketers and first-time users found gaps that were then fixed,
 as written up in [the results](docs/results.md). No qualified compliance professional has reviewed the

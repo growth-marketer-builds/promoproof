@@ -3227,3 +3227,26 @@ section.step.dropping {
 .room-drop {
   margin-top: 12px;
 }
+
+/* Other rules the same words break, on one card. */
+.also-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.also-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.also-list li.done span {
+  color: var(--ink-2);
+}
+
+.room .badge.built {
+  color: var(--ink-2);
+}

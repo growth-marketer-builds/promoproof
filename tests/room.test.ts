@@ -21,10 +21,12 @@ const ctx = (over: Partial<RoomContext> = {}): RoomContext => ({
 describe('the room', () => {
   it('builds challenges from the findings alone, and every one checks out', () => {
     const c = fixedChallenges(ctx());
-    expect(new Set(c.map((x) => x.persona))).toEqual(new Set(['compliance', 'regulator', 'customer', 'journalist']));
+    expect(c.map((x) => x.persona)).toContain('compliance');
     const v = c.map((x) => verifyChallenge(x, ctx()));
     expect(v.filter((x) => x.status !== 'checked')).toEqual([]);
-    expect(v.find((x) => x.persona === 'customer')!.says).toContain('"guaranteed"');
+    // No two readers quote the same or overlapping words.
+    const quotes = c.flatMap((x) => (x.evidence?.kind === 'finding' ? [x.evidence.quote] : []));
+    expect(quotes.every((q, i) => quotes.every((o, j) => i === j || (!q.includes(o) && !o.includes(q))))).toBe(true);
     const dash = new RegExp(`[${String.fromCharCode(0x2013)}${String.fromCharCode(0x2014)}]`);
     expect(c.every((x) => !dash.test(x.says + x.ask))).toBe(true);
   });
@@ -34,11 +36,21 @@ describe('the room', () => {
     expect(c.some((x) => x.evidence?.kind === 'missing' && x.evidence.ruleId === 'uk-fca/past-performance-warning')).toBe(true);
   });
 
-  it('gives marketing a say when a rewrite drops the figure', () => {
-    const c = fixedChallenges(ctx({ rewrites: [{ line: 0, original: 'Our funds have returned 9% a year, guaranteed, so you can relax.', replacement: 'Our funds are built for the long run.' }] }));
-    const mk = c.find((x) => x.persona === 'marketing')!;
+  it('gives marketing a say when a rewrite drops a past figure, never a promised one', () => {
+    const past = [{ line: 0, original: 'Our funds returned 9% last year, so you can relax.', replacement: 'Our funds are built for the long run.' }];
+    const mk = fixedChallenges(ctx({ rewrites: past })).find((x) => x.persona === 'marketing')!;
     expect(mk.says).toContain('"9%"');
-    expect(verifyChallenge(mk, ctx({ rewrites: [{ line: 0, original: 'Our funds have returned 9% a year, guaranteed, so you can relax.', replacement: 'Our funds are built for the long run.' }] })).status).toBe('checked');
+    expect(mk.ask).toMatch(/past result/);
+    expect(verifyChallenge(mk, ctx({ rewrites: past })).status).toBe('checked');
+    const promised = [{ line: 0, original: 'Our funds have returned 9% a year, guaranteed, so you can relax.', replacement: 'Our funds are built for the long run.' }];
+    expect(fixedChallenges(ctx({ rewrites: promised })).some((x) => x.evidence?.kind === 'rewrite')).toBe(false);
+  });
+
+  it('drops numbers written in words, and quotes too short to mean anything', () => {
+    const v = (c: Parameters<typeof verifyChallenge>[0]) => verifyChallenge(c, ctx());
+    expect(v({ persona: 'marketing', says: 'We lost thirty sign-ups to this.', ask: '', evidence: { kind: 'quote', quote: 'Moorvane Growth Pot' } }).status).toBe('dropped');
+    expect(v({ persona: 'marketing', says: 'Line 1 is fine.', ask: 'Split it into two or three short sentences.', evidence: { kind: 'quote', quote: 'Moorvane Growth Pot' } }).status).toBe('opinion');
+    expect(v({ persona: 'marketing', says: 'Odd.', ask: '', evidence: { kind: 'quote', quote: 'Pot' } }).status).toBe('dropped');
   });
 
   it('drops made-up quotes, made-up numbers, unknown rules and unknown readers', () => {

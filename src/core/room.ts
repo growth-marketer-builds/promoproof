@@ -54,22 +54,42 @@ export interface RoomContext {
 const squash = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 const numKey = (n: string) => n.replace(/,/g, '').replace(/\.0+$/, '');
 const numbersIn = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numKey);
+// Numbers written as words count as numbers, so "we lost three deals" cannot slip past the digit check.
+const WORD_NUMBERS: Record<string, string> = {
+  one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12',
+  fifteen: '15', twenty: '20', thirty: '30', forty: '40', fifty: '50', sixty: '60', seventy: '70', eighty: '80', ninety: '90', hundred: '100',
+  thousand: '1000', million: '1000000', billion: '1000000000', half: '0.5', twice: '2', double: '2', triple: '3', dozen: '12', dozens: '12',
+  hundreds: '100', thousands: '1000', millions: '1000000',
+};
+const NUMBER_RE = new RegExp(`\\d+(?:[.,]\\d+)*|\\b(?:${Object.keys(WORD_NUMBERS).join('|')})\\b`, 'gi');
+/** Each number in a point, in digits or words, with the words just before and after it. */
+const numberSpots = (s: string) => [...s.matchAll(NUMBER_RE)].map((m) => ({ n: WORD_NUMBERS[m[0].toLowerCase()] ?? numKey(m[0]), before: s.slice(Math.max(0, m.index! - 12), m.index!), after: s.slice(m.index! + m[0].length, m.index! + m[0].length + 24) }));
+/** A quote has to be real words: at least two words or six letters, so "is" proves nothing. */
+const realQuote = (q: string) => q.trim().split(/\s+/).length >= 2 || q.trim().replace(/\W/g, '').length >= 6;
 const lineOf = (lines: string[], i: number) => lines.slice(0, i + 1).filter((t) => t.trim()).length;
 const matches = (f: Finding, ruleId: string) => f.ruleId === ruleId || !!f.also?.some((a) => a.ruleId === ruleId);
 
 /** Numbers a line may quote: those in the copy, the line numbers, and the reading figures shown on the page. */
 function allowedNumbers(ctx: RoomContext): Set<string> {
-  const lines = splitLines(ctx.text);
-  const ok = new Set(numbersIn(ctx.text));
-  for (let i = 1; i <= Math.max(lines.length, 1); i++) ok.add(String(i));
+  const all = (t: string) => numberSpots(t).map((x) => x.n);
+  const ok = new Set(all(ctx.text));
   ok.add(String(ctx.readability.score));
   ok.add(String(ctx.readability.averageSentenceLength));
   for (const h of ctx.readability.hardSentences) ok.add(String(h.words));
-  for (const r of ctx.rewrites) for (const n of numbersIn(r.replacement)) ok.add(n);
-  // Rule citations carry their own numbers (COBS 4.6.2R), and quoting the rule is fair.
-  for (const f of ctx.findings) for (const n of numbersIn(`${f.source.citation} ${f.title} ${f.plain}`)) ok.add(n);
+  for (const r of ctx.rewrites) for (const n of all(`${r.original} ${r.replacement}`)) ok.add(n);
+  // Rule citations and the rules' own words carry numbers (COBS 4.6.2R, "the last five years"), and quoting them is fair.
+  for (const f of ctx.findings) for (const n of all(`${f.source.citation} ${f.title} ${f.plain} ${f.suggestion}`)) ok.add(n);
   ok.add('100');
   return ok;
+}
+
+/** Numbers in a point that nothing on the page has. A line number counts only as a line number ("line 3"). */
+function madeUp(text: string, ctx: RoomContext): string[] {
+  const ok = allowedNumbers(ctx);
+  const lines = Math.max(splitLines(ctx.text).filter((t) => t.trim()).length, 1);
+  return numberSpots(text)
+    .filter((x) => !ok.has(x.n) && !(/\blines?\s+(?:\d+\s*(?:,|and|to)\s*)*$/i.test(x.before) && Number(x.n) <= lines) && !/^\s*(?:or\s+[a-z]+\s+)?(?:short\s+)?sentences\b/i.test(x.after))
+    .map((x) => x.n);
 }
 
 /** Checks one challenge against the page, and says what it was checked against or why it was dropped. */
@@ -78,8 +98,7 @@ export function verifyChallenge(c: Challenge, ctx: RoomContext): Checked {
   const drop = (why: string): Checked => ({ ...c, status: 'dropped', why });
   if (!ROOM.some((p) => p.id === c.persona)) return drop('It came from a reader who is not in the room.');
   if (!c.says.trim()) return drop('It was empty.');
-  const ok = allowedNumbers(ctx);
-  const made = [...new Set([...numbersIn(c.says), ...numbersIn(c.ask)].filter((n) => !ok.has(n)))];
+  const made = [...new Set([...madeUp(c.says, ctx), ...madeUp(c.ask, ctx)])];
   if (made.length) return drop(`It quotes ${made.length === 1 ? 'a number' : 'numbers'} your copy does not have (${made.join(', ')}).`);
   const e = c.evidence;
   if (!e) return { ...c, status: 'opinion', why: 'It does not point at anything on the page, so it is one reader’s view.' };
@@ -98,6 +117,7 @@ export function verifyChallenge(c: Challenge, ctx: RoomContext): Checked {
       return drop('It says something is missing that the rules found in place.');
     }
     case 'quote':
+      if (!realQuote(e.quote)) return drop(`Its quote ("${e.quote}") is too short to point at anything.`);
       return inCopy(e.quote)
         ? { ...c, status: 'opinion', why: 'The words are in your copy. No rule covers this point, so it is one reader’s view.' }
         : drop(`It quotes words that are not in your copy ("${e.quote}").`);
@@ -119,7 +139,11 @@ export function verifyChallenge(c: Challenge, ctx: RoomContext): Checked {
 const SAFE = new Set(['promissory-language', 'tax-guaranteed-income']);
 const PAST = new Set(['performance-claims', 'forward-looking']);
 
-/** Challenges built from the findings alone, so the room works with no key. Each one checks out by construction. */
+/**
+ * Challenges built from the findings alone, so the room works with no key. Each restates a finding, a rewrite or a
+ * reading figure in one reader's words, so it agrees with the page by construction and is shown as built from the
+ * checks, not as checked.
+ */
 export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const lines = splitLines(ctx.text);
   const rank = (f: Finding) => (f.severity === 'high' ? 0 : f.severity === 'medium' ? 1 : 2);
@@ -135,10 +159,13 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const m = missing[0];
   if (m) out.push({ persona: 'compliance', says: `I can't sign this off yet: ${m.title.charAt(0).toLowerCase()}${m.title.slice(1)}.`, ask: m.plain, evidence: { kind: 'missing', ruleId: m.ruleId } });
 
-  // Each reader takes a different finding where there is one, so the room does not repeat itself.
+  // Each reader takes different words where there are any, so the room does not repeat itself: two findings on
+  // overlapping words ("guaranteed" and "guaranteed returns of 7%") count as the same words.
   const used = new Set<Finding>();
+  const overlap = (a: Finding, b: Finding) => a.line === b.line && a.start < b.end && b.start < a.end;
+  const taken = (f: Finding) => [...used].some((u) => u === f || overlap(u, f));
   const pick = (...prefs: (Finding | undefined)[]) => {
-    const f = prefs.find((x) => x && !used.has(x)) ?? prefs.find(Boolean);
+    const f = prefs.find((x) => x && !taken(x));
     if (f) used.add(f);
     return f;
   };
@@ -148,25 +175,27 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
     out.push({ persona: 'regulator', says: `Read the way an ordinary customer would read it, "${top.match}" on ${at(top)} is the line I would ask you about. ${top.title}.`, ask: `Show the evidence behind it, or change the words. The rule is ${top.source.citation}.`, evidence: { kind: 'finding', ruleId: top.ruleId, quote: top.match } });
   }
 
-  const promise = inline.find((f) => SAFE.has(f.check));
-  const past = inline.find((f) => PAST.has(f.check));
-  if (promise) used.add(promise);
+  const promise = pick(...inline.filter((f) => SAFE.has(f.check)));
+  const past = promise ? undefined : pick(...inline.filter((f) => PAST.has(f.check)));
   if (promise) out.push({ persona: 'customer', says: `"${promise.match}" sounds like I can't lose. Is that what you're telling me?`, ask: 'Say plainly what could go wrong, in the same place as the claim.', evidence: { kind: 'finding', ruleId: promise.ruleId, quote: promise.match } });
   else if (past) out.push({ persona: 'customer', says: `You say "${past.match}". So that is what I will get?`, ask: 'Say over what period and from what source, and that past results are no promise of future ones.', evidence: { kind: 'finding', ruleId: past.ruleId, quote: past.match } });
   const warn = missing.find((f) => f.check === 'missing-disclosure');
   if (warn) out.push({ persona: 'customer', says: 'Nothing here tells me what happens if it goes wrong for me.', ask: warn.plain, evidence: { kind: 'missing', ruleId: warn.ruleId } });
 
+  // A figure taken out of a promise ("guaranteed returns of 7%") should stay out, so only a past result is argued for.
+  const PROMISE = /\b(?:guarantee\w*|promis\w*|risk[- ]free|zero[- ]risk|no[- ]risk|can(?:'|’)?t\s+lose|assured|certain|fixed\s+returns?)\b/i;
   for (const r of ctx.rewrites) {
+    if (PROMISE.test(r.original)) continue;
     const lost = numbersIn(r.original).find((n) => !numbersIn(r.replacement).includes(n));
     if (!lost) continue;
     const quote = r.original.match(new RegExp(`[^\\s]*${lost.replace('.', '\\.')}[^\\s]*`))?.[0] ?? lost;
-    out.push({ persona: 'marketing', says: `The rewrite on line ${lineOf(lines, r.line)} took out "${quote}". That was the hook. Can we keep it and add what the rules need around it?`, ask: 'Keep the figure and add the period, the source or the warning the rule asks for.', evidence: { kind: 'rewrite', quote } });
+    out.push({ persona: 'marketing', says: `The rewrite on line ${lineOf(lines, r.line)} took out "${quote}". That was the hook. Can we keep it and add what the rules need around it?`, ask: 'If it is a past result, keep it with the period, the source and the past-performance warning the rule asks for.', evidence: { kind: 'rewrite', quote } });
     break;
   }
   const hard = [...ctx.readability.hardSentences].sort((a, b) => b.words - a.words)[0];
   if (hard) out.push({ persona: 'marketing', says: `Line ${lineOf(lines, hard.line)} runs to ${hard.words} words in one sentence. Most people will stop reading before the end.`, ask: 'Split it into two or three short sentences.', evidence: { kind: 'readability', line: hard.line } });
 
-  const head = pick(promise, ...inline.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...inline);
+  const head = pick(...inline.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...inline);
   if (head) out.push({ persona: 'journalist', says: `If I were writing about misleading money ads, "${head.match}" is the line I would quote.`, ask: 'Change it so the claim would stand up if it were quoted on its own.', evidence: { kind: 'finding', ruleId: head.ruleId, quote: head.match } });
   return out;
 }

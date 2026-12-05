@@ -363,11 +363,14 @@ family(
     { rule: 'hk-sfc/va-misleading', text: 'Sit back and watch the profits roll in.', products: crypto },
     { rule: 'eu-mica/misleading-advantages', text: 'If you can send a text, you can invest in crypto.' },
     { rule: 'us-sec/misleading-promises', text: 'No finance degree needed.' },
+    { rule: 'uk-fca/promised-returns', text: 'No experience needed to start earning.' },
+    { rule: 'uk-fca/promised-returns', text: 'No trading knowledge required.' },
   ],
   [
     { rule: 'uk-fca/promised-returns', text: "You don't need any experience to read this guide." },
     { rule: 'ca-ciro/promise-of-results', text: 'Not everyone can profit, and some investors lose money.' },
     { rule: 'au-asic/suits-everyone', text: 'Our app is beginner-friendly, and it shows the risks on every screen.' },
+    { rule: 'uk-fca/promised-returns', text: 'No experience needed to open an account.' },
   ],
 );
 

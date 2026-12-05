@@ -320,8 +320,13 @@ families:
   ease:
     patterns:
       - '\b(?:anyone|anybody|everyone|everybody|any\s+one)\s+(?:at\s+all\s+)?(?:can|could|is\s+able\s+to)\s+(?:easily\s+|now\s+|still\s+)?(?:do\s+(?:this|it)|make\s+(?:money|a\s+profit|profits|a\s+fortune|bank|a\s+killing|serious\s+(?:money|cash)|(?:passive\s+)?income)|profit|earn|win|get\s+rich|retire\s+(?:rich|early)|become\s+(?:a\s+)?(?:millionaire|rich|wealthy)|build\s+(?:real\s+|serious\s+|lasting\s+|long[- ]term\s+|generational\s+)?wealth|grow\s+(?:their|your|his|her)\s+(?:money|wealth|savings)|double\s+(?:their|your)\s+money|invest\s+like\s+a\s+pro|trade\s+like\s+a\s+pro|beat\s+the\s+market|cash\s+in|turn\s+a\s+profit)\b'
-      # No knowledge needed: "no experience required", "zero knowledge is fine".
-      - '\b(?:no|zero|nil|no\s+prior)\s+(?:\w+\s+)?(?:experience|knowledge|skills?|expertise|background|training|know[- ]how|clue|financial\s+literacy|finance\s+degree)\s+(?:is\s+|are\s+)?(?:needed|required|necessary|fine|okay|ok|no\s+problem|not\s+a\s+problem|a[- ]ok|welcome)\b'
+      # No investing know-how needed: "no trading knowledge required", "no finance degree needed". This says anyone can
+      # invest well, whatever else the sentence says.
+      - '\b(?:no|zero|nil|no\s+prior)\s+(?:(?:trading|investing|investment|market|stock|crypto|finance|financial)\s+(?:experience|knowledge|skills?|expertise|background|training|know[- ]how)|finance\s+degree|financial\s+literacy)\s+(?:is\s+|are\s+)?(?:needed|required|necessary|fine|okay|ok|no\s+problem|not\s+a\s+problem|a[- ]ok|welcome)\b'
+      # Any other know-how, only with a gain or the app doing the work in the same sentence: "no experience needed to
+      # start earning", "zero knowledge is fine, the app does the work". "No experience needed to open an account" on
+      # its own is about the sign-up, not the outcome, so it is left alone.
+      - '\b(?:no|zero|nil|no\s+prior)\s+(?:\w+\s+)?(?:experience|knowledge|skills?|expertise|background|training|know[- ]how|clue)\s+(?:is\s+|are\s+)?(?:needed|required|necessary|fine|okay|ok|no\s+problem|not\s+a\s+problem|a[- ]ok|welcome)\b(?=[^.!?\n]{0,60}\b(?:profits?|profiting|money|returns?|gains?|earn(?:ing|s)?|income|rich|wealth|(?:does|do)\s+(?:all\s+)?(?:the\s+)?(?:hard\s+)?(?:work|thinking)|on\s+autopilot)\b)'
       - '\b(?:you\s+)?(?:don(?:''|’)?t|do\s+not|won(?:''|’)?t|will\s+not|never)\s+(?:even\s+)?(?:need|have)\s+to\s+(?:know|understand|learn|study)\s+(?:a\s+(?:thing|single\s+thing)|anything|the\s+first\s+thing|squat|jack)\b'
       - '\b(?:you\s+)?(?:don(?:''|’)?t|do\s+not)\s+(?:even\s+)?need\s+(?:to\s+be\s+(?:an?\s+)?(?:expert|pro|genius|trader|finance\s+(?:whizz?|wiz|guru)|rocket\s+scientist)|(?:any\s+)?(?:\w+\s+)?(?:experience|knowledge|expertise|a\s+finance\s+degree))\s+to\s+(?:make|earn|profit|get\s+rich|grow|build|invest|trade|win)\b'
       - '\beasy\s+(?:money|profits?|gains?|returns?|wins?|cash|income)\b|\bmoney\s+for\s+(?:nothing|old\s+rope|jam)\b'

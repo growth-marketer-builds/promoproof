@@ -178,7 +178,7 @@ const STEPS: [string, string][] = [
   ['Sign-off', 'Sign-off'],
 ];
 // The four examples most people will recognise go first; the rest sit behind "More examples".
-const MAIN_EXAMPLES = ['lena-post', 'newsletter', 'institutional-blog', 'token-release', 'marcus-ad', 'daniel-release'];
+const MAIN_EXAMPLES = ['priya-email', 'lena-post', 'marcus-ad', 'newsletter', 'institutional-blog', 'token-release'];
 
 // ---------- State ----------
 
@@ -368,8 +368,12 @@ let fixed: Fixed = { text: '', lineMap: [], report };
 
 function buildFixed(): Fixed {
   const first = splitLines(state.text)[0];
+  // An added warning stays only while the copy still needs it: rewrite away the 18% claim, and the past-performance
+  // warning added for it goes too, so it is never left behind on its own.
+  const edited = applyFixes(state.text, revisions(), []).text;
+  const needs = edited === state.text ? report : runCheck(edited);
   const adds = activeFindings()
-    .filter((f) => f.insert && state.added[keyOf(f)])
+    .filter((f) => f.insert && state.added[keyOf(f)] && (!f.missing || needs.findings.some((x) => x.ruleId === f.ruleId && x.missing)))
     .map((f) => ({ after: insertAfterLine(f, first), text: f.insert ?? '' }));
   const { text, lineMap } = applyFixes(state.text, revisions(), adds);
   return { text, lineMap, report: text === state.text ? report : runCheck(text) };
@@ -445,6 +449,7 @@ function ordered(findings: Finding[]) {
   return [...findings].sort((a, b) => sevRank(b.severity) - sevRank(a.severity) || a.line - b.line || a.start - b.start);
 }
 
+const uniqBy = <T,>(xs: T[], by: (x: T) => string) => xs.filter((x, i) => xs.findIndex((y) => by(y) === by(x)) === i);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // The opening sentence of a summary for the draft with the writer's fixes in it.
@@ -1734,8 +1739,20 @@ function cardsOf(items: Finding[]): Finding[][] {
     list.push(f);
     byWords.set(id, list);
   }
-  return [...byWords.values()];
+  // Rules that flag overlapping words on the same line are one thing to fix: "guaranteed returns of 7%" is one card
+  // that lists every rule it breaks, not four cards. The first card in order (the most serious) leads.
+  const cards = [...byWords.values()];
+  const overlaps = (a: Finding, b: Finding) => isInline(a) && isInline(b) && !a.ai && !b.ai && a.line === b.line && a.start < b.end && b.start < a.end;
+  const out: Finding[][] = [];
+  for (const card of cards) {
+    const into = out.find((c) => c.some((x) => card.some((y) => overlaps(x, y))));
+    if (into) into.push(...card);
+    else out.push([...card]);
+  }
+  return out;
 }
+/** The findings on a card that share its first finding's rule: the repeats a fix on the card changes. */
+const sameRule = (members: Finding[]) => members.filter((m) => m.ruleId === members[0]!.ruleId);
 function buildGroups(items: Finding[]) {
   groupOf = new Map();
   groups = new Map();
@@ -1882,14 +1899,17 @@ function renderChecklist() {
   );
 }
 
-function item(f: Finding, members: Finding[] = [f]): HTMLElement {
+function item(f: Finding, all: Finding[] = [f]): HTMLElement {
   const key = keyOf(f);
-  const keys = members.map(keyOf);
+  // Every finding on the card, for its status and for dismissing it; the same-rule repeats, for the fixes.
+  const keys = all.map(keyOf);
+  const members = sameRule(all);
+  const others = all.filter((m) => m.ruleId !== f.ruleId);
   const many = members.length > 1;
   const lines = splitLines(state.text);
   const rewrite = state.rewrites[key];
-  const done = members.every(isFixed);
-  const acted = members.some(actedOn);
+  const done = all.every(isFixed);
+  const acted = all.some(actedOn);
   const stuck = acted && !done;
   const sev = SEV[f.severity];
   const lineList = (ms: Finding[]) => {
@@ -1901,7 +1921,7 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
   const refresh = () => {
     state.open = key;
     renderResults();
-    if (members.every(isFixed)) openNext(key);
+    if (all.every(isFixed)) openNext(key);
     else openItem(key);
   };
   // A swap of prescribed wording replaces the rest of each sentence it is in.
@@ -1938,6 +1958,12 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
     many ? h('p', { class: 'note repeat-note' }, `The same words are flagged ${members.length} times, on lines ${lineList(members)}. Each one is marked in your copy, and a fix here changes them all.`) : null,
     h('h3', {}, 'The fix'),
     h('p', {}, f.suggestion),
+    ...(others.length
+      ? [
+          h('p', { class: 'also-h' }, h('strong', {}, `These words also break ${others.length === 1 ? 'one more rule' : `${others.length} more rules`}. One rewrite of the sentence can fix them all:`)),
+          h('ul', { class: 'also-list' }, ...uniqBy(others, (o) => o.ruleId).map((o) => h('li', { class: isFixed(o) ? 'done' : '' }, isFixed(o) ? icon(ICONS.check, 'sev-icon ok') : sevIcon(o.severity), ' ', h('span', {}, `${o.plain} ${o.suggestion}`), isFixed(o) ? h('span', { class: 'visually-hidden' }, ' (fixed)') : null))),
+        ]
+      : []),
     rewrite !== undefined ? h('p', { class: 'add-text' }, h('strong', {}, 'Your rewrite: '), rewrite || '(delete these words)') : null,
   );
 
@@ -2006,7 +2032,11 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
   const about = () => h('span', { class: 'visually-hidden' }, isInline(f) ? `: \u201C${f.match}\u201D` : `: ${f.title}`);
   if (isInline(f)) {
     actions.append(h('button', { type: 'button', class: `button ${f.insert ? 'secondary' : 'primary'} small`, onclick: () => openRewrite(body, f, refresh, members) }, rewrite !== undefined ? 'Change my edit' : 'Edit these words', about()));
-    if (!done) {
+    // On an example with no key, the button shows only where a sample rewrite stands in for the AI, so it never
+    // ends at "add your key" inside a demo.
+    const onExample = SAMPLES.some((x) => x.id === state.docId);
+    const canSuggest = !!($('ai-key') as HTMLInputElement).value.trim() || !onExample || !!SAMPLE_REWRITES[state.docId]?.[rewriteTarget(state.text, f, members.length > 1).original];
+    if (!done && canSuggest) {
       actions.append(h('button', { type: 'button', class: 'button secondary small', onclick: (e: Event) => void suggestRewrites(body, f, refresh, members, e.currentTarget as HTMLButtonElement) }, 'Suggest rewrites', about()));
     }
     if (rewrite !== undefined) {
@@ -2079,7 +2109,7 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
         h('a', { href: f.source.url, target: '_blank', rel: 'noopener noreferrer' }, f.source.citation),
         `. Checked against the official text on ${longDate(f.source.checked)}. ${where}.`,
       ),
-      ...(f.also ?? []).map((a) =>
+      ...[...(f.also ?? []), ...uniqBy(others, (o) => o.ruleId).flatMap((o) => [{ ruleId: o.ruleId, title: o.title, source: o.source }, ...(o.also ?? [])])].map((a) =>
         h('p', { class: 'source' }, 'The same words also break ', h('a', { href: a.source.url, target: '_blank', rel: 'noopener noreferrer' }, a.source.citation), ` (${a.title.charAt(0).toLowerCase()}${a.title.slice(1)}).`),
       ),
     ),
@@ -2100,6 +2130,7 @@ function item(f: Finding, members: Finding[] = [f]): HTMLElement {
         f.ai ? h('span', { class: 'ai-tag' }, 'AI read') : null,
         isInline(f) && f.match.trim() ? h('span', { class: 'item-quote' }, `“${f.match.trim().length > 48 ? `${f.match.trim().slice(0, 46).trimEnd()}…` : f.match.trim()}”`) : null,
         many ? h('span', { class: 'count-tag' }, h('span', { class: 'visually-hidden' }, ', found '), `${members.length} times`) : null,
+        others.length ? h('span', { class: 'count-tag' }, h('span', { class: 'visually-hidden' }, ', '), `${uniqBy(others, (o) => o.ruleId).length + 1} rules`) : null,
       ),
       h('span', { class: `status-word ${done ? 'ok' : stuck ? 'sev-should' : `sev-${sev.cls}`}` }, h('span', { class: 'visually-hidden' }, ', '), status),
     ),
@@ -2191,12 +2222,8 @@ async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, 
       i ? ' ' : '',
       d.kind === 'same' ? d.text : h(d.kind, {}, h('span', { class: 'visually-hidden' }, d.kind === 'del' ? 'removed: ' : 'added: '), d.text),
     ]));
-  const punch = (v: Vetted) => {
-    const [n, nt] = v.punch.numbers;
-    const [w, wt] = v.punch.words;
-    const parts = [wt ? `${w} of your ${wt} main words` : '', nt ? `${n} of ${nt} ${nt === 1 ? 'number' : 'numbers'}` : ''].filter(Boolean);
-    return parts.length ? `Keeps ${listAnd(parts)}.${v.punch.lost.length ? ` Drops: ${v.punch.lost.slice(0, 6).join(', ')}.` : ''}` : '';
-  };
+  // What the rewrite leaves out of the original, apart from the flagged words and any names, so the writer can judge it.
+  const punch = (v: Vetted) => (v.punch.lost.length ? `Leaves out: ${listAnd(v.punch.lost.slice(0, 6).map((w) => `"${w}"`))}${v.punch.lost.length > 6 ? ' and more' : ''}.` : 'Keeps every number and main word that was not flagged.');
   const card = (v: Vetted, i: number) => h(
     'li',
     { class: `option ${v.status}` },
@@ -2376,11 +2403,16 @@ function renderRoom() {
   const ctx = roomContext();
   const fromAi = !!aiRoom && aiRoom.docId === state.docId;
   let checked: Checked[] = (fromAi ? aiRoom!.challenges : fixedChallenges(ctx)).map((c) => verifyChallenge(c, ctx));
+  // Points built from the rules restate the page, so they say so; only an AI point can earn "Quote found".
+  const fromChecks = new Set<Checked>(fromAi ? [] : checked);
   if (fromAi) {
     // A reader the AI gave nothing that checks out falls back to the points built from the rules.
     const built = fixedChallenges(ctx).map((c) => verifyChallenge(c, ctx));
     for (const p of ROOM) {
-      if (!checked.some((c) => c.persona === p.id && c.status !== 'dropped')) checked.push(...built.filter((c) => c.persona === p.id).slice(0, 1));
+      if (checked.some((c) => c.persona === p.id && c.status !== 'dropped')) continue;
+      const fallback = built.filter((c) => c.persona === p.id).slice(0, 1);
+      for (const c of fallback) fromChecks.add(c);
+      checked.push(...fallback);
     }
   }
   const kept = checked.filter((c) => c.status !== 'dropped');
@@ -2406,7 +2438,7 @@ function renderRoom() {
       reply ? 'div' : 'li',
       { class: `room-card ${c.status}${reply ? ' reply' : ''}` },
       h('p', { class: 'room-who' }, h('span', { class: 'avatar small', 'aria-hidden': 'true' }, who.short), ' ', h('strong', {}, reply ? `${who.name} replies` : who.name), ' ',
-        h('span', { class: `badge ${c.status}` }, c.status === 'checked' ? 'Checked' : c.status === 'opinion' ? 'Opinion' : 'Dropped')),
+        fromChecks.has(c) && !reply ? h('span', { class: 'badge built' }, 'From the checks') : h('span', { class: `badge ${c.status}` }, c.status === 'checked' ? 'Quote found' : c.status === 'opinion' ? 'Opinion' : 'Dropped')),
       h('p', { class: 'says' }, c.says),
       c.ask ? h('p', { class: 'ask' }, h('strong', {}, 'What would settle it: '), c.ask) : null,
       h('p', { class: 'hint why' }, c.why),
@@ -2415,6 +2447,8 @@ function renderRoom() {
     );
     return li;
   };
+  const voices = new Set(kept.map((c) => c.persona)).size;
+  $('room-h').textContent = voices ? `Before you sign: ${voices} of ${ROOM.length} readers push back` : 'Before you sign: readers push back';
   const list = $('room-list');
   list.replaceChildren(...(kept.length ? kept.map((c, i) => card(c, i)) : [h('li', { class: 'room-card' }, h('p', {}, 'Nobody in the room has anything to push on. Every finding is fixed or set aside.'))]));
   $('room-dropped').replaceChildren(

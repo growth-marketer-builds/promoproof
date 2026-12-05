@@ -44,6 +44,15 @@ describe('uk-fca: fair, clear and not misleading', () => {
     expect(ids('Your investment is completely safe with us.')).toContain('uk-fca/guaranteed-protected-secure');
   });
 
+  it('leaves staff pay, offices and systems alone, and still flags the investment', () => {
+    for (const text of ['All our employees are guaranteed a living wage.', 'Every new hire is guaranteed a pension.', 'Our offices are completely secure.', 'Our website is completely secure.']) {
+      expect(ids(text), text).not.toContain('uk-fca/guaranteed-protected-secure');
+    }
+    for (const text of ['Your investments are completely secure.', 'Returns are guaranteed.']) {
+      expect(ids(text), text).toContain('uk-fca/guaranteed-protected-secure');
+    }
+  });
+
   it('does not flag a guarantee scheme', () => {
     expect(ids('Deposits are covered by a guarantee scheme up to a limit.')).not.toContain(
       'uk-fca/guaranteed-protected-secure',

@@ -107,6 +107,25 @@ describe('Rewrite it right', () => {
     expect(p.lost).toEqual([]);
   });
 
+  it('reads a number written in words as a made-up figure, but not a plain word', () => {
+    expect(newNumbers('Our fund returned twelve per cent last year.', 'Our fund returned 9% last year.')).toEqual(['12']);
+    expect(newNumbers('Double your savings in five years.', 'Grow your savings.')).toEqual(['x2', '5']);
+    expect(newNumbers('One of our team will call you back.', 'Call us.')).toEqual([]);
+    expect(newNumbers('Earn 5% over five years.', 'Earn 5% over 5 years.')).toEqual([]);
+  });
+
+  it('shows a word that only moved as kept, not as deleted and added', () => {
+    const d = wordDiff('Guaranteed returns, built for retirement.', 'Built for retirement, with returns that can vary.');
+    expect(d.filter((p) => p.kind === 'del').map((p) => p.text).join(' ')).not.toMatch(/retirement/i);
+    expect(d.filter((p) => p.kind === 'ins').map((p) => p.text).join(' ')).not.toMatch(/retirement/i);
+  });
+
+  it('does not count the product name as punch the rewrite lost', () => {
+    const p = punchKept('Invest in the Moorvane Growth Pot for guaranteed growth.', 'Invest for long-term growth.', ['guaranteed']);
+    expect(p.lost).not.toContain('moorvane');
+    expect(p.lost).not.toContain('pot');
+  });
+
   it('never sends the same sentence back as a fix', () => {
     expect(vetRewrite(text, target, { text: target.original, keeps: '' }, run, before, flagged).status).toBe('held');
   });

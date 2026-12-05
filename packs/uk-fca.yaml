@@ -33,10 +33,12 @@ rules:
         is capable of being a fair, clear and not misleading description of it.
     patterns:
       # Service promises ("we guarantee to answer within 2 minutes") are not product claims.
-      - '(?<!money[- ]back\s)(?<!price\s)(?<!\b(?:fees?|prices?|charges?|costs?|pricing|subscriptions?)\s+(?:is|are|will\s+be|stays?)\s+)\bguarantee(?:d|s)?\b(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
+      # Said of the firm's staff, not the product: "our staff are guaranteed a pension" is not a product claim.
+      - '(?<!money[- ]back\s)(?<!price\s)(?<!\b(?:fees?|prices?|charges?|costs?|pricing|subscriptions?)\s+(?:is|are|will\s+be|stays?)\s+)(?<!\b(?:staff|employees|workers|colleagues|team(?:\s+members)?|people\s+who\s+work\s+(?:here|for\s+us))\s+(?:is|are|will\s+be|get|gets)\s+)\bguarantee(?:d|s)?\b(?!\s+(?:an?\s+)?(?:pension|salary|wage|living\s+wage|bonus|interview|job\s+interview|place|seat|ticket|entry)\b)(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
       - '\b(?:capital|money|funds|savings|investments?|crypto(?:assets?)?|bitcoin|BTC|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?)\s+(?:is|are)\s+(?:always\s+|fully\s+|completely\s+|totally\s+|100%\s+)?(?:protected|secure|safe)\b'
       - '\b(?:capital|money|funds|investments?|loans?)\s+(?:is|are)\s+(?:always\s+|fully\s+|100%\s+)?secured\b'
-      - '\b(?:100%|completely|totally|fully)\s+(?:safe|secure|protected)\b'
+      # Not about the firm's buildings or systems: "our offices are completely secure" is not a product claim.
+      - '(?<!\b(?:offices?|buildings?|premises|website|site|logins?|systems?|networks?|servers?|checkout|payment\s+pages?|venue|car\s+park)\s+(?:is|are)\s+)\b(?:100%|completely|totally|fully)\s+(?:safe|secure|protected)\b'
       - '\bsafe\s+(?:investment|bet|haven\s+for\s+your\s+money)\b'
       - '\bsafe(?:st)?\s+way\s+to\s+(?:grow|invest|build)\b'
       - '\bregulated\s+and\s+(?:secure|safe)\b'

@@ -125,7 +125,20 @@ export function parseRewrites(raw: string): RewriteOption[] {
 }
 
 const numKey = (n: string) => n.replace(/,/g, '').replace(/\.0+$/, '');
-const numbersIn = (s: string) => (s.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numKey);
+// A number in words is still a number: "over five years" makes up a holding period as surely as "over 5 years".
+// "One" and the like count only before a unit, so "one fund" or "no one" is not read as a figure; a multiplier such
+// as "double" always counts.
+const WORDS: Record<string, string> = {
+  one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12',
+  fifteen: '15', twenty: '20', thirty: '30', forty: '40', fifty: '50', sixty: '60', seventy: '70', eighty: '80', ninety: '90', hundred: '100', thousand: '1000', million: '1000000', billion: '1000000000',
+};
+const UNIT = '(?:(?:or\\s+more|plus)\\s+)?(?:years?|months?|weeks?|days?|decades?|per\\s*cent|percent|times|fold|pounds|dollars|euros|customers|clients|investors|people|members|users|savers|stars|funds|countries)\\b';
+const WORD_NUMBER = new RegExp(`\\b(${Object.keys(WORDS).join('|')})(?:[- ](${Object.keys(WORDS).join('|')}))?\\s+(?=${UNIT})|\\b(double|twice|triple|treble|half|a\\s+decade|a\\s+dozen)\\b`, 'gi');
+const MULTIPLIER: Record<string, string> = { double: 'x2', twice: 'x2', triple: 'x3', treble: 'x3', half: '0.5', 'a decade': '10', 'a dozen': '12' };
+const numbersIn = (s: string) => [
+  ...(s.match(/\d+(?:[.,]\d+)*/g) ?? []).map(numKey),
+  ...[...s.matchAll(WORD_NUMBER)].map((m) => (m[3] ? MULTIPLIER[m[3].toLowerCase().replace(/\s+/g, ' ')]! : m[2] ? String(Number(WORDS[m[1]!.toLowerCase()]) + Number(WORDS[m[2].toLowerCase()])) : WORDS[m[1]!.toLowerCase()]!)),
+];
 
 /** Numbers in the rewrite that appear nowhere in the copy. Any one of them means the AI made up a figure. */
 export function newNumbers(candidate: string, copy: string): string[] {
@@ -183,7 +196,52 @@ export function wordDiff(a: string, b: string): DiffPart[] {
     if (del.length) merged.push({ kind: 'del', text: del.join(' ') });
     if (ins.length) merged.push({ kind: 'ins', text: ins.join(' ') });
   }
-  return merged;
+  // A word taken out in one place and put back in another has moved, not gone: it is shown once, unmarked, where it
+  // now sits, so "hand-picked" is never struck through beside a note that says it was kept.
+  const words = (kind: DiffPart['kind']) => merged.filter((d) => d.kind === kind).flatMap((d) => d.text.split(' ').map(key)).filter((w) => w && !STOP.has(w));
+  const outs = words('del');
+  const moved = new Map<string, number>();
+  for (const w of words('ins')) if (w.length >= 6 && outs.includes(w)) moved.set(w, Math.min((moved.get(w) ?? 0) + 1, outs.filter((x) => x === w).length));
+  if (!moved.size) return merged;
+  const left = new Map(moved);
+  const right = new Map(moved);
+  const split: DiffPart[] = [];
+  for (const d of merged) {
+    if (d.kind === 'same') {
+      split.push({ ...d });
+      continue;
+    }
+    for (const w of d.text.split(' ')) {
+      const k = key(w);
+      const pool = d.kind === 'del' ? left : right;
+      if ((pool.get(k) ?? 0) > 0) {
+        pool.set(k, pool.get(k)! - 1);
+        if (d.kind === 'ins') split.push({ kind: 'same', text: w });
+        continue;
+      }
+      split.push({ kind: d.kind, text: w });
+    }
+  }
+  const joined: DiffPart[] = [];
+  for (const d of split) {
+    const last = joined[joined.length - 1];
+    if (last && last.kind === d.kind) last.text += ` ${d.text}`;
+    else joined.push({ ...d });
+  }
+  // Keep the order: within a run of changes, removed words before added ones.
+  const tidyRun: DiffPart[] = [];
+  for (let k = 0; k < joined.length; ) {
+    if (joined[k]!.kind === 'same') {
+      tidyRun.push(joined[k++]!);
+      continue;
+    }
+    const del: string[] = [];
+    const ins: string[] = [];
+    while (k < joined.length && joined[k]!.kind !== 'same') (joined[k]!.kind === 'del' ? del : ins).push(joined[k++]!.text);
+    if (del.length) tidyRun.push({ kind: 'del', text: del.join(' ') });
+    if (ins.length) tidyRun.push({ kind: 'ins', text: ins.join(' ') });
+  }
+  return tidyRun;
 }
 
 const STOP = new Set(
@@ -195,9 +253,11 @@ const STOP = new Set(
  * problem. The flagged words are left out of the count, since dropping them is the point.
  */
 export function punchKept(original: string, rewritten: string, flagged: string[]): { numbers: [number, number]; words: [number, number]; lost: string[] } {
-  const bad = new Set(flagged.flatMap((f) => f.toLowerCase().match(/[\p{L}']+/gu) ?? []));
-  const words = (s: string) => (s.toLowerCase().match(/[\p{L}']+/gu) ?? []).filter((w) => w.length > 2 && !STOP.has(w));
-  const main = [...new Set(words(original).filter((w) => !bad.has(w)))];
+  const bad = new Set(flagged.flatMap((f) => f.toLowerCase().match(/[\p{L}'-]+/gu) ?? []));
+  // Names (a capital letter after the first word, such as "Moorvane Growth Pot") are not the pitch, so they are left out.
+  const names = new Set((original.match(/(?<=\S\s+)\p{Lu}[\p{L}'-]*/gu) ?? []).map((w) => w.toLowerCase()));
+  const words = (s: string) => (s.toLowerCase().match(/[\p{L}'-]+/gu) ?? []).map((w) => w.replace(/^[-']+|[-']+$/g, '')).filter((w) => w.length > 2 && !STOP.has(w));
+  const main = [...new Set(words(original).filter((w) => !bad.has(w) && !names.has(w)))];
   const now = new Set(words(rewritten));
   const stem = (w: string) => w.replace(/(?:ing|ed|es|s)$/, '');
   const nowStems = new Set([...now].map(stem));
@@ -261,8 +321,15 @@ export function vetRewrite(
   const after = check(withRewrite(text, target, option.text));
   const end = target.start + option.text.length;
   const still = after.findings.filter((f) => !f.missing && f.line === target.line && f.end > f.start && f.start < end && target.start < f.end);
-  const had = new Set(before.findings.map((f) => f.ruleId));
-  const raised = after.findings.filter((f) => !had.has(f.ruleId));
+  // Counted rule by rule outside the rewritten words, so a second hit of a rule that already fired elsewhere is caught too.
+  const inside = (f: Finding, from: number, to: number) => !f.missing && f.line === target.line && f.end > f.start && f.start < to && from < f.end;
+  const count = (fs: Finding[]) => fs.reduce((m, f) => m.set(f.ruleId, (m.get(f.ruleId) ?? 0) + 1), new Map<string, number>());
+  const had = count(before.findings.filter((f) => !inside(f, target.start, target.end)));
+  const outside = after.findings.filter((f) => !inside(f, target.start, end));
+  const now = count(outside);
+  // Inside the new words, a rule the original words did not break is new too.
+  const was = new Set(before.findings.filter((f) => inside(f, target.start, target.end)).map((f) => f.ruleId));
+  const raised = [...outside.filter((f) => (now.get(f.ruleId) ?? 0) > (had.get(f.ruleId) ?? 0)), ...still.filter((f) => !was.has(f.ruleId) && !had.has(f.ruleId))];
   if (raised.length) return { ...held(`It sets off a rule that did not fire before: ${[...new Set(raised.map((f) => f.title))].join('; ')}.`), raised };
   // With placeholders in, the rules can only judge it once the real facts are there.
   if (placeholders.length) return { ...base, status: 'fill', still };
