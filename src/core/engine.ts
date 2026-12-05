@@ -226,7 +226,7 @@ function negated(lineText: string, start: number, match: string, end = start + m
   const compared = COMPARATIVE.test(match) && !(COMPARED_TO.test(match) && DENIED_COMPARISON.test(before));
   const stands = compared || (CLAIM_MODIFIER.test(match) && OWNED_CLAIM_BEFORE.test(before));
   return (
-    (!stands && (NEGATION.test(before.slice(-80)) || DENIED_PROMISE.test(sentence) || wideDenial(sentence))) ||
+    (!stands && (NEGATION.test(sentence.slice(-80)) || DENIED_PROMISE.test(sentence) || wideDenial(sentence))) ||
     REPORTED_WARNING.test(sentence) ||
     DENIED_ANSWER.test(lineText.slice(end)) ||
     (DENIED_AFTER.test(lineText.slice(end)) && !/\bwe\s+(?:do|will|always)\b/i.test(lineText.slice(end, end + 90).split(/[.!?]/)[0] ?? ''))
@@ -327,13 +327,19 @@ export function detectProducts(text: string): Product[] {
   return PRODUCTS.filter((p) => re(PRODUCT_WORDS[p]).test(text) || (p === 'crypto' && TICKERS.test(text)) || (p === 'credit' && ZERO_DOWN.test(text)));
 }
 
-/** What the rules run for: what the person chose, else what the words say, else everything. */
+/**
+ * What the rules run for: what the person chose, else what the words say, else every product. Copy
+ * that names no product ("Units never lose value") is read by every product's rules, so a promise is
+ * never missed for want of a product word, and the report says so, so a reader can narrow it.
+ */
 export function effectiveProducts(text: string, settings: CheckSettings): Product[] {
   // Buy now, pay later is credit, whatever the person picked: "a payments app" selling pay-in-3 still gets the credit rules.
   if (settings.products?.length) return [...new Set([...settings.products, ...(!settings.products.includes('credit') && CREDIT_ALWAYS.test(text) ? (['credit'] as Product[]) : [])])];
   const found = detectProducts(text);
   return found.length ? found : [...PRODUCTS];
 }
+
+export const NO_PRODUCT_NOTE = 'The copy does not say what it promotes, so the rules for every product ran. If a finding is about a product this copy is not for, choose the product under "More settings" and check again.';
 
 const PACK_PLACES: Record<string, string> = {
   'uk-fca': 'UK',
@@ -548,11 +554,17 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
         lines.forEach((lineText, i) => {
           if (rule.headline && !isHeadline(lines, i)) return;
           if (offTopic(i)) return;
-          if (anyMatch(rule.unless, lineText)) return;
+          // An unless pattern that starts at the line (^) reads the whole line. Any other is read in the
+          // match's own sentence, so "Our fund is 100% safe. Nothing is guaranteed." still flags the first.
+          const [ruleLine, ruleSentence] = splitUnless(rule.unless);
+          if (anyMatch(ruleLine, lineText)) return;
           if (rule.near && anyMatch(rule.near, paragraphOf(lines, i))) return;
           // A family's matches are always read with the negation guard, and its own unless list only quiets them.
-          const sets = [{ patterns: rule.patterns ?? [], guard: !!rule.skipNegated }];
-          for (const f of rule.families ?? []) if (!anyMatch(f.unless, lineText)) sets.push({ patterns: f.patterns, guard: true });
+          const sets: MatchSet[] = [{ patterns: rule.patterns ?? [], guard: !!rule.skipNegated, unless: ruleSentence }];
+          for (const f of rule.families ?? []) {
+            const [famLine, famSentence] = splitUnless(f.unless);
+            if (!anyMatch(famLine, lineText)) sets.push({ patterns: f.patterns, guard: true, unless: [...ruleSentence, ...famSentence] });
+          }
           for (const h of lineMatches(sets, lineText)) {
             findings.push(finding(rule, i, h.start, h.end, h.match));
           }
@@ -730,10 +742,47 @@ function firstMatch(patterns: string[], lines: string[]): { line: number; start:
  * before it deny. When two patterns catch overlapping text, only the longer match is kept, so one
  * problem is reported once.
  */
-function lineMatches(sets: { patterns: string[]; guard: boolean }[], lineText: string): { start: number; end: number; match: string }[] {
+type MatchSet = { patterns: string[]; guard: boolean; unless?: string[] };
+
+/**
+ * Splits an unless list in two. A denial ("not guaranteed", "no one can promise") is read only in the
+ * match's own sentence, so a denial of one thing never hides a claim about another. A qualifier that
+ * makes the claim fair ("other fees apply", "up to £85,000") may sit in the next sentence, so it, and
+ * any pattern that starts at the line (^), is read on the whole line.
+ */
+const DENIAL_PATTERN = /(?:^|\\b|[^a-z])(?:not|never|cannot|nothing|none|nobody|unlike|no)(?=\\[sb]|[^a-z]|$)|n\(\?:'/i;
+/** The claim a denial is about: a guarantee, safety, risk, a loss, cover or approval. "No strings attached" is not a denial. */
+const CLAIM_WORD = /guarant|risk|safe|secur|promis|protect|cover|los[es]|insur|certain|sure|approv|regulat|licen|authori|FSCS|FDIC|SIPC/i;
+function splitUnless(list: string[] | undefined): [string[], string[]] {
+  const all = list ?? [];
+  const sentence = (p: string) => !p.startsWith('^') && DENIAL_PATTERN.test(p) && CLAIM_WORD.test(p);
+  return [all.filter((p) => !sentence(p)), all.filter(sentence)];
+}
+
+/** Ends a sentence: a stop, question or exclamation mark, then a space, but not in "p.a.", "e.g." or "U.S.". */
+const SENTENCE_END = /(?<!\b[A-Za-z]\.[A-Za-z])(?<!\b(?:e\.g|i\.e|etc|vs|approx|incl|Ltd|Inc|Co|No|St|Mr|Mrs|Ms|Dr|p\.a))[.!?]+["”’)\]]*\s+/g;
+
+/** The sentence of a line that holds the given position. */
+export function sentenceAt(lineText: string, pos: number): string {
+  let start = 0;
+  let end = lineText.length;
+  SENTENCE_END.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = SENTENCE_END.exec(lineText))) {
+    const stop = m.index + m[0].length;
+    if (stop <= pos) start = stop;
+    else {
+      end = stop;
+      break;
+    }
+  }
+  return lineText.slice(start, end);
+}
+
+function lineMatches(sets: MatchSet[], lineText: string): { start: number; end: number; match: string }[] {
   const all: { start: number; end: number; match: string }[] = [];
   const defined = sets.some((x) => x.guard) ? definedSpans(lineText) : [];
-  for (const { patterns, guard } of sets) {
+  for (const { patterns, guard, unless } of sets) {
     for (const p of patterns) {
       const g = re(p, true);
       let m: RegExpExecArray | null;
@@ -745,6 +794,7 @@ function lineMatches(sets: { patterns: string[]; guard: boolean }[], lineText: s
         // A denied match is dropped before overlaps are settled, so it never hides another rule pattern's match.
         if (guard && negated(lineText, m.index, m[0], m.index + m[0].length)) continue;
         if (guard && defined.some(([a, b]) => m!.index >= a && m!.index + m![0].length <= b)) continue;
+        if (unless?.length && anyMatch(unless, sentenceAt(lineText, m.index))) continue;
         // Never cut a number in two: "going to 2" in "going to 250k" quotes the whole figure.
         let end = m.index + m[0].length;
         if (/\d$/.test(m[0])) {

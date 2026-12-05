@@ -163,7 +163,7 @@ describe('a return the firm itself promises', () => {
   const ids = (text: string, countries: string[]) =>
     check(text, PACKS, { contentType: 'ad', audience: 'retail', countries, excludedCountries: [], channels: [], products: ['investments'] }).findings.filter((f) => f.match).map((f) => f.ruleId);
   it('is caught after a denial of something else', () => {
-    expect(ids('Returns are not guaranteed by the government; they are guaranteed by us, at 6% a year.', ['GB'])).toContain('uk-fca/risk-free-language');
+    expect(ids('Returns are not guaranteed by the government; they are guaranteed by us, at 6% a year.', ['GB'])).toContain('uk-fca/promised-returns');
     expect(ids("We don't promise the moon, but we do promise 10% p.a. every year.", ['AU'])).toContain('au-asic/safety-guarantee');
     expect(ids('We promise 10% p.a. every year.', ['AU'])).toContain('au-asic/safety-guarantee');
     expect(ids('A fund that cannot fall in value.', ['GB'])).toContain('uk-fca/risk-free-language');

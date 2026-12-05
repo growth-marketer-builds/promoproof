@@ -7,6 +7,8 @@
  * - Zero-width characters and soft hyphens are dropped, so "guaran", a zero-width space and "teed" read as one word.
  * - Hyphen look-alikes (U+2010, U+2011, U+2012, U+2043, U+2212, U+FE63) become "-".
  * - Letters spaced out one by one ("G U A R A N T E E D", "G-U-A-R-A-N-T-E-E-D") are joined.
+ * - Footnote marks on a word ("GUARANTEED*", "safe†", "returns¹", "[1]") are dropped, so the word is read.
+ * - Digits for letters in a claim word ("gu4ranteed", "r1sk-free", "pr0fits") are read as the word.
  * - Common misspellings of "guarantee" ("guarenteed", "garanteed", "garunteed") are read as the word.
  * - Percentages in words ("twenty-two percent", "nineteen point nine per cent") become figures.
  * - HTML tags are dropped and entities decoded, when the copy is HTML.
@@ -26,6 +28,14 @@ export interface Normalised {
 
 const ZERO_WIDTH = /[\u200B\u200C\u200D\u2060\uFEFF\u00AD\u180E]/;
 const HYPHENS = /[\u2010\u2011\u2012\u2043\u2212\uFE63]/;
+const SUPERSCRIPT = /[\u00B9\u00B2\u00B3\u2070\u2074-\u2079]/;
+/** Footnote marks on a word: "GUARANTEED*", "returns†", "safe[1]", and "*" or "†" at the start of a footnote. */
+const FOOTNOTE_MARK = /(?<=[\p{L}%])(?:[*†‡§¶]+|\[(?:\d{1,2}|[a-z])\])(?=[\s.,;:!?)\]"'”’]|$)|(?<=^|[\s(\["“])[*†‡§¶]+(?=\p{L})/gu;
+/** Digits written for letters inside a word: "gu4ranteed", "r1sk-free", "s4fe", "pr0fit". */
+const LEET_WORD = /\b(?=[\p{L}\d@$]*\p{L})(?=[\p{L}\d@$]*[013457@$])[\p{L}013457@$]*\p{L}[\p{L}013457@$]*\b/gu;
+const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's' };
+/** Words worth unscrambling: a digit-for-letter spelling of one of these is read as the word. */
+const LEET_TARGETS = /^(?:guarantee[ds]?|guaranteed|risk|riskfree|risk-free|safe|safest|secure|profits?|returns?|gains?|income|rich|money|certain|promised?|lose|loss|wealth|passive|double|triple|moon|lambo|free)$/i;
 
 const UNITS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -100,6 +110,8 @@ function normaliseLine(original: string, html: boolean): Track {
     const at = i;
     i += cp.length;
     if (ZERO_WIDTH.test(cp)) continue;
+    // A superscript footnote mark straight after a word ("guaranteed¹") is dropped before NFKC turns it into a digit.
+    if (SUPERSCRIPT.test(cp) && /[\p{L}%]/u.test(chars[chars.length - 1] ?? '')) continue;
     const folded = HYPHENS.test(cp) ? '-' : cp.normalize('NFKC');
     // By UTF-16 unit, as strings index, so an emoji or other two-unit character keeps the map in step.
     for (let k = 0; k < folded.length; k++) chars.push(folded[k]!), cur.starts.push(at), cur.ends.push(i);
@@ -120,6 +132,11 @@ function normaliseLine(original: string, html: boolean): Track {
   // Letters spaced out one by one, five or more, with spaces, hyphens, dots or underscores: "G U A R A N T E E D",
   // "G-U-A-R-A-N-T-E-E-D". The same mark between every pair, so "U.S." or "e-mail" is left alone.
   cur = rewrite(cur, /\b[A-Za-z]([ .\-_])(?:[A-Za-z]\1){3,}[A-Za-z]\b/g, (m) => m[0].replace(/[ .\-_]/g, ''));
+  cur = rewrite(cur, FOOTNOTE_MARK, () => '');
+  cur = rewrite(cur, LEET_WORD, (m) => {
+    const plain = m[0].replace(/[013457@$]/g, (c) => LEET[c]!);
+    return /\d|[@$]/.test(m[0]) && LEET_TARGETS.test(plain.replace(/-/g, '')) ? plain : undefined;
+  });
   cur = rewrite(cur, MISSPELT_GUARANTEE, (m) => {
     const word = `guarantee${(m[1] ?? '').toLowerCase()}`;
     return m[0] === m[0].toUpperCase() ? word.toUpperCase() : /^[A-Z]/.test(m[0]) ? `G${word.slice(1)}` : word;

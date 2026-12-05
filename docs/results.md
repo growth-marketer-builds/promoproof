@@ -119,6 +119,20 @@ visitor with ADHD. Their main findings, all fixed:
 4. **One list of changes.** Writers get one numbered list of every change to make, with the rule and
    its link, to paste into an email or ticket instead of a different set of amends from each reviewer.
 
+A later round of five readers on 5 December 2026 (a recruiter, a head of growth, a revenue leader, an
+engineer and a sceptic) tried to slip promises past the rules. What they found, all fixed and each
+now a test in `tests/review-round4.test.ts`:
+
+1. **A denial in one sentence hid a claim in the next.** "Our fund is 100% safe. Nothing is
+   guaranteed." found nothing in the UK. A denial is now read only in its own sentence, while a
+   qualifier such as "Other fees apply" still counts on the same line.
+2. **Footnote marks and digits for letters hid a word.** "GUARANTEED*", "returns¹" and
+   "gu4ranteed" are now read as the word, and the quote still points at what was written.
+3. **Nine promise phrasings went through,** such as "your capital is not at risk", "profit is
+   certain", "pays 8% whatever happens", "right 95% of the time" and "get rich quick" in the US.
+4. **A promise about privacy was read as a product guarantee.** "We guarantee we will never sell
+   your data" is no longer a must-fix.
+
 ## Why it can still miss things
 
 Pattern rules match wording. A new way of saying something can still slip past, and a rule cannot

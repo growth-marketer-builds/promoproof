@@ -34,7 +34,7 @@ rules:
     patterns:
       # Service promises ("we guarantee to answer within 2 minutes") are not product claims.
       # Said of the firm's staff, not the product: "our staff are guaranteed a pension" is not a product claim.
-      - '(?<!money[- ]back\s)(?<!price\s)(?<!\b(?:fees?|prices?|charges?|costs?|pricing|subscriptions?)\s+(?:is|are|will\s+be|stays?)\s+)(?<!\b(?:staff|employees|workers|colleagues|team(?:\s+members)?|people\s+who\s+work\s+(?:here|for\s+us))\s+(?:is|are|will\s+be|get|gets)\s+)\bguarantee(?:d|s)?\b(?!\s+(?:an?\s+)?(?:pension|salary|wage|living\s+wage|bonus|interview|job\s+interview|place|seat|ticket|entry)\b)(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
+      - '(?<!money[- ]back\s)(?<!price\s)(?<!\b(?:fees?|prices?|charges?|costs?|pricing|subscriptions?)\s+(?:is|are|will\s+be|stays?)\s+)(?<!\b(?:staff|employees|workers|colleagues|team(?:\s+members)?|people\s+who\s+work\s+(?:here|for\s+us))\s+(?:is|are|will\s+be|get|gets)\s+)\bguarantee(?:d|s)?\b(?!\s+(?:an?\s+)?(?:pension|salary|wage|living\s+wage|bonus|interview|job\s+interview|place|seat|ticket|entry)\b)(?!\s+(?:that\s+)?(?:we\s+(?:will\s+)?(?:never|won(?:''|’)t|will\s+not|do\s+not|don(?:''|’)t)\s+(?:ever\s+)?(?:sell|share|rent|pass\s+on|give\s+away|trade)|(?:your\s+|the\s+)?(?:data|privacy|personal\s+(?:data|information|details))\b))(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
       - '\b(?:capital|money|funds|savings|investments?|crypto(?:assets?)?|bitcoin|BTC|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?)\s+(?:is|are)\s+(?:always\s+|fully\s+|completely\s+|totally\s+|100%\s+)?(?:protected|secure|safe)\b'
       - '\b(?:capital|money|funds|investments?|loans?)\s+(?:is|are)\s+(?:always\s+|fully\s+|100%\s+)?secured\b'
       # Not about the firm's buildings or systems: "our offices are completely secure" is not a product claim.
@@ -55,7 +55,7 @@ rules:
       - '\b(?:a|an|the|our|most)\s+(?:very\s+|really\s+|totally\s+|completely\s+)?safe(?:st)?\s*,?\s+(?:[\w-]+\s+){0,3}(?:exchange|platform|app|wallet|broker|place\s+to\s+(?:invest|trade|buy|save))\b'
       # Similar terms: "low risk", "kept safe" and "never worry" tell people the same thing.
       - '\b(?:low|lower|minimal|little)[- ]risk\s+(?:investment|option|choice|(?:way|route|path|approach)\s+to\s+(?:grow|invest|build|save))\b'
-      - '\b(?:coins?|crypto(?:assets?)?|bitcoin|BTC|money|funds|savings|investments?)\s+(?:is|are)\s+(?:kept|held|stored)\s+(?:safe(?:ly)?|secure(?:ly)?)\b'
+      - '\b(?:coins?|crypto(?:assets?)?|bitcoin|BTC|money|funds|savings|investments?)\s+(?:is|are)\s+(?:kept|held|stored)\s+(?:safe(?:ly)?|secure(?:ly)?)\b(?!\s+in\s+(?:a\s+|an\s+)?(?:segregated|safeguarded|ring[- ]fenced|separate|designated)\s+(?:client\s+|customer\s+)?(?:bank\s+)?accounts?)'
       - '\bnever\s+(?:have\s+to\s+|need\s+to\s+)?worry\b'
       - '\bworry[- ]free\b'
       # Added after the 2026-12-04 final review: safety in everyday words.
@@ -123,8 +123,6 @@ rules:
       - '\bnever\s+lose\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|your\s+(?:money|capital|savings|stake|shirt))\b(?!\s+(?:to|on|through|in|via)\s+(?:hidden\s+|surprise\s+|extra\s+)?(?:fees|charges|costs|commissions?|fx|exchange\s+rates?|fraud|scams?))'
       - '@family:loss-denial'
       - '@family:loss-refund'
-      - '@family:promised-rate'
-      - '@family:sure-gain'
     # A warning that something is not risk-free is the opposite of the claim this rule looks for.
     unless:
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:a\\s+|an\\s+)?risk[- ]free\\b"
@@ -173,6 +171,9 @@ rules:
       - '\bturn(?:ed|s|ing)?\s+[£$€]\s?\d[\d,.]*k?\s+into\s+[£$€]\s?\d[\d,.]*k?'
       - '\b(?:doubled|tripled|quadrupled)\s+(?:their|your|my|our|his|her)\s+(?:money|investments?|savings|pot|portfolio)\b'
       - '\blow[- ]risk,?\s+(?:and\s+)?high[- ](?:reward|return)s?\b'
+      # A promised rate or a gain said to be sure is a promised return, so it is read here, not as "no risk".
+      - '@family:promised-rate'
+      - '@family:sure-gain'
       - '\bwill\s+(?:see|get|make|earn)\s+\d+(?:\.\d+)?\s*x\b'
       - '\bpassive\s+income\s+for\s+life\b|\bnever\s+(?:have\s+to\s+)?worry\s+about\s+money\s+again\b'
       - '\b(?:only\s+(?:ever\s+)?|always\s+)(?:go(?:es)?\s+up|rises?|increases?)\b|\b(?:can|will)\s+only\s+go\s+up\b'

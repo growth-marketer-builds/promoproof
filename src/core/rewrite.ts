@@ -253,16 +253,19 @@ const STOP = new Set(
  * problem. The flagged words are left out of the count, since dropping them is the point.
  */
 export function punchKept(original: string, rewritten: string, flagged: string[]): { numbers: [number, number]; words: [number, number]; lost: string[] } {
-  const bad = new Set(flagged.flatMap((f) => f.toLowerCase().match(/[\p{L}'-]+/gu) ?? []));
+  const stem = (w: string) => w.replace(/(?:ing|ed|es|s)$/, '');
+  // The flagged words, and other forms of them ("guarantee" for "guaranteed"), are what the rewrite is meant to drop.
+  const bad = new Set(flagged.flatMap((f) => (f.toLowerCase().match(/[\p{L}'-]+/gu) ?? []).map(stem)));
   // Names (a capital letter after the first word, such as "Moorvane Growth Pot") are not the pitch, so they are left out.
   const names = new Set((original.match(/(?<=\S\s+)\p{Lu}[\p{L}'-]*/gu) ?? []).map((w) => w.toLowerCase()));
   const words = (s: string) => (s.toLowerCase().match(/[\p{L}'-]+/gu) ?? []).map((w) => w.replace(/^[-']+|[-']+$/g, '')).filter((w) => w.length > 2 && !STOP.has(w));
-  const main = [...new Set(words(original).filter((w) => !bad.has(w) && !names.has(w)))];
+  const main = [...new Set(words(original).filter((w) => !bad.has(stem(w)) && !names.has(w)))];
   const now = new Set(words(rewritten));
-  const stem = (w: string) => w.replace(/(?:ing|ed|es|s)$/, '');
   const nowStems = new Set([...now].map(stem));
   const keptWords = main.filter((w) => now.has(w) || nowStems.has(stem(w)));
-  const nums = [...new Set(numbersIn(original))];
+  // A number inside the flagged words ("guaranteed returns of 7%") goes with them, so it is not counted as lost.
+  const badNums = new Set(flagged.flatMap((f) => numbersIn(f)));
+  const nums = [...new Set(numbersIn(original))].filter((n) => !badNums.has(n));
   const nowNums = new Set(numbersIn(rewritten));
   return {
     numbers: [nums.filter((n) => nowNums.has(n)).length, nums.length],

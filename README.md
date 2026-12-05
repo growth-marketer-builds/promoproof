@@ -1,6 +1,10 @@
 # FairPromo
 
+[![Tests](https://github.com/growth-marketer-builds/fairpromo/actions/workflows/ci.yml/badge.svg)](https://github.com/growth-marketer-builds/fairpromo/actions/workflows/ci.yml) [![Licence: PolyForm Shield 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Shield%201.0.0-1f3a8a)](LICENSE)
+
 See what compliance would likely flag in your financial marketing copy, before you send it.
+
+**Contents:** [The problem](#the-problem) · [How it spreads](#how-it-spreads) · [Try it](#try-it) · [Who it is for](#who-it-is-for) · [Made to be easy](#made-to-be-easy) · [What it checks](#what-it-checks) · [How it works](#how-it-works) · [Up to five readers push back](#up-to-five-readers-push-back) · [Sign-off record](#sign-off-record) · [Regression sets](#regression-sets) · [Command line](#command-line) · [In a GitHub workflow](#in-a-github-workflow) · [Privacy](#privacy) · [Disclaimer](#disclaimer) · [Licence](#licence) · [Roadmap](#roadmap) · [More about the project](#more-about-the-project) · [Built with Claude Code](#built-with-claude-code)
 
 **In 30 seconds, with a made-up UK app email:**
 
@@ -54,8 +58,10 @@ they see them first, which leaves compliance free for the hard calls.
 1. **Who starts:** one marketer, on their own, because it is free, private and needs no sign-up or IT approval.
 2. **How it spreads:** they send compliance the Word file with tracked changes and sources, and
    compliance asks the rest of the team to run copy through it first.
-3. **The number that matters:** rounds of review per piece. The first target is one round fewer on
-   average across a team's first ten pieces. More in [next steps](docs/next-steps.md).
+3. **The number that matters:** rounds of review per piece, counted from the team's own approval
+   record: the sign-off record FairPromo keeps, or the approval tool the team already uses. The first
+   target is one round fewer on average across a team's first ten pieces, against the same team's ten
+   before. More in [next steps](docs/next-steps.md).
 
 ## Try it
 
@@ -290,6 +296,11 @@ Required Notice: Copyright (c) 2026 growth-marketer-builds (https://github.com/g
 3. **More formats:** app store listings and event slides.
 4. **Re-review only what changed,** so compliance sees just the lines edited since they last looked.
 5. **Weekly rule watch** that flags when a regulator changes a rule or guidance note.
+
+**Who would pay, and what it replaces.** A paid version would be for compliance and marketing teams at
+banks, brokers, fintechs and crypto firms that review more copy than they have people for. It
+replaces the first read of every draft, the one that marks the same promises and missing warnings
+each time, not the sign-off. The free version stays free.
 
 The full list, and what was cut, is in [next steps](docs/next-steps.md).
 

@@ -75,8 +75,10 @@ describe('Suggest rewrites', () => {
     expect(v.status).toBe('pass');
     expect(v.still).toEqual([]);
     expect(v.raised).toEqual([]);
-    expect(v.punch.numbers).toEqual([0, 1]);
-    expect(v.punch.lost).toContain('9');
+    // The 9% sat inside the flagged promise ("9% a year, guaranteed"), so dropping it is the fix, not a loss.
+    expect(v.punch.numbers).toEqual([0, 0]);
+    expect(v.punch.lost).not.toContain('9');
+    expect(v.punch.lost.some((w) => /guarant/.test(w))).toBe(false);
     expect(withRewrite(text, target, v.text).split('\n')[0]).toBe('Grow your money with the Moorvane Growth Pot. Our funds are built for the long run, so you can relax.');
   });
 

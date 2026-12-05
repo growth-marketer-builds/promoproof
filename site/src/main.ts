@@ -1502,7 +1502,12 @@ function settingsSentence() {
   const places = listAnd(names);
   // One product reads in full ("investments and funds"); several read short, so the list never doubles up its "and".
   const SHORT: Record<Product, string> = { investments: 'investments', crypto: 'crypto', savings: 'savings', payments: 'payments', credit: 'credit' };
-  const about = report.products.length < PRODUCTS.length ? ` about ${report.products.length === 1 ? PRODUCT_LABELS[report.products[0]!] : listAnd(report.products.map((p) => SHORT[p]))}` : '';
+  const about =
+    report.products.length < PRODUCTS.length
+      ? ` about ${report.products.length === 1 ? PRODUCT_LABELS[report.products[0]!] : listAnd(report.products.map((p) => SHORT[p]))}`
+      : s.products?.length
+        ? ''
+        : ' about any product, since the copy names none, so every product’s rules ran';
   return `Checked as ${typePhrase(s.contentType)}${about} for ${aud} in ${places || 'no country'}.`;
 }
 

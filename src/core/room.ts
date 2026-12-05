@@ -210,9 +210,13 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const top = pick(...inline.filter((f) => f.severity === 'high'), ...inline);
   if (top) {
     const q = quoted(top);
+    // The rule's title follows unless it only says back the words already quoted ("Guaranteed" used to describe a product).
+    const named = [...top.title.matchAll(/["“]([^"”]+)["”]/g)].map((x) => x[1]!.toLowerCase());
+    const restates = top.title.toLowerCase().includes(q.toLowerCase()) || named.some((w) => q.toLowerCase().includes(w));
+    const why = restates ? '' : ` ${top.title}.`;
     const says = CLAIM.has(top.check)
-      ? `Read the way an ordinary customer would read it, "${q}" on ${at(top)} is the line I would ask you about. ${top.title}.`
-      : `"${q}" on ${at(top)} is where I would start. ${top.title}.`;
+      ? `Read the way an ordinary customer would read it, "${q}" on ${at(top)} is the line I would ask you about.${why}`
+      : `"${q}" on ${at(top)} is where I would start.${why}`;
     const ask = EVIDENCE.has(top.check) ? `Show the evidence behind it, or change the words. The rule is ${top.source.citation}.` : `${top.plain} The rule is ${top.source.citation}.`;
     out.push({ persona: 'regulator', says, ask, evidence: { kind: 'finding', ruleId: top.ruleId, quote: q } });
   }
