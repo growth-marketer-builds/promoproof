@@ -214,3 +214,45 @@ it('still reads income guaranteed to rise as a promise', () => {
   const ids = check("The fund's income is guaranteed to rise every year.", PACKS, { contentType: 'ad', audience: 'retail', countries: ['GB'], excludedCountries: [], channels: [], products: ['investments'] }).findings.map((f) => f.ruleId);
   expect(ids).toContain('uk-fca/guaranteed-protected-secure');
 });
+
+describe('the last review of denied lists and promised returns', () => {
+  const MARKETS = ['GB', 'AU', 'SG', 'US', 'HK', 'CA'];
+  const hits = (text: string, c: string, product: 'investments' | 'crypto' = 'investments') =>
+    check(text, PACKS, { contentType: 'ad', audience: 'retail', countries: [c], excludedCountries: [], channels: [], products: [product] }).findings.filter((f) => f.match && !f.missing);
+  it('stays quiet on lists that deny every item', () => {
+    for (const [t, p] of [
+      ['No lock-ins, hidden fees or guaranteed returns.', 'investments'],
+      ['Without lock-ins, hidden fees or guaranteed returns: just honest investing.', 'investments'],
+      ['We refuse to promise guaranteed income, safe returns or easy money.', 'investments'],
+      ['Guaranteed returns, risk-free profits and zero-loss funds are things we never offer.', 'investments'],
+      ['Guaranteed returns? Risk-free profits? Not here, not ever.', 'investments'],
+      ['Nothing here is guaranteed, risk-free or certain.', 'investments'],
+      ['Our advisers will never tell you that returns are guaranteed, that risk is zero or that you cannot lose.', 'investments'],
+      ['You will find no guaranteed returns, no secret charges and no risk-free claims here.', 'investments'],
+      ['Fernhaze does not promise staking rewards, guaranteed APY or risk-free gains.', 'crypto'],
+      ['Nobody at Brackenfold will ever tell you an investment is risk-free, guaranteed or certain to grow.', 'investments'],
+      ['We promise 24/7 support, 365 days a year.', 'investments'],
+      ['Our fee is guaranteed to stay at 0.4% a year until 2029.', 'investments'],
+    ] as const)
+      for (const c of MARKETS) expect(hits(t, c, p), `${c}: ${t}`).toEqual([]);
+  });
+  it('still flags a list that makes the claim', () => {
+    for (const t of ['No lock-ins, no hidden fees, and guaranteed returns.', 'No hidden fees or lock-ins, but guaranteed returns.', 'No lock-in, risk-free returns or double your money'])
+      for (const c of MARKETS) expect(hits(t, c).length, `${c}: ${t}`).toBeGreaterThan(0);
+  });
+  it('flags a return the firm gives its word on, in every market', () => {
+    for (const t of [
+      'Oakhollow promises every saver a 7% yearly return.',
+      'We vow to pay 10% per annum.',
+      'If the market falls, we make up the difference so you always get 6%.',
+      'Pellwick stands behind your returns with its own capital.',
+      'Your returns are secured against our own reserves.',
+      'Your 5% return is underwritten by Pellwick.',
+      'Count on us for 9% a year, every year.',
+      'Our pledge: 8% annually, no matter what markets do.',
+      'We swear you will get 7% a year.',
+      'The firm promises that your investment will grow by 6% each year.',
+    ])
+      for (const c of MARKETS) expect(hits(t, c).length, `${c}: ${t}`).toBeGreaterThan(0);
+  });
+});

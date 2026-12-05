@@ -91,7 +91,7 @@ rules:
         fairly present the potential risks to the client.
     patterns:
       - '\brisk[- ]free\b'
-      - '\b(?:no|zero)[- ]risk\b'
+      - '\b(?:no|zero)[- ]risk\b(?![- ]free)'
       - '\bwithout\s+(?:any\s+)?risk\b'
       - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t)\\s+lose\\b"
       - '\b(?:will\s+not|never)\s+lose\s+(?:money|a\s+(?:cent|penny|dime)|your\s+(?:money|capital|savings))\b'

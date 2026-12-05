@@ -475,6 +475,15 @@ families:
       - '\bguaranteed\s+(?:yields?|returns?|APY|APR|rewards?|income|interest)\s+(?:of\s+)?<<pct>>'
       # Other ways a firm gives its word on a rate: "commits to paying you 12%", "you are assured of 10%", "we stand behind a 7% return".
       - '\bcommit(?:s|ted)?\s+to\s+(?:paying|giving|delivering|returning)\s+(?:you\s+)?(?:a\s+|an\s+)?<<pct>>|\bassured\s+of\s+(?:a\s+|an\s+)?<<pct>>|\b(?:give\s+you\s+our\s+word|you\s+have\s+our\s+word)\b[^.!?\n]{0,25}?<<pct>>|\bstand\s+behind\s+(?:a\s+|an\s+|the\s+)?<<pct>>'
+      # "Promises every saver a 7% yearly return", "we vow to pay 10%", "we swear you will get 7%", "count on us for 9% a year".
+      - '\b(?:promis(?:e|es|ed|ing)|vow(?:s|ed)?|swear(?:s)?|pledg(?:e|es|ed|ing))\s+(?:(?:to|that|you|your|every|each|all|our|its|clients?|savers?|investors?|customers?|members?|will|(?:''|’)ll|get|earn|pay|paying|give|giving|deliver|receive|make|a|an|of)\s+){1,6}<<pct>>(?!\s*(?:of\b|fees?|commission|charges?|APR|off|discount|cash\s?back|deposit))'
+      - '\bcount\s+on\s+(?:us|me|[A-Z][\w-]*)\s+for\s+(?:a\s+|an\s+)?<<pct>>|\b(?:our|my|the)\s+(?:pledge|promise|guarantee|word)\s*:\s*(?:a\s+|an\s+)?<<pct>>'
+      # The firm covers any shortfall itself: "we make up the difference so you always get 6%".
+      - '\bmake\s+up\s+(?:the|any)\s+(?:difference|shortfall)\b|\byou(?:(?:''|’)ll|\s+will)?\s+always\s+(?:get|earn|receive|make)\s+(?:a\s+|an\s+|at\s+least\s+)?<<pct>>'
+      # "Stands behind your returns with its own capital", "returns are secured against our own reserves", "your 5% return is underwritten by Pellwick".
+      - '\bstands?\s+behind\s+(?:your|the|all|every)\s+(?:returns?|yields?|income|profits?|gains?|payouts?)\b|\b(?:returns?|yields?|income|payouts?|profits?)\s+(?:are|is|will\s+be)\s+(?:fully\s+)?(?:secured|backed|guaranteed)\s+(?:against|by|with)\s+(?:our|its|the\s+firm(?:''|’)s|their)\s+(?:own\s+)?(?:reserves|capital|balance\s+sheet|funds|assets|money)\b|\b(?:return|yield|income|payout)s?\s+(?:is|are)\s+underwritten\s+by\b'
+      # "The firm promises that your investment will grow by 6% each year."
+      - '\bpromis(?:e|es|ed)\s+(?:that\s+)?(?:your|the|all|every)\s+(?:investments?|money|savings|returns?|portfolios?|capital|funds?)\s+will\s+(?:grow|earn|return|make|rise|pay|double)\b'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".

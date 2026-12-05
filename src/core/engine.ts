@@ -51,7 +51,7 @@ function re(pattern: string, global = false): RegExp {
  * of two things at once, as in "not backed or guaranteed by any government", denies both.
  */
 const NEGATION = new RegExp(
-  String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|isn(?:'|’)?t|aren(?:'|’)?t|wasn(?:'|’)?t|no\s+such\s+thing\s+as)` +
+  String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|isn(?:'|’)?t|aren(?:'|’)?t|wasn(?:'|’)?t|no\s+such\s+thing\s+as|refus(?:e|es|ed)\s+to)` +
     String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|(?:[£$€]|[A-Z]{1,3}\$|(?:AED|SAR|SGD|USD|CAD|AUD|HKD|EUR|GBP)\s?)\d[\d,.]*k?|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
   'i',
 );
@@ -82,7 +82,7 @@ const DENIED_PROMISE = new RegExp(
  * guaranteed bond" is still read as a promise, unless the words between are a list joined by "or"
  * or "nor": "we offer no sign-up rewards or free credit" denies both.
  */
-const DENIAL_WORD = String.raw`can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|is\s+not|isn(?:'|’)?t|are\s+not|aren(?:'|’)?t|wasn(?:'|’)?t|shouldn(?:'|’)?t|wouldn(?:'|’)?t`;
+const DENIAL_WORD = String.raw`refus(?:e|es|ed)\s+to|can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|is\s+not|isn(?:'|’)?t|are\s+not|aren(?:'|’)?t|wasn(?:'|’)?t|shouldn(?:'|’)?t|wouldn(?:'|’)?t`;
 const WIDE_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,6})\s+$`, 'i');
 // The word straight after a denial that makes it a push, not a denial.
 // Idioms that only sound like a denial ("no ifs or buts", "no strings", "no question") are here too.
@@ -133,7 +133,10 @@ const REPORTED_WARNING = new RegExp(
 );
 /** "Is this risk-free? No." A question that the copy answers with a denial straight after. */
 const DENIED_ANSWER =
-  /^[^.!?\n]*\?\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b)/i;
+  /^[^.!?\n]*\?(?:\s*[^.!?\n]{1,40}\?)*\s*["'”’)]*\s*(?:(?:no|nope|never|not\s+(?:at\s+all|really|quite|exactly|always|necessarily|here|ever|with\s+us|from\s+us|at\s+[A-Z][\w-]*)|absolutely\s+not|of\s+course\s+not|sadly\s+not|unfortunately\s+not|definitely\s+not|certainly\s+not)\s*(?:[.,!;:\u2014\u2013-]|$)|no\s+(?:investment|one|fund|strategy|product|portfolio|asset|return|guarantee|platform|coin|token)s?\b)/i;
+
+/** "Guaranteed returns and risk-free profits are things we never offer": the denial comes after the list. */
+const DENIED_AFTER = /^[^.!?\n]{0,90}?\b(?:are|is)\s+(?:all\s+)?(?:(?:not\s+)?(?:things?|something|claims?|promises?|words?)\s+(?:that\s+|which\s+)?(?:we|you(?:'|’)ll|you\s+will)\s+(?:never|not|don(?:'|’)?t|do\s+not|won(?:'|’)?t|will\s+never|ever)\b|(?:never|not)\s+(?:offered|promised|made|sold)\s+(?:here|by\s+us|at\s+[A-Z][\w-]*))/i;
 
 /** "No bank guarantee", "no government protection": a denial of the guarantee itself, a word or two before it. */
 const DENIED_NOUN = /(?:^|[^\w'’])no\s+(?:[\w-]+\s+){0,2}$/i;
@@ -156,20 +159,23 @@ const INNER_DENIAL =
  */
 const LIST_JOIN = /^(?:or|nor)$/i;
 // A list's head may run a little longer than a plain denial: "nobody here will ever tell you an investment is risk-free, ...".
-const LIST_HEAD_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,9})\s+$`, 'i');
+const LIST_HEAD_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,12})\s+$`, 'i');
 // Benefit words that make a "no" or "don't" a pitch wherever they sit in the head.
 const PITCH_NOUN = /^(?:fees?|charges?|commissions?|lock[\w-]*|tie[\w-]*|hidden|hassle|fuss|strings|catch\w*|minimums?|paperwork|waiting|queues?|stress\w*|worr\w*)$/i;
 // "Why not enjoy guaranteed returns" asks the reader to do it.
 const WHY_NOT = /\bwhy\s*$/i;
 function listItemOk(item: string, max: number): boolean {
   const words = item.trim().split(/\s+/).filter(Boolean);
+  // "never tell you that returns are guaranteed, that risk is zero or that you cannot lose": a list of reported clauses.
+  const said = words.filter((w) => !LIST_JOIN.test(w));
+  if (/^that$/i.test(said[0] ?? '') && said.length <= 6) return !said.some((w) => BREAKS_DENIAL.test(w) || PROTECTS_CLAIM.test(w));
   if (words.length > max) return false;
   return !words.some((w, i) => (HAS_VERB.test(w) || BREAKS_DENIAL.test(w) || PROTECTS_CLAIM.test(w) || NOT_A_LIST.test(w)) && !LIST_JOIN.test(w));
 }
 /** Whether the words before a list's first item deny it: "we do not offer", "nobody here will ever tell you an investment is". */
 function headDenies(head: string): boolean {
   // The head must deny the first item: a denial word, then a few words with no push or break.
-  if (/^\s*(?:no|none|nothing|neither|zero)\b/i.test(head)) return false; // "No lock-in, ..." is a slogan, not a denial
+  if (/^\s*(?:no|zero)\b/i.test(head)) return false; // "No lock-in, ..." is a slogan, not a denial
   const m = LIST_HEAD_DENIAL.exec(head + ' ');
   if (!m || WHY_NOT.test(head.slice(0, m.index + 1))) return false;
   const words = (m[2] ?? '').trim().split(/\s+/).filter(Boolean);
@@ -200,8 +206,11 @@ function listDenial(lineText: string, start: number, end: number): boolean {
   const after = lineText.slice(end, end + 120).split(/[.!?;:()\[\]"“”]/)[0] ?? '';
   const leadJoin = lead.trim().split(/\s+/).some((w) => LIST_JOIN.test(w));
   const tail = /^((?:\s*,?\s*[\w'’%$£€.-]+){0,8}?)\s*,?\s+(?:or|nor)\s+\S/i.exec(after);
-  const tailOk = !!tail && tail[1]!.split(',').every((it) => listItemOk(it, 4));
+  // The match may itself close the list: "staking rewards, guaranteed APY or risk-free gains".
+  const tailOk = (!!tail && tail[1]!.split(',').every((it) => listItemOk(it, 4))) || /\s(?:or|nor)\s/i.test(lineText.slice(start, end));
   if (!leadJoin && !tailOk) return false;
+  // "No lock-ins, hidden fees or guaranteed returns": every item hangs on the opening "no", closed by "or".
+  if (/\b(?:or|nor)\s*$/i.test(lead) && /^\s*(?:no|without|zero)\s+\S/i.test(head) && !head.trim().split(/\s+/).slice(1).some((w) => HAS_VERB.test(w) || BREAKS_DENIAL.test(w))) return true;
   return headDenies(head);
 }
 
@@ -219,7 +228,8 @@ function negated(lineText: string, start: number, match: string, end = start + m
   return (
     (!stands && (NEGATION.test(before.slice(-80)) || DENIED_PROMISE.test(sentence) || wideDenial(sentence))) ||
     REPORTED_WARNING.test(sentence) ||
-    DENIED_ANSWER.test(lineText.slice(end))
+    DENIED_ANSWER.test(lineText.slice(end)) ||
+    (DENIED_AFTER.test(lineText.slice(end)) && !/\bwe\s+(?:do|will|always)\b/i.test(lineText.slice(end, end + 90).split(/[.!?]/)[0] ?? ''))
   );
 }
 

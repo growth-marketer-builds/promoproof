@@ -33,7 +33,7 @@ rules:
         is capable of being a fair, clear and not misleading description of it.
     patterns:
       # Service promises ("we guarantee to answer within 2 minutes") are not product claims.
-      - '(?<!money[- ]back\s)(?<!price\s)\bguarantee(?:d|s)?\b(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
+      - '(?<!money[- ]back\s)(?<!price\s)(?<!\b(?:fees?|prices?|charges?|costs?|pricing|subscriptions?)\s+(?:is|are|will\s+be|stays?)\s+)\bguarantee(?:d|s)?\b(?!\s+(?:scheme|fund|to\s+(?:answer|reply|respond|call|get\s+back)|(?:a\s+|our\s+)?(?:reply|response|call\s*back)|(?:24/7\s+|round[- ]the[- ]clock\s+)?(?:support|service|help|delivery)|by\s+us\s+(?:not\s+)?to\s+(?:be\s+processed|rise|change|increase|go\s+up|stay|remain|arrive|reach)|not\s+to\s+(?:rise|change|increase|go\s+up)|to\s+be\s+processed))'
       - '\b(?:capital|money|funds|savings|investments?|crypto(?:assets?)?|bitcoin|BTC|coins?|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?)\s+(?:is|are)\s+(?:always\s+|fully\s+|completely\s+|totally\s+|100%\s+)?(?:protected|secure|safe)\b'
       - '\b(?:capital|money|funds|investments?|loans?)\s+(?:is|are)\s+(?:always\s+|fully\s+|100%\s+)?secured\b'
       - '\b(?:100%|completely|totally|fully)\s+(?:safe|secure|protected)\b'
@@ -110,7 +110,7 @@ rules:
         at risk should make this clear.
     patterns:
       - '\brisk[- ]free\b'
-      - '\bno\s+risk\b'
+      - '\bno\s+risk\b(?![- ]free)'
       - '\bzero\s+risk\b'
       - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b"
       - '\bwithout\s+(?:any\s+)?risk\b'
