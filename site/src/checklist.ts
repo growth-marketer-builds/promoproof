@@ -4,7 +4,7 @@ import { type Finding } from '../../src/core/types.js';
 import { SAMPLES, SAMPLE_REWRITES } from './samples.js';
 import { h, $, icon, ICONS, SEV, sevIcon, save, DISMISS_REASONS, norm, listAnd } from './ui.js';
 import { state } from './state.js';
-import { notFullyChecked, gapSentence, report, fixed, isFixed, raisedByFixes, actedOn, lineNo, keyOf, activeFindings, isInline, rewriteEnds, rwEnd, rewriteStarts, rwStart, sentenceEnd, ordered, uniqBy, plural, effectiveReport, notEnglish, dismissedCount, approved, APPROVED_REASON, approvalFor, setApproved, cardsOf } from './checking.js';
+import { notFullyChecked, unreadLines, unreadSentence, gapSentence, report, fixed, isFixed, raisedByFixes, actedOn, lineNo, keyOf, activeFindings, isInline, rewriteEnds, rwEnd, rewriteStarts, rwStart, sentenceEnd, ordered, uniqBy, plural, effectiveReport, notEnglish, dismissedCount, approved, APPROVED_REASON, approvalFor, setApproved, cardsOf } from './checking.js';
 import { keepHyphens } from './showcase.js';
 import { toggleEdit } from './load-copy.js';
 import { renderResults, rulesRun, REPO } from './results-view.js';
@@ -103,6 +103,21 @@ export function renderChecklist() {
           {},
           h('p', {}, h('strong', {}, 'Not fully checked.'), ` ${gapSentence()}`),
           h('p', {}, `${rulesRun()} general ${rulesRun() === 1 ? 'rule' : 'rules'} ran on this copy. A qualified compliance professional needs to check it against the rules for this market and product before it goes out.`),
+        ),
+      ),
+    );
+  } else if (!eff.findings.length && unreadLines().length) {
+    list.replaceChildren(
+      h(
+        'div',
+        { class: 'all-clear partial' },
+        icon(SEV.medium.shape, 'icon', true),
+        h(
+          'div',
+          {},
+          h('p', {}, h('strong', {}, 'Not fully read.'), ` ${unreadSentence()}`),
+          h('ul', { class: 'unread-lines' }, ...unreadLines().map((u) => h('li', {}, `Line ${u.line + 1}: ${u.text}`))),
+          h('p', {}, 'The rules catch the wording they know and close variants. A new way of promising a gain or safety can read as nothing to them, which is not the same as clean.'),
         ),
       ),
     );

@@ -15,6 +15,7 @@ export function formatText(report: Report, text: string, color: boolean): string
   out.push(`Checked as: ${report.products.map((p) => PRODUCT_LABELS[p]).join('; ')}`);
   if (!report.settings.products?.length && !detectProducts(text).length) out.push(NO_PRODUCT_NOTE);
   for (const n of report.notCovered) out.push(c(33, `Not checked: ${n}`));
+  for (const u of report.unread ?? []) out.push(c(33, `Not fully read, line ${u.line + 1}: no rule matched this line about money. Have a person or the AI second read look: ${u.text}`));
   out.push('');
 
   for (const f of report.findings) {

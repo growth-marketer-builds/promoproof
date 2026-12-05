@@ -22,9 +22,9 @@ Before sign-off, up to five readers (your compliance reviewer, the regulator, a 
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every rule traced to the regulator's text:** 289 rules across nine markets plus AI claims, each linked to the official text and the date it was checked, though no compliance professional has reviewed them yet.
+- **Every rule traced to the regulator's text:** 290 rules across nine markets plus AI claims, each linked to the official text and the date it was checked, though no compliance professional has reviewed them yet.
 - **Fixes as well as flags:** add a missing warning or swap the wording in one click, then send legal a Word file with tracked changes and keep a record of who signed off.
-- **Rules first, then a reader:** the rules catch the classic wording and close variants, such as "guaranteed returns" or "you can't lose", and five shapes of money promise in every market. New ways of saying the same thing can still slip past, so an offer with a figure that no rule read is handed back for a person or the optional AI second read, never called clean.
+- **Rules first, then a reader:** the rules catch the classic wording and close variants, such as "guaranteed returns" or "you can't lose", and two shapes read by their numbers in every market: a sum that grows into a bigger one, and a rate paid by the day or week. New ways of saying the same thing still slip past, so a line about money, a gain or safety that no rule read is marked "Not fully read" for a person or the optional AI second read, never "No issues found". Copy that carries its own risk warning is the one exception.
 - **Regression-tested in every market:** 256 ads with 462 planted problems and 76 clean ads run on every change, and because the rules were tuned on them they say nothing about copy nobody has seen ([how it was tested](docs/results.md)).
 
 It never says copy is "compliant". It says "no issues found by FairPromo", because the final call is
@@ -123,7 +123,7 @@ the rule packs for those places.
 | [`au-asic`](packs/au-asic.yaml) | Australia: ASIC RG 234 and the finfluencer information sheet | 23 | Ready |
 | [`uae`](packs/uae.yaml) | UAE: VARA virtual asset marketing, and DFSA and FSRA promotion rules | 28 | Ready |
 | [`saudi-cma`](packs/saudi-cma.yaml) | Saudi Arabia: CMA rules for firms, funds and real estate funds | 25 | Ready |
-| [`ai-and-advertising-claims`](packs/ai-and-advertising-claims.yaml) | AI claims and general checks, run in every market | 21 | Ready |
+| [`ai-and-advertising-claims`](packs/ai-and-advertising-claims.yaml) | AI claims and general checks, run in every market | 22 | Ready |
 
 The full list of what each pack checks is in [docs/packs.md](docs/packs.md).
 
@@ -237,7 +237,8 @@ node dist/cli.js packs
 ```
 
 It exits with code 1 when it finds anything at `--fail-on` level or above (high by default), so it
-can run in a pipeline. Formats: `text`, `json`, `docx` and `github`. For US copy the command line
+can run in a pipeline. A line about money that no rule read is printed as "Not fully read" and fails a
+run set to `--fail-on medium` or `low`. Formats: `text`, `json`, `docx` and `github`. For US copy the command line
 always adds a low-level reminder to check the FINRA member firm's name is prominent, because a
 text match cannot judge prominence. The demo shows it only when you say you are a broker-dealer.
 
@@ -259,7 +260,7 @@ annotation on the exact line, with the rule and its source.
 ```
 
 The snippet pins the v0.2.0 release, so the rules in your workflow change only when you move the pin. The
-rules on main (version 0.2.1, with the eighth review's money shapes) go out in the next release; to use
+rules on main (version 0.2.1, with the eighth and ninth reviews' changes) go out in the next release; to use
 them now, pin a commit from main. For the strictest pin, use the full commit the tag points to.
 
 ## Privacy

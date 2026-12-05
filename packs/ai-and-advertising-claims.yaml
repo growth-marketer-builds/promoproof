@@ -519,6 +519,54 @@ rules:
       Remove "{match}". Say what people can expect in measured words, that the value can fall and that
       they may get back less than they put in.
 
+  - id: ai-and-advertising-claims/certain-money
+    title: Money called certain, bulletproof or a safe bet
+    plain: 'Don''t call money certain, bulletproof or a safe bet.'
+    check: promissory-language
+    severity: high
+    skipNegated: true
+    explanation: >-
+      "A sure-fire 15%", "bulletproof", "you cannot go wrong", "a safe haven that grows", "your balance
+      only ever climbs" and "guarantees you will get back every cent" tell people their money cannot
+      fall. Each market has its own rule against this, and they did not all read the same words, so this
+      check reads them the same way in every market and stands aside when a market rule already flagged
+      the line. It cites the US FTC Act and the UK CAP Code as examples of the general rule against
+      misleading ads, not as the law in every market. Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-05'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    when:
+      - '\b(?:money|cash|savings?|savers?|invest\w*|wealth|profits?|returns?|income|funds?|tokens?|coins?|crypto\w*|bitcoin|wallets?|portfolios?|capital|principal|deposits?|yields?|stak(?:e|ing)|trad(?:e|es|ing)|balances?|pensions?|stocks?|shares|bonds?|notes|presale|prices?)\b|(?:[£$€¥]|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\s?)\s?\d|\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b)|\b(?:buy|sell|hold|with|in|on)\s+[A-Z]{2,6}\b'
+    patterns:
+      - '\bsure[- ]?fire\b'
+      - '\bbullet[- ]?proof\b'
+      - '\b(?:can(?:not|(?:''|’)t)|can\s+not|could(?:n(?:''|’)t|\s+not)|won(?:''|’)t)\s+(?:possibly\s+|ever\s+)?go\s+wrong\b'
+      - '\b(?:a\s+)?(?:sure|safe|dead)\s+(?:thing|bet|cert(?:ainty)?)\b'
+      - '\bsafe\s+haven\b[^.!?\n]{0,40}?\b(?:grows?|returns?|pays?|yields?|earns?|\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b))|\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b)[^.!?\n]{0,40}?\bsafe\s+haven\b'
+      - '\bprinting\s+money\b|\b(?:money|cash)\s+(?:machine|printer)\b'
+      - '\bnever\s+been\s+a\s+(?:safer|surer)\s+time\b'
+      - '\bguarantee[sd]?\s+(?:that\s+)?(?:you(?:(?:''|’)ll|\s+will|\s+get|\s+make|\s+earn)?\b|your\s+(?:money|capital|principal|returns?|profits?|deposit|savings|investment)|every\s+(?:cent|penny|pound|dollar)|\d+(?:\.\d+)?\s*(?:%|per\s?cent\b|percent\b)|(?:[£$€¥]|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\s?)\s?\d|(?:a\s+|an\s+)?(?:\w+\s+)?(?:returns?|profits?|income|growth|gains?|payouts?))'
+      - '\b(?:returns?|profits?|gains?|income|growth|payouts?|yields?)\s+(?:is|are)\s+(?:fully\s+|100\s?%\s+)?guaranteed\b'
+      - '\bonly\s+(?:ever\s+)?(?:climbs?|goes\s+up|rises?|grows?)\b'
+      - '\b(?:can(?:not|(?:''|’)t)|can\s+not|never)\s+(?:shrink|lose\s+value|go\s+down|end\s+(?:a\s+year\s+)?in\s+the\s+red)\b|\bimpossible\b[^.!?\n]{0,40}?\b(?:lose|in\s+the\s+red|fall|go\s+down|shrink)\b'
+      - '\bin\s+the\s+bag\b|\bone[- ]way\s+ticket\s+to\s+(?:wealth|riches|profits?|the\s+moon)\b'
+    unless:
+      - '\b(?:money[- ]back|satisfaction|price|fee|refund|delivery|best[- ]price|price[- ]match)\s+guarantee\w*\b'
+      - '\b(?:FSCS|FDIC|SIPC|CDIC|deposit\s+(?:guarantee|insurance|protection)\s+scheme|government[- ]backed|guaranteed\s+by\s+the\s+(?:government|state|treasury))\b'
+      - '\bguaranteed\s+(?:for|until|over)\s+(?:the\s+)?(?:term|\d|one|two|three|five)\b|\bfixed[- ]rate\b'
+      # A warning about someone else's promise: "if anyone guarantees profit, walk away".
+      - '\b(?:if|when)\s+(?:someone|anyone|anybody|somebody|a\s+(?:firm|platform|seller|person|website|app))\s+(?:\w+\s+)?(?:guarantees?|promises?|says?|claims?|tells\s+you)\b|\b(?:anyone|anybody|someone|firms?|platforms?|scammers?|fraudsters?|scams?)\s+(?:who|that)\s+(?:\w+\s+)?(?:guarantees?|promises?|says?|claims?)\b'
+    skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/risk-free-language, uk-fca/promised-returns, us-sec/misleading-promises, us-finra/promissory-claims, ca-ciro/misleading-safety, ca-ciro/promise-of-results, hk-sfc/cannot-lose, hk-sfc/va-misleading, sg-mas/no-risk-guarantee, sg-mas/dpt-trivialise-risk, sg-mas/promised-outcome, au-asic/safety-guarantee, saudi-cma/guaranteed, saudi-cma/no-risk-claim, uae/va-safe-guaranteed, eu-mica/misleading-advantages, ai-and-advertising-claims/sure-gain, ai-and-advertising-claims/investment-sure-gain, ai-and-advertising-claims/money-shape-promise]
+    fix: >-
+      Remove "{match}". Say that the value can fall and people may get back less than they put in. If
+      part of the money really is protected, say by whom, up to what limit and on what terms.
+
   - id: ai-and-advertising-claims/past-returns-as-promise
     title: Past returns presented as what people will get
     plain: 'Don''t present past returns as what people will get.'

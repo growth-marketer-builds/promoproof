@@ -240,6 +240,11 @@ export interface Report {
   products: Product[];
   /** Places or products FairPromo has no rules for yet, in plain words. Never read as "no issues". */
   notCovered: string[];
+  /**
+   * Lines about money, a gain or safety that no rule read. They are handed to a person or the AI second read,
+   * so a report with any of them never says "No issues found".
+   */
+  unread?: { line: number; text: string }[];
   /** Set when the copy is not all in English, which is all the rules read: none or only part of it is. */
   language?: 'none' | 'part';
   readability: Readability;

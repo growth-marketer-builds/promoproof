@@ -360,6 +360,26 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
     console.log(`Checked ${where}.`);
   }
 }
+// A money promise no rule reads is "Not fully read", with the line listed, and never "No issues found".
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForSelector('.example');
+  if (await page.isVisible('#stepper li:first-child button')) await page.click('#stepper li:first-child button');
+  await page.fill('#editor', 'Your first million is eighteen months away with Pellwick.');
+  await page.click('#to-2');
+  await page.check(`input[name="type"][value="social-post"]`);
+  await page.click('#to-3');
+  const head = (await page.textContent('#s3-h')) ?? '';
+  if (!/Not fully read/.test(head) || /No issues/.test(head)) problems.push(`unread line: headline is "${head}"`);
+  if (!(await page.isVisible('.unread-lines li'))) problems.push('unread line: the line is not listed');
+  if (/No issues found/.test((await page.textContent('section.step[data-step="3"]')) ?? '')) problems.push('unread line: the page still says No issues found');
+  if (await wide(page)) problems.push('unread line: the result scrolls sideways on a phone');
+  if (process.env.SHOT_UNREAD) await page.screenshot({ path: process.env.SHOT_UNREAD });
+  await ctx.close();
+  console.log('Checked a line no rule reads.');
+}
 await browser.close();
 server.close();
 

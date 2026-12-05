@@ -648,11 +648,11 @@ families:
       - '\b(?:path|road|route|ticket|shortcut)\s+to\s+(?:early\s+retirement|financial\s+freedom|riches|your\s+first\s+million|millions|a\s+fortune)\b|\b(?:smart|easy|simple|quick|fast|sure|smartest|best)\s+way\s+to\s+(?:get\s+rich|riches|a\s+fortune|financial\s+freedom|retire\s+early)\b'
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
-  # Five shapes of a money promise, read the same way in every market. Added after the eighth review on
-  # 5 December 2026, which showed that adding the reported phrases one by one did not keep up with new
-  # wording. Each pattern reads a shape, not a phrase: a sum in and a bigger sum out; a rate by the day or
-  # week; "will" with a price, a multiple or a date; an absolute next to a gain or a loss; and a life
-  # outcome paid for by the product.
+  # Five kinds of money promise wording, read the same way in every market. Added after the eighth review
+  # on 5 December 2026: a sum in and a bigger sum out; a rate by the day or week; "will" with a price, a
+  # multiple or a date; an absolute next to a gain or a loss; and a life outcome paid for by the product.
+  # These are phrase patterns, not shapes. The two shapes read by their numbers are in src/core/shapes.ts,
+  # and a line about money that no rule reads is marked "Not fully read" by the engine.
   money-shapes:
     patterns:
       # (a) A sum in and a sum out: "hand us £10,000 and we will hand you back £20,000", "put in $500, pick up $5,000".

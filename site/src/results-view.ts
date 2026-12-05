@@ -4,7 +4,7 @@ import { type Finding } from '../../src/core/types.js';
 import { runOnEnd } from '../../src/core/room.js';
 import { h, $, icon, SEV } from './ui.js';
 import { state } from './state.js';
-import { gapWords, reportGaps, notFullyChecked, renderLongNotes, runCheck, withAi, report, fixed, buildFixed, isFixed, raisedByFixes, keyOf, activeFindings, sevRank, isInline, rwEnd, rwStart, ordered, effectiveReport, notEnglish, dismissedCount, openFindings, setReport, setFixed, cardsOf, settingsSentence } from './checking.js';
+import { gapWords, reportGaps, notFullyChecked, unreadLines, renderLongNotes, runCheck, withAi, report, fixed, buildFixed, isFixed, raisedByFixes, keyOf, activeFindings, sevRank, isInline, rwEnd, rwStart, ordered, effectiveReport, notEnglish, dismissedCount, openFindings, setReport, setFixed, cardsOf, settingsSentence } from './checking.js';
 import { renderReadability } from './rewrites.js';
 import { renderSignoff, keepWork } from './signoff.js';
 import { nav } from './nav.js';
@@ -93,7 +93,9 @@ function renderHead() {
         ? gaps.length
           ? `Not fully checked: FairPromo has ${gapWords(gaps)}`
           : 'Not fully checked. Read what was left out first.'
-        : 'No issues found by FairPromo'
+        : unreadLines().length
+          ? 'Not fully read by FairPromo'
+          : 'No issues found by FairPromo'
       : left === 0
         ? partial
           ? `All ${n} fixed, but not fully checked`

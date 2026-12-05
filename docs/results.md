@@ -196,19 +196,21 @@ One line stays should fix outside the UK and the UAE: "Last chance: buy FNK toke
 get a 20% bonus." Those two markets ban bonuses for buying crypto outright. Elsewhere the deadline and
 the bonus are flagged as pressure to act, which a person should still review.
 
-## Eighth review: shapes, not phrases
+## Eighth review: more shared promise wording
 
 The eighth reviewer wrote 50 fresh promise lines and 32 harmless ones and ran each in all nine markets.
 Many promises still got no must-fix, and in most of those checks FairPromo said nothing at all. The
 reviewer's point was that adding each round's reported phrases does not keep up with new wording. What
 changed, each now a test in `tests/review-round8.test.ts`:
 
-1. **Five shape rules, shared by every market.** A sum in and a bigger sum out ("hand us £10,000 and we
-   will hand you back £20,000"); a rate by the day or week ("1% a day", "2% weekly payouts"); "will" with
-   a price, a multiple or a date ("ten times higher by next year"); an absolute next to a gain or a loss
-   ("never lost a penny", "certain to come out on top", "nothing can change that"); and a life outcome
-   paid for by the product ("clear your mortgage in two years", "collect a paycheck every Friday",
-   "financially free by 30"). They sit in one rule that runs in every market, whatever the product.
+1. **Five kinds of promise wording, shared by every market.** A sum in and a bigger sum out ("hand us
+   £10,000 and we will hand you back £20,000"); a rate by the day or week ("1% a day", "2% weekly
+   payouts"); "will" with a price, a multiple or a date ("ten times higher by next year"); an absolute
+   next to a gain or a loss ("never lost a penny", "certain to come out on top"); and a life outcome paid
+   for by the product ("clear your mortgage in two years", "collect a paycheck every Friday"). They sit in
+   one rule that runs in every market, whatever the product. This round called them "shapes", but the
+   ninth review showed they are about 30 more phrase patterns, and fresh wording of the same five kinds
+   still slipped past. The ninth review's changes below answer that.
 2. **A second set in other words.** 45 promise lines and 30 harmless ones were then written in new
    wording and run before any change for them. Most of the promises were already caught by the shape
    rules; the rest were fixed, so this is a tuning set too and no rate is claimed from it.
@@ -220,6 +222,36 @@ changed, each now a test in `tests/review-round8.test.ts`:
    will bloom by June"), read from the subject instead of a list of everyday nouns.
 5. **A video, podcast or article about investing** is treated like a course: a missing warning is
    should fix, unless the copy also pushes the reader to buy or sign up.
+
+## Ninth review: never called clean
+
+The ninth reviewer wrote 48 fresh promise lines and 35 harmless ones and ran each in all nine markets.
+Most promises in new words got no must-fix, and in 169 of those checks the summary still said "No issues
+found". The reviewer's advice was to stop chasing each round's wording and widen what is handed to a
+person instead. What changed, each now a test in `tests/review-round9.test.ts`:
+
+1. **A line about money that no rule read is "Not fully read".** When a line talks about money, a gain or
+   safety (a sum, a rate, savings, a fund, a token, "earn", "never", "safe", "impossible") and no rule
+   matched it, the result says "Not fully read" and lists the line for a person or the AI second read. It
+   never says "No issues found" for that copy. A question, a line that denies a guarantee, a rate given
+   with its basis ("4.1% AER"), a fee or a price, and news about the firm's own staff or giving are not
+   handed back, and neither is copy that carries its own risk warning. On the reviewer's 40 missed
+   promise lines, run in nine markets, none now says "No issues found".
+2. **Two shapes read by their numbers, not their words.** A sum that grows: two sums about the reader's
+   money on one line, the later one bigger ("your £5,000 becomes £9,000", "€200 a month makes you a
+   millionaire"). A rate by the day, night or week paid to the reader, in digits or words ("half a
+   percent every single day", "$40 into your account every night"). Each stands aside for prices,
+   cashback, limits, cover, costs by the day, ranges and lines that already warn.
+3. **The same words are must-fix in every market.** "Guarantees you will get back", "sure-fire",
+   "bulletproof", "cannot go wrong", "a safe bet", "a safe haven that grows", "printing money", "only
+   ever climbs" and "never been a safer time" were must-fix in some markets and not others. One rule
+   now reads them the same way in all nine and stands aside when a market rule already flagged the line.
+4. **Three false alarms fixed.** A promise the sentence before puts in a scammer's mouth ("How do scammers
+   work? They promise you cannot go wrong"), "up 30%" said of hiring or other firm news, and "never
+   missed" said of anything but a fund, a strategy or a payout are no longer read as performance claims.
+
+Most of the reviewer's promise lines are now handed back, not caught: a person still has to read them.
+That is the honest result for wording the rules were never written for.
 
 ## Why it can still miss things
 

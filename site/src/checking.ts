@@ -38,6 +38,12 @@ export function gapWords(gaps: CoverageGap[]): string {
 }
 export const reportGaps = () => gapsFor(state.text, report.settings, report.packs, report.products);
 export const notFullyChecked = () => report.notCovered.length > 0;
+// Lines about money that no rule matched. A draft with any of them is never called clean: it is "Not fully read".
+export const unreadLines = () => (notEnglish() ? [] : report.unread ?? []);
+export const unreadSentence = () => {
+  const n = unreadLines().length;
+  return `No rule matched ${n === 1 ? 'one line' : `${n} lines`} about money, so FairPromo has not fully read ${n === 1 ? 'it' : 'them'}. Have a person or the AI second read look before it goes out.`;
+};
 /** One plain sentence on what was left out, naming the market and the product. */
 export function gapSentence(): string {
   const gaps = reportGaps();
@@ -243,6 +249,8 @@ export function draftLead(): string {
       : open.length === 0
       ? notFullyChecked()
         ? `Not fully checked. ${gapSentence()} The checks that ran have nothing left open in this draft.`
+        : unreadLines().length
+        ? `Not fully read. ${unreadSentence()}`
         : 'No open issues found by FairPromo in this draft.'
       : `FairPromo found ${plural(open.length, 'open issue', 'open issues')} in this draft: ${c.high} must fix, ${c.medium} should fix and ${c.low} to check.`) +
     (fixedN ? ` ${plural(fixedN, 'other was', 'others were')} fixed in this draft and ${fixedN === 1 ? 'is' : 'are'} marked "Fixed in this draft".` : '')
@@ -264,6 +272,8 @@ export function effectiveReport(lead?: string): Report {
         : n === 0
         ? notFullyChecked()
           ? `Not fully checked. ${gapSentence()}`
+          : unreadLines().length
+          ? `Not fully read. ${unreadSentence()}`
           : 'No issues found by FairPromo in the packs that ran.'
         : `FairPromo found ${n} possible issue${n === 1 ? '' : 's'}: ${counts.high} must fix, ${counts.medium} should fix and ${counts.low} to check.`)) +
     (dismissed

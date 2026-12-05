@@ -3250,3 +3250,14 @@ section.step.dropping {
 .room .badge.built {
   color: var(--ink-2);
 }
+
+/* Lines about money that no rule matched, listed so the reader knows what to read by hand. */
+.unread-lines {
+  margin: 8px 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.unread-lines li + li {
+  margin-top: 4px;
+}

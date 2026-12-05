@@ -32,7 +32,8 @@ Options
   --fail-on <level>    Exit with code 1 if anything at this level or above is found: high, medium,
                        low or none (default high). A country with no rules for this copy
                        also exits with code 1, and so does copy that is not in English, so
-                       a gap never passes as a clean result
+                       a gap never passes as a clean result. A line about money that no
+                       rule read ("Not fully read") fails at medium or low
   -h, --help           Show this help
 
 Files can be .txt, .md or .docx. Everything runs on your machine. Nothing is uploaded.
@@ -68,7 +69,10 @@ export function formatGithub(report: Report, file: string): string {
     return `::${LEVEL[f.severity]} file=${escProp(file)}${where},title=${escProp(`FairPromo: ${f.title}`)}::${escData(body)}`;
   });
   const gaps = report.notCovered.map((n) => `::warning file=${escProp(file)},line=1,title=FairPromo: not checked::${escData(n)}`);
-  return [...lines, ...gaps, `::notice file=${escProp(file)},title=FairPromo::${escData(`${report.summary} ${report.disclaimer}`)}`, ''].join('\n');
+  const unread = (report.unread ?? []).map(
+    (u) => `::warning file=${escProp(file)},line=${u.line + 1},title=FairPromo: not fully read::${escData('No rule matched this line about money. Have a person or the AI second read look before it goes out.')}`,
+  );
+  return [...lines, ...gaps, ...unread, `::notice file=${escProp(file)},title=FairPromo::${escData(`${report.summary} ${report.disclaimer}`)}`, ''].join('\n');
 }
 
 function shouldFail(report: Report, level: string): boolean {
@@ -81,6 +85,8 @@ function shouldFail(report: Report, level: string): boolean {
   if (report.notCovered.some((n) => /^FairPromo has no /.test(n))) return true;
   // Copy that is not in English was not read by the rules at all, so it never passes either.
   if (report.language === 'none') return true;
+  // A line about money that no rule read counts as a should-fix: it fails a run set to medium or low.
+  if (cutoff >= 1 && report.unread?.length) return true;
   return order.slice(0, cutoff + 1).some((s) => report.counts[s] > 0);
 }
 

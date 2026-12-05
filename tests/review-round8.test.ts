@@ -3,10 +3,11 @@ import { check, PACKS } from '../src/core/index.js';
 
 // Fixes from the eighth five-reader review on 5 December 2026. Firm names are invented. The reviewer's promise
 // lines are here, with a second set written afterwards in other words and run before the rules were changed for
-// it. The fix was five shape rules shared by every market (a sum in and a bigger sum out, a rate by the day or
-// week, "will" with a price or a multiple and a date, an absolute next to a gain or a loss, and a life outcome
-// paid for by the product), not one phrase per line. Both sets have now been used, so this file proves these
-// lines, not every way of making the same promise.
+// it. The fix was five kinds of promise wording shared by every market (a sum in and a bigger sum out, a rate
+// by the day or week, "will" with a price or a multiple and a date, an absolute next to a gain or a loss, and a
+// life outcome paid for by the product). They are phrase patterns; see tests/review-round9.test.ts for what
+// replaced the idea of chasing wording. Both sets have now been used, so this file proves these lines, not
+// every way of making the same promise.
 
 const MARKETS = ['GB', 'US', 'DE', 'AU', 'SG', 'HK', 'CA', 'AE', 'SA'];
 const run = (text: string, country: string) =>
