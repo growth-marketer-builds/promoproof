@@ -184,6 +184,8 @@ families:
       - '\bwill\s+(?:definitely\s+|certainly\s+|surely\s+|undoubtedly\s+|100%\s+|absolutely\s+)?(?:rise|climb|soar|moon|double|triple|skyrocket|rocket|surge|explode|take\s+off)\b'
       - '\bcan(?:''|’)?t\s+(?:help\s+but|fail\s+to)\s+(?:rise|climb|go\s+up|grow|soar|double)\b|\b(?:only|one)\s+way\s+(?:to\s+go\s+)?(?:is\s+)?up\b'
       - '\b(?:is|are|it(?:''|’)s|they(?:''|’)re)\s+(?:going|gonna)\s+to\s+(?:moon|explode|skyrocket|double|triple|rocket|soar|go\s+parabolic|\d+x)\b|\bgonna\s+(?:moon|explode|skyrocket|double|triple|\d+x)\b'
+      # Doubling stated as what happens: "we simply double your money in 12 months", "it triples your savings".
+      - '\b(?:we|it|this|our\s+[\w-]+(?:\s+[\w-]+)?)\s+(?:simply\s+|just\s+|actually\s+|really\s+|always\s+)?(?:doubles?|triples?|quadruples?)\s+your\s+(?:money|investment|savings|capital|pot|stake|deposit|cash)\b|\b(?:double|triple|quadruple)\s+your\s+(?:money|investment|savings|capital|pot|stake|deposit|cash)\s+(?:in|within|by|over)\s+(?:just\s+|only\s+|under\s+)?(?:<<num>>\s+)?(?:days?|weeks?|months?|years?)\b'
       - '\b(?:only|just)\s+a\s+matter\s+of\s+time\s+(?:before|until)\s+(?:it|the\s+price|prices|bitcoin|BTC|ETH|the\s+fund|shares|we)\s+(?:hits?|reach(?:es)?|doubles?|triples?|moons?|explodes?|soars?|breaks?)\b'
     unless:
       - '\?\s*$'
@@ -205,6 +207,10 @@ families:
       - '\bdoors?\s+(?:shut|shuts|close|closes|closing)\b'
       - '\bwhile\s+(?:stocks?|supplies|spaces|places|slots|spots)\s+last\b|\b(?:till|until)\s+stocks?\s+last\b|\bbefore\s+(?:it(?:''|’)?s|it\s+is|they(?:''|’)re|they\s+are)\s+(?:all\s+)?(?:gone|too\s+late|sold\s+out)\b|\bbefore\s+it\s+goes\b'
       - '\b(?:hurry|act\s+(?:now|fast|quickly)|now\s+or\s+never|time\s+is\s+running\s+out|don(?:''|’)?t\s+miss\s+out|clock\s+is\s+ticking|FOMO|fastest\s+fingers\s+first|first[- ]come,?\s+first[- ]served)\b'
+      # Now is the moment: "there has never been a better time to buy", "no better time to invest", "now is
+      # the perfect time to get in". The match starts at the comparative, so the "never" before it is not read as a denial.
+      - '(?<=\b(?:never|no)\s+(?:(?:been|be|was|is|had)\s+)?(?:a\s+)?)(?:better|smarter|cheaper|easier)\s+(?:time|moment)\s+to\s+(?:buy|invest|get\s+in(?:to)?|join|start\s+(?:investing|trading|buying)|sign\s+up|open|trade|stack|load\s+up)\b'
+      - '\b(?:now\s+is|now(?:''|’)s|today\s+is|this\s+is|it\s+is|it(?:''|’)s)\s+(?:the\s+|a\s+)?(?:best|perfect|ideal|right|prime|golden|great|smartest)\s+(?:time|moment|chance)\s+to\s+(?:buy|invest|get\s+in(?:to)?|join|start\s+(?:investing|trading|buying)|sign\s+up|trade|stack|load\s+up)\b'
       # Scarcity: almost gone, nearly sold out, selling fast, few left, limited spots.
       - '\b(?:almost|nearly|virtually|practically|all\s+but)\s+(?:gone|sold\s+out|full|fully\s+(?:booked|subscribed|allocated)|oversubscribed|taken)\b'
       - '\b(?:selling|going|filling(?:\s+up)?|moving|snapped\s+up)\s+(?:out\s+)?(?:fast|quickly|quick|like\s+hot\s?cakes)\b|\brunning\s+(?:out|low)\s+(?:fast|quickly)\b'
@@ -282,6 +288,13 @@ families:
       # No way, zero chance: "there's no way you lose", "no chance you will lose money".
       - '\b(?:zero|no|nil|not\s+a|absolutely\s+no|literally\s+no)\s+(?:chance|risk|possibility|way|hope|danger)\s+(?:(?:of|that|to)\s+)?(?:(?:you|we|investors?|anyone)(?:(?:''|’)ll|\s+will|\s+can|\s+could|\s+would|\s+ever)?\s+)?(?:ever\s+)?(?:los(?:e|ing)|end\s+up\s+(?:down|out\s+of\s+pocket|losing)|go(?:ing)?\s+(?:broke|bust)|get(?:ting)?\s+burned)\b'
       - '\bnothing\s+to\s+lose\b|\b(?:impossible|no\s+way)\s+to\s+(?:lose|go\s+wrong)\b|\bloss[- ]proof\b|\bcan(?:''|’)?t\s+go\s+down\b'
+      # Nobody ever loses: "nobody loses money with us", "none of our clients has ever lost a penny",
+      # "not one losing year". Said of everyone, it tells the reader they will not lose either.
+      - '\b(?:nobody|no[\s-]?one|not\s+(?:a\s+single|one)\s+(?:\w+\s+)?(?:client|customer|investor|member|holder|user)|none\s+of\s+(?:our|its|their)\s+(?:\w+\s+)?(?:clients|customers|investors|members|holders|users|savers))\s+(?:has\s+|have\s+|had\s+)?(?:ever\s+)?(?:loses?|lost)\s+(?:any\s+)?(?:money|a\s+(?:single\s+)?(?:penny|cent|dime|dollar|pound|euro)|their\s+(?:money|capital|savings|shirt|stake)|out|a\s+thing)\b(?!\s+(?:to|on|in|through|from)\s+(?:\w+\s+)?(?:fees?|charges?|fraud|scams?|fx|exchange|currency|conversion|late|card|identity))'
+      - '\b(?:our|your|its|their)\s+(?:\w+\s+)?(?:clients|customers|investors|members|holders|users|savers)\s+(?:do\s+not|don(?:''|’)?t|never|will\s+not|won(?:''|’)?t)\s+(?:ever\s+)?lose\s+(?:any\s+)?(?:money|a\s+(?:single\s+)?(?:penny|cent|dime|dollar|pound|euro)|their\s+(?:money|capital|savings|stake))\b(?!\s+(?:to|on|in|through|from)\s+(?:\w+\s+)?(?:fees?|charges?|fraud|scams?|fx|exchange|currency|conversion|late|card|identity))'
+      - '\b(?:not\s+(?:a\s+single|one)|never\s+(?:had\s+)?a|never\s+a\s+single|zero)\s+(?:losing|down|negative|bad|red)\s+(?:years?|quarters?|months?|weeks?|days?)\b'
+      # Never loses value: "Lumen keeps its value, always", "it never loses its value".
+      - '\b(?:keeps?|holds?|retains?|maintains?)\s+(?:its|their|your|all\s+(?:its|their|your))\s+value\b,?\s+(?:always|forever|for\s+good|every\s+(?:day|time)|no\s+matter\s+what|whatever\s+happens|come\s+what\s+may|guaranteed)\b|\balways\s+(?:keeps?|holds?|retains?)\s+(?:its|their|your)\s+value\b|\bnever\s+(?:ever\s+)?loses?\s+(?:its\s+|any\s+|their\s+)?value\b'
       # The product itself never loses: "AI that never loses", "a strategy that doesn't lose money".
       - '\b(?:that|which|it)\s+(?:never|doesn(?:''|’)t|does\s+not|can(?:''|’)?t|cannot|won(?:''|’)t)\s+(?:ever\s+)?lose(?:s)?\b(?!\s+(?:sight|touch|focus|track|count|its?\s+(?:cool|nerve|way|edge|shine|charm)|heart|interest|value\s+to\s+you|signal|connection|data|your\s+(?:data|place|progress|work)))'
       # A sure thing: dead cert, nailed on, a safe bet, a can't-miss trade, no-lose.
@@ -337,8 +350,8 @@ families:
       - '\b(?:guarantee[ds]?|promise[ds]?|for\s+sure)\b[^.!?\n]{0,25}?\bturn(?:ed|s|ing)?\s+(?:<<money>>|\d[\d,.]*k?\b)\s+into\b'
       - '\b(?:double|triple|multiply|10x)\s+your\s+(?:money|savings|cash|deposit|balance|pot)\b[^.!?\n]{0,40}?\b(?:guarantee[ds]?|for\s+sure|promised?|risk[- ]free)\b|\bguaranteed\s+to\s+(?:double|triple|multiply|10x)\b'
       - '\bguaranteed\s+(?:profits?|gains?|wealth|riches|(?:big|high|huge|massive|double[- ]digit)\s+(?:returns?|interest|yields?|income))\b'
-    unless:
-      - '\b(?:no|not|never|nothing|none|neither|nor|isn(?:''|’)t|aren(?:''|’)t|cannot|can(?:''|’)t)\b[^.!?\n]{0,40}\bguarantee'
+    # No unless list: the negation guard reads "we cannot guarantee 5%" and "no guarantee of 8%" in
+    # the match's own clause, so a denial of something else ("no lock-ins, and a guaranteed 7%") stays apart.
 
   # Credit promised to everyone: guaranteed approval, no credit checks, whatever your credit history,
   # no income documents, no questions asked. Checking a rate with a soft search is not a promise.
@@ -443,8 +456,8 @@ families:
       - '\bguarantee[ds]?\s+(?:(?:a|an|you|of|at\s+least|minimum|min\.?|fixed|steady|regular|monthly|weekly|daily|annual|yearly|solid|tidy)\s+)*<<pct>>'
       - '<<pct>>\s*(?:\w+\s+){0,4}?(?:a|per|every|each)\s+(?:day|week|month|year|annum)\b[^.!?\n]{0,20}?\bguaranteed\b|<<pct>>\s*,?\s*guaranteed\b'
       - '\b(?:returns?|returned|returning|pays?|paid|paying|yields?|yielded|earns?|earned|delivers?|delivered)\s+(?:a\s+|an\s+|you\s+)?guaranteed\b'
-    unless:
-      - '\b(?:no|not|never|nothing|none|neither|nor|isn(?:''|’)t|aren(?:''|’)t|cannot|can(?:''|’)t)\b[^.!?\n]{0,40}\bguarantee'
+    # No unless list: the negation guard reads "we cannot guarantee 5%" and "no guarantee of 8%" in
+    # the match's own clause, so a denial of something else ("no lock-ins, and a guaranteed 7%") stays apart.
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
@@ -583,8 +596,8 @@ families:
       - '\b(?:invest|deposit|fund|transfer|top\s+up|buy|put\s+in|add|move|stake)\w*\s+(?:at\s+least\s+|over\s+|more\s+than\s+|just\s+)?<<money>>[^.!?\n]{0,40}?\b(?:and|to|for)\s+(?:(?:we(?:''|’)ll|we\s+will|we)\s+(?:add|give\s+you|pay\s+you|credit(?:\s+you)?|send\s+you|drop|top\s+(?:it\s+|you\s+)?up\s+(?:with|by))|(?:you(?:''|’)ll\s+|you\s+will\s+|you\s+)?(?:get|receive|earn|bag|grab|pocket|unlock|claim|score))\s+(?:you\s+)?(?:an?\s+)?(?:(?:extra|free|bonus)\s+<<money>>|<<money>>\s+(?:(?:cash\s+)?(?:bonus|cash\s?back|reward|gift|top[- ]?up)|free|extra|on\s+us|(?:to|into|in)\s+your\s+(?:account|wallet|balance|portfolio|pot))|<<pct>>\s+(?:cash\s+)?(?:bonus|cash\s?back|top[- ]?up|extra))'
       # A bonus named for investing: "deposit bonus", "100% deposit match", "we match your first deposit".
       - '\b(?:first[- ])?(?:deposit|investing|investment|funding|top[- ]up)\s+(?:bonus(?:es)?|match(?:ing)?\s+bonus|cash\s?back)\b|\b<<pct>>\s+deposit\s+match\b|\bwe(?:''|’)ll\s+match\s+(?:your\s+)?(?:first\s+)?deposit\b|\bwe\s+match\s+(?:your\s+)?(?:first\s+)?deposit\b'
-    unless:
-      - '\b(?:no|not\s+an?|never\s+an?|without\s+an?)\s+(?:\w+\s+)?(?:bonus(?:es)?|cash\s?back|rewards?|incentives?)\b'
+    # No unless list: the negation guard reads "we do not pay a £50 bonus" in the match's own clause,
+    # so "no bonus is too big: get £500 free when you deposit" is still read as a bonus.
 
   # A loan sold as the end of debt: "clear your debts for good", "debt-free forever", "your money
   # worries are over". The new loan is still a debt, so the promise is not accurate.
@@ -592,3 +605,38 @@ families:
     patterns:
       - '\b(?:clear|clears|clearing|wipe(?:\s+out)?|wipes(?:\s+out)?|erase|eliminate|end|ends|crush|kill|banish|beat|get\s+rid\s+of|be\s+(?:free|rid)\s+of|break\s+free\s+(?:of|from)|escape|say\s+goodbye\s+to|kiss\s+goodbye\s+to|ditch|zap|smash|sort\s+out|fix|solve)\s+(?:(?:all|your|all\s+your|all\s+of\s+your|those|every|any|the|of\s+your)\s+)*(?:\w+\s+)?(?:debts?|credit\s+card\s+(?:debts?|bills?|balances?)|money\s+(?:worries|problems|troubles)|financial\s+(?:worries|problems|troubles|stress))\s+(?:for\s+good|forever|for\s+ever|once\s+and\s+for\s+all|for\s+life|overnight|instantly|in\s+one\s+(?:go|day|click|step)|in\s+(?:minutes|days))\b'
       - '\bdebt[- ]free\s+(?:for\s+good|forever|for\s+life|for\s+ever|overnight|instantly|guaranteed)\b|\bnever\s+(?:have\s+to\s+)?(?:worry|stress|think)\s+about\s+(?:debts?|money|bills|repayments)\s+again\b|\b(?:your\s+)?(?:debt|money)\s+(?:worries|problems|troubles|struggles|stress)\s+(?:are|will\s+be)\s+(?:over|gone|a\s+thing\s+of\s+the\s+past|history|behind\s+you)\b|\bno\s+more\s+(?:debts?|debt\s+(?:worries|stress)|money\s+worries)\b(?=\s*(?:[.!,;]|$|ever|again))'
+
+  # Cash or free money as a reward, in copy for a product on which any incentive is banned: "a £50
+  # bonus when you make a trade", "don't miss our £50 bonus", "free S$20 credit for new
+  # users", "a welcome gift worth S$100". The rules that read it are written for crypto, so a sum
+  # named as a bonus or as free money is the reward whatever it is tied to. The negation guard keeps
+  # "we do not pay a £50 bonus" quiet.
+  cash-bonus:
+    patterns:
+      - '<<money>>\s+(?:(?:cash|welcome|sign[- ]?up|joining|new[- ](?:customer|user|member|account)|trading|first[- ]trade|deposit|starter|bonus|free|extra|referral)\s+){0,2}(?:bonus(?:es)?|cash\s?back|rewards?|gifts?|rebates?|vouchers?|credits?|top[- ]?ups?)\b'
+      - '(?<![-\w])(?:free|bonus|extra)\s+<<money>>|<<money>>\s+(?:(?:in|of|worth\s+of)\s+)?(?:free|on\s+us)\b'
+      - '\b(?:bonus(?:es)?|cash\s?back|rewards?|gifts?|credits?|vouchers?|rebates?)\s+(?:of|worth)\s+(?:up\s+to\s+)?<<money>>'
+
+  # A rival comparison made by saying nobody else does it: "no one else pays 6%", "no other token
+  # is as stable", "no other platform comes close". It claims to be the best or the only one with
+  # nothing to back it. "No one else can see your data" claims nothing about rivals, so only paying,
+  # offering, matching or beating, or being as good or better, is read.
+  none-else:
+    patterns:
+      - '\b(?:no(?:body|[\s-]one)\s+else|no\s+other\s+(?:[\w-]+\s+){0,2}?(?:tokens?|coins?|stablecoins?|crypto\w*|exchanges?|platforms?|apps?|banks?|brokers?|providers?|funds?|accounts?|ISAs?|SIPPs?|firms?|lenders?|advis[eo]rs?|managers?|investments?|products?|portfolios?|bonds?|cards?|wallets?|compan(?:y|ies)|one))\s+(?:(?:can|could|will|does|do|even)\s+)*(?:pays?|offers?|gives?|delivers?|returns?|earns?|charges?)\b[^.!?\n]{0,30}?(?:<<pct>>|<<money>>|\b(?:rates?|returns?|yields?|interest|APY|AER|fees?|this|that|these|more|less|as\s+much|so\s+much|anything\s+like)\b)'
+      - '\b(?:no(?:body|[\s-]one)\s+else|no\s+other\s+(?:[\w-]+\s+){0,2}?(?:tokens?|coins?|stablecoins?|crypto\w*|exchanges?|platforms?|apps?|banks?|brokers?|providers?|funds?|accounts?|ISAs?|SIPPs?|firms?|lenders?|advis[eo]rs?|managers?|investments?|products?|portfolios?|bonds?|cards?|wallets?|compan(?:y|ies)|one))\s+(?:(?:can|could|will|does|do|even)\s+)*(?:match(?:es)?|beats?|tops?|rivals?|comes?\s+close|gets?\s+close|compares?|competes?)\b'
+      - '\bno\s+other\s+(?:[\w-]+\s+){0,2}?(?:tokens?|coins?|stablecoins?|crypto\w*|exchanges?|platforms?|apps?|banks?|brokers?|providers?|funds?|accounts?|ISAs?|SIPPs?|firms?|lenders?|advis[eo]rs?|managers?|investments?|products?|portfolios?|bonds?|cards?|wallets?|compan(?:y|ies))\s+(?:is|are|was|has\s+been|feels|looks|stays)\s+(?:(?:as|so|this|that)\s+[\w-]+|(?:any|even)\s+(?:close|near)|safer|better|cheaper|stabler|steadier|stronger|faster|bigger|more\s+[\w-]+)\b'
+      # "Pays 6%, more than anyone else", "higher than any other provider".
+      - '(?<!\b(?:no|not|hardly|scarcely)\s)\b(?:more|higher|better|safer|cheaper|bigger|faster|lower)\s+than\s+(?:any(?:one|body|\s+one)\s+else|any\s+other\s+(?:[\w-]+\s+){0,2}?(?:tokens?|coins?|exchanges?|platforms?|apps?|banks?|brokers?|providers?|funds?|accounts?|firms?|lenders?|advis[eo]rs?|managers?|investments?|products?|one))\b'
+    unless:
+      - '\b(?:source|according\s+to|based\s+on|as\s+(?:of|at)\s+\d|compared\s+(?:on|with\s+data))\b'
+
+  # Safety claimed by comparison with everything else: "you won't find a safer return anywhere", "a
+  # safer home for your money than anywhere else", "nowhere is safer". It says the investment is the
+  # safest there is. The match starts at the comparative, so "won't find" before it is not read as a
+  # denial, while "no safer than" and "not safer than" are.
+  safety-comparison:
+    patterns:
+      - '(?<!\b(?:no|not|hardly|scarcely)\s)\b(?:safer|more\s+secure|securer|less\s+risky|lower[- ]risk|surer|steadier|more\s+stable|more\s+protected)\s+(?:[\w-]+\s+){0,4}?(?:anywhere(?:\s+else)?|elsewhere|out\s+there|on\s+the\s+market|in\s+the\s+(?:UK|US|country|market|world)|than\s+(?:anywhere|anything|anyone|any(?:\s+other)?\s+[\w-]+|every\s+[\w-]+|all\s+the\s+(?:rest|others)|the\s+rest))\b'
+      - '\bnowhere\s+(?:else\s+)?(?:is|are|offers?|gives?|will\s+(?:give|offer)|keeps?)\s+(?:you\s+)?(?:a\s+|your\s+money\s+)?(?:safer|more\s+secure|less\s+risky)\b'
+

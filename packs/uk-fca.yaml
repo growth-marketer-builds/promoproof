@@ -674,6 +674,7 @@ rules:
       - '@family:benchmark-boast'
       - '@family:deposit-comparison'
       - '@family:rival-comparison'
+      - '@family:none-else'
     unless:
       - '@family:award-sourced'
       # "According to our chief executive" is an opinion from inside the firm, not a source.
@@ -756,6 +757,7 @@ rules:
       - '@family:referral-reward'
       - '@family:invest-bonus'
       - '@family:signup-reward'
+      - '@family:cash-bonus'
     fix: >-
       Remove the incentive "{match}". If it relates only to transferring an existing holding from
       another provider, check the narrow exception in COBS 4.12A.7R(4) with your compliance team.

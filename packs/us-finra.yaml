@@ -167,6 +167,7 @@ rules:
       - '@family:award-ranking'
       - '@family:ease'
       - '@family:forever-free'
+      - '@family:none-else'
     unless:
       - '@family:award-sourced'
       - '\b(?:source|according\s+to|rated\s+by|ranked\s+by|awarded\s+by)\b'

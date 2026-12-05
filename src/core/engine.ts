@@ -22,6 +22,8 @@ export const EU_COUNTRIES = [
   'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
 ];
 for (const c of EU_COUNTRIES) COUNTRY_PACKS[c] = ['eu-mica'];
+// "EU" on its own, as the CLI or an API caller may pass it, means the EU rules too.
+COUNTRY_PACKS.EU = ['eu-mica'];
 export const ALWAYS_PACKS = ['ai-and-advertising-claims'];
 
 export function packsForCountries(countries: string[], available: string[]): string[] {
@@ -50,11 +52,14 @@ function re(pattern: string, global = false): RegExp {
  */
 const NEGATION = new RegExp(
   String.raw`(?:^|[^\w'’])(?:can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|isn(?:'|’)?t|aren(?:'|’)?t|wasn(?:'|’)?t|no\s+such\s+thing\s+as)` +
-    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
+    String.raw`(?:\s+(?:can|could|will|would|be|ever|always|really|fully|completely|totally|entirely|truly|honestly|100%|an?|any|the|your|you|our|its?|this|that|such|is|are|offer|offers|promise|promises|give|gives|provide|provides|make|makes|say|says|claim|claims|call|calls|guarantee|guarantees|investments?|funds?|products?|portfolios?|money|capital|returns?|income|profits?|crypto|coins?|tokens?|thing|as|been|being|you(?:'|’)ll|we(?:'|’)ll|it(?:'|’)ll|they(?:'|’)ll|(?:[£$€]|[A-Z]{1,3}\$|(?:AED|SAR|SGD|USD|CAD|AUD|HKD|EUR|GBP)\s?)\d[\d,.]*k?|\w+(?:ed|en),?\s+(?:or|nor)))*\s+$`,
   'i',
 );
 // "There is no safer place" and "never been a better time" deny nothing: a comparative after the denial still makes the claim.
-const COMPARATIVE = /^(?:safer|better|more|less|lower|higher|bigger|greater|easier|surer)\b/i;
+const COMPARATIVE = /^(?:safer|securer|steadier|stabler|better|smarter|more|less|lower|higher|bigger|greater|easier|surer)\b/i;
+// "No safer than", "isn't any better than": a comparison denied outright, which a comparative does not save.
+const DENIED_COMPARISON = /(?:^|[^\w'’])(?:no|not|never|hardly|scarcely|n(?:'|’)t(?:\s+any)?|not\s+any)\s+$/i;
+const COMPARED_TO = /^(?:(?:more|less)\s+)?[\w-]+\s+than\b/i;
 /**
  * A promise denied with a short subject in between: "we can't promise this rate will", "no one can
  * guarantee the fund will", "we don't know if prices will". The subject may be any few words, so
@@ -71,7 +76,8 @@ const DENIED_PROMISE = new RegExp(
  * licence does not mean your investment is safe". It never crosses a sentence end, a comma, a
  * colon or a dash, nor a joining word such as "and" or "but", so "no fees, guaranteed 5%" and "no
  * lock-in and guaranteed returns" are still promises. Words that turn a denial into a push ("don't
- * miss", "never worry", "nothing beats", "no one offers better") stop it too. A denial by "no" or
+ * miss", "never worry", "nothing beats", "no one offers better") stop it too, and so do verbs that
+ * protect the claim ("markets cannot touch your guaranteed 6%"). A denial by "no" or
  * "nobody" needs a verb in between ("no strategy can guarantee"), so "no hidden fees on our
  * guaranteed bond" is still read as a promise, unless the words between are a list joined by "or"
  * or "nor": "we offer no sign-up rewards or free credit" denies both.
@@ -79,9 +85,23 @@ const DENIED_PROMISE = new RegExp(
 const DENIAL_WORD = String.raw`can(?:'|’)?t|cannot|can\s+not|could(?:n(?:'|’)?t|\s+not)|nobody|no[\s-]?one|nothing|none|no|neither|nor|not|never|do\s+not|don(?:'|’)?t|does\s+not|doesn(?:'|’)?t|did\s+not|didn(?:'|’)?t|will\s+not|won(?:'|’)?t|is\s+not|isn(?:'|’)?t|are\s+not|aren(?:'|’)?t|wasn(?:'|’)?t|shouldn(?:'|’)?t|wouldn(?:'|’)?t`;
 const WIDE_DENIAL = new RegExp(String.raw`(?:^|[^\w'’])(${DENIAL_WORD})((?:\s+[\w'’%$£€./&-]+){0,6})\s+$`, 'i');
 // The word straight after a denial that makes it a push, not a denial.
-const PUSH_AFTER_DENIAL = /^(?:miss\w*|wait\w*|delay\w*|hesitat\w*|forget|settle|let|worry\w*|stress\w*|sweat|fear|panic|need\w*|have|has|wonder|matter|doubt|longer|more|less|only|just|but|beat\w*|compar\w*|match\w*|else|other|go|fail|lose|afford|help|believe|regret|lie|kidding|joking|to|surprise\w*|question\w*|stop|leave|limit\w*|catch|strings|risk\w*|loss\w*|lock\w*|fees?|charges?|hidden|hassle|fuss|excuses?|problem\w*|exception\w*|brainer)$/i;
+// Idioms that only sound like a denial ("no ifs or buts", "no strings", "no question") are here too.
+const PUSH_AFTER_DENIAL = /^(?:miss\w*|wait\w*|delay\w*|hesitat\w*|forget|settle|let|worry\w*|stress\w*|sweat|fear|panic|need\w*|have|has|wonder\w*|matter|doubt\w*|longer|more|less|only|just|but|buts|ifs|beat\w*|compar\w*|match\w*|else|other|go|fail|lose|afford|help|believe|regret|lie|kidding|joking|to|surprise\w*|question\w*|stop|leave|limit\w*|catch|strings|risk\w*|loss\w*|lock\w*|fees?|charges?|hidden|hassle|fuss|excuses?|problem\w*|exception\w*|brainer)$/i;
 // Words inside the run that end the denial: a new clause, or a comparison that makes the claim.
 const BREAKS_DENIAL = /^(?:and|but|yet|so|plus|because|while|whereas|though|although|then|instead|unlike|better|higher|more|bigger|greater|safer|faster|lower|cheaper|stronger|easier|surer|best|else|other|beats?|than|compares?|matches|rival\w*)$/i;
+/**
+ * Verbs that protect the claim rather than deny it: "markets cannot touch your guaranteed 6%",
+ * "neither inflation nor a crash can dent your returns". What is denied is the harm to the claim,
+ * so the claim itself still stands. Anywhere in the run, one of these ends the denial.
+ */
+const PROTECTS_CLAIM = /^(?:touch\w*|affect\w*|stop\w*|beat\w*|hurt\w*|shake\w*|shook|harm\w*|dent\w*|erode\w*|threaten\w*|ruin\w*|derail\w*|rattle\w*|dampen\w*|undermine\w*|endanger\w*|jeopardi[sz]e\w*|disrupt\w*|wipe\w*|shrink\w*|eat|eats|budge|faze\w*|spoil\w*)$/i;
+/**
+ * A claim word that modifies a thing the reader already has: "your guaranteed 6% return", "our
+ * risk-free bond". A denial in front ("nothing can touch your guaranteed return") is about something
+ * else, so it does not deny the claim.
+ */
+const OWNED_CLAIM_BEFORE = /(?:^|[^\w'’])(?:your|our|their|its|his|her|my)\s+$/i;
+const CLAIM_MODIFIER = /^(?:guaranteed|risk[- ]free|riskless|capital[- ](?:protected|guaranteed|secure)|protected|secure|assured|fixed|locked[- ]in)\s+\S/i;
 // Words that tie the run to something else ("no hidden fees on our guaranteed bond"), so it is not a list of denied things.
 const NOT_A_LIST = /^(?:on|in|with|for|from|at|of|by|to|our|your|their|my|its|his|her|this|these|those)$/i;
 const HAS_VERB = /^(?:is|are|was|were|be|been|can|could|will|would|should|may|might|must|does|do|did|has|have|had|means?|says?|said|claims?|promises?|guarantees?|offers?|gives?|makes?|keeps?|protects?|stays?|remains?|comes?|goes?|gets?|works?|knows?|predicts?|ensures?)$/i;
@@ -92,7 +112,7 @@ function wideDenial(before: string): boolean {
   if (!m) return false;
   const words = (m[2] ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length && PUSH_AFTER_DENIAL.test(words[0]!)) return false;
-  if (words.some((w) => BREAKS_DENIAL.test(w))) return false;
+  if (words.some((w) => BREAKS_DENIAL.test(w) || PROTECTS_CLAIM.test(w))) return false;
   if (words.length && /^(?:no|none|nobody|no[\s-]?one|nothing|neither)$/i.test(m[1]!.trim()) && !words.some((w) => HAS_VERB.test(w))) {
     // A list of denied things shares one "no": "no sign-up bonus or referral rewards", "neither a
     // bonus nor free credit". Without "or" or "nor" the run is a promise: "no hidden fees on our guaranteed bond".
@@ -127,15 +147,17 @@ const INNER_DENIAL =
   /(?:^|[^\w'’])(?:isn(?:'|’)?t|is\s+not|aren(?:'|’)?t|are\s+not|wasn(?:'|’)?t|was\s+not|not|never|won(?:'|’)?t\s+be|will\s+not\s+be)\s+(?:(?:fully|100\s?%|completely|totally|always|entirely|necessarily|an?|the)\s+)?(?:[\w-]+\s+){0,2}?(?:insured|protected|covered|guaranteed|backed|safe|secure|risk[- ]free)\s*$/i;
 
 function negated(lineText: string, start: number, match: string, end = start + match.length): boolean {
-  if (COMPARATIVE.test(match)) return false;
   if (INNER_DENIAL.test(match)) return true;
   if (GUARANTEE_NOUN.test(match.trim()) && DENIED_NOUN.test(lineText.slice(Math.max(0, start - 40), start))) return true;
   const before = lineText.slice(Math.max(0, start - 160), start);
   const sentence = before.replace(/^[\s\S]*[.!?]\s/, '');
+  // A comparative still makes the claim ("never been a better time"), and "nothing can touch your
+  // guaranteed 6%" denies harm to a claim the reader is told they own. Neither is read as a denial,
+  // though a warning about someone else's claim, or a question answered "no", still is.
+  const compared = COMPARATIVE.test(match) && !(COMPARED_TO.test(match) && DENIED_COMPARISON.test(before));
+  const stands = compared || (CLAIM_MODIFIER.test(match) && OWNED_CLAIM_BEFORE.test(before));
   return (
-    NEGATION.test(before.slice(-80)) ||
-    DENIED_PROMISE.test(sentence) ||
-    wideDenial(sentence) ||
+    (!stands && (NEGATION.test(before.slice(-80)) || DENIED_PROMISE.test(sentence) || wideDenial(sentence))) ||
     REPORTED_WARNING.test(sentence) ||
     DENIED_ANSWER.test(lineText.slice(end))
   );

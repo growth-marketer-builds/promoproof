@@ -427,6 +427,7 @@ rules:
       - '@family:award-ranking'
       - '@family:benchmark-boast'
       - '@family:deposit-comparison'
+      - '@family:none-else'
     unless:
       - '\b(?:source|according\s+to|rated\s+by|ranked\s+by|voted\s+by|awarded\s+by|based\s+on)\b'
     fix: >-
@@ -578,6 +579,7 @@ rules:
       - '@family:referral-reward'
       - '@family:invest-bonus'
       - '@family:signup-reward'
+      - '@family:cash-bonus'
     unlessAnywhere:
       - '(?<!\bnot\s(?:yet\s)?)\b(?:cleared|confirmed|approved)\s+(?:by|with)\s+VARA\b'
     skipIfFound: [uae/va-incentive-not-cleared]

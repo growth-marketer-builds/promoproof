@@ -175,6 +175,7 @@ rules:
       - '@family:referral-reward'
       - '@family:invest-bonus'
       - '@family:signup-reward'
+      - '@family:cash-bonus'
     unless:
       - "\\b(?:do|does|will)\\s+not\\s+offer\\b|\\bwe\\s+don(?:'|’)?t\\s+offer\\b"
     fix: Remove "{match}". Crypto firms in Singapore may not offer retail customers rewards to sign up, refer or trade.
@@ -459,6 +460,7 @@ rules:
       - '(?<!\b(?:will|to|could|should|can|may|might|would)\s)\b(?:beat|beaten|beating|beats|crushed|crushing|crushes|smashed|smashing|smashes|trounced|thrashed|outperformed|outperforming|outperforms|outpaced|outstripped)\s+(?:the\s+|its\s+|their\s+|our\s+|every\s+|all\s+(?:of\s+)?(?:its\s+|their\s+)?)?(?:S&P(?:\s*500)?|FTSE(?:\s*(?:100|250|All[- ]Share))?|Nasdaq|Dow(?:\s+Jones)?|ASX(?:\s*200)?|TSX|Hang\s+Seng|STI|TASI|MSCI(?:\s+\w+)?|benchmark|index|market|peers|sector(?:\s+average)?|peer\s+group|average\s+fund|competition|rivals|competitors)\b'
       - '@family:award-ranking'
       - '@family:benchmark-boast'
+      - '@family:none-else'
     unless:
       - '^(?=.*\b(?:19|20)\d{2}\b)(?=.*\b(?:source|according\s+to|by|from)\b)'
     fix: >-

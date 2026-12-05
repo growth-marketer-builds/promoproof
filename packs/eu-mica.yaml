@@ -116,6 +116,7 @@ rules:
       - '@family:deposit-comparison'
       - '@family:outcome-promise'
       - '@family:guaranteed-return'
+      - '@family:none-else'
     unless:
       - 'not\s+(?:be\s+)?guaranteed'
       - 'no\s+guarantee'

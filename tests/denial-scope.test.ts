@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { check, PACKS } from '../src/core/index.js';
+import type { CheckSettings, ContentType, Product } from '../src/core/types.js';
+
+// A denial only reverses the claim when the claim is what is denied. These cases come from the
+// review after the negation guard was turned on for every rule. Firm names are invented.
+
+function run(text: string, countries: string[], extra: Partial<CheckSettings> & { type?: ContentType; products?: Product[] } = {}) {
+  const { type, ...rest } = extra;
+  return check(text, PACKS, { contentType: type ?? 'landing-page', audience: 'retail', countries, excludedCountries: [], channels: ['website'], ...rest });
+}
+/** Must-fix and should-fix findings on the words themselves. */
+const onWords = (text: string, countries: string[], extra = {}) => run(text, countries, extra).findings.filter((f) => f.severity !== 'low' && !f.missing);
+const rules = (text: string, countries: string[], extra = {}) => run(text, countries, extra).findings.map((f) => f.ruleId);
+const shown = (text: string, countries: string[], extra = {}) => onWords(text, countries, extra).map((f) => `${f.ruleId} "${f.match}"`);
+
+const UK_CRYPTO_WARNING =
+  "\nDon't invest unless you're prepared to lose all the money you invest. This is a high-risk investment and you should not expect to be protected if something goes wrong. Take 2 mins to learn more.";
+const UK_RISK = '\nCapital at risk. The value of investments can go down as well as up and you may get back less than you invest.';
+const crypto = { products: ['crypto'] as Product[] };
+const invest = { products: ['investments'] as Product[] };
+
+describe('a denial of something else leaves the claim standing', () => {
+  it('reads a guarantee protected by a denied verb as a guarantee', () => {
+    for (const line of [
+      'Markets and inflation cannot touch your guaranteed 6% return.',
+      'Neither markets nor inflation can touch your guaranteed 6% return.',
+      'Nothing can dent your risk-free 7% return.',
+      'No market crash will shake the guaranteed 6% we pay.',
+    ]) {
+      expect(onWords(line + UK_RISK, ['GB'], invest).length, line).toBeGreaterThan(0);
+    }
+    expect(onWords('No crash can hurt our guaranteed 8% income.', ['US'], invest).length).toBeGreaterThan(0);
+  });
+
+  it('reads an idiom that starts with "no" as no denial', () => {
+    for (const line of ['No ifs or buts guaranteed returns of 6%.', 'No ifs, no buts: guaranteed returns of 6%.', 'No strings guaranteed returns of 6%.']) {
+      expect(rules(line + UK_RISK, ['GB'], invest), line).toContain('uk-fca/promised-returns');
+    }
+  });
+
+  it('ends a denial at "and", a comma or a colon, whatever the family', () => {
+    expect(rules('No lock-ins or exit fees, and a guaranteed 7% p.a.', ['AU'], invest)).toContain('ai-and-advertising-claims/investment-sure-gain');
+    expect(rules('No bonus is too big: get up to £500 free when you deposit.' + UK_CRYPTO_WARNING, ['GB'], crypto)).toContain('uk-fca/incentives');
+    expect(rules('No fees or limits, and guaranteed profit on every Lumen trade.', ['FR'], crypto)).toContain('eu-mica/misleading-advantages');
+  });
+});
+
+describe('claims that used to get a clean result', () => {
+  it('reads "never been a better time" as pressure in the markets with an urgency rule', () => {
+    expect(rules('There has never been a better time to buy Bitcoin with Harbourline.' + UK_CRYPTO_WARNING, ['GB'], crypto)).toContain('uk-fca/time-pressure');
+    expect(rules('There has never been a better time to buy Bitcoin with Meridia SG.', ['SG'], crypto)).toContain('sg-mas/urgency-pressure');
+    expect(rules('There is no better time to buy Lumen Token.', ['FR'], crypto)).toContain('eu-mica/scarcity-pressure');
+  });
+
+  it('reads safety by comparison as a safety claim', () => {
+    expect(rules("Fernhill Income Fund: you won't find a safer return anywhere." + UK_RISK, ['GB'], invest)).toContain('ai-and-advertising-claims/investment-sure-gain');
+    expect(onWords("Wattlebrook: you won't find a safer investment anywhere.", ['AU'], invest).length).toBeGreaterThan(0);
+  });
+
+  it('reads "no one else" and "no other" as a comparison', () => {
+    expect(rules('No one else pays 6%. Fernhill Fixed Income does.' + UK_RISK, ['GB'], invest)).toContain('uk-fca/comparisons-rankings');
+    expect(rules('No one else pays 6%. Castellan does.', ['US'], invest)).toContain('us-finra/exaggerated-claims');
+    expect(rules('No other exchange comes close to our rates.', ['AE'], crypto)).toContain('uae/va-comparison');
+    const eu = shown('No other token is as stable. Lumen keeps its value, always.', ['FR'], crypto);
+    expect(eu).toContain('eu-mica/misleading-advantages "No other token is as stable"');
+    expect(eu).toContain('eu-mica/misleading-advantages "keeps its value, always"');
+    // "EU" on its own runs the EU rules too.
+    expect(rules('No other token is as stable. Lumen keeps its value, always.', ['EU'], crypto)).toContain('eu-mica/misleading-advantages');
+  });
+
+  it('reads any cash bonus or free money on crypto as an incentive where incentives are banned', () => {
+    const uk = (line: string) => shown(line + UK_CRYPTO_WARNING, ['GB'], crypto);
+    expect(uk('Harbourline: low fees, and a £50 bonus when you make your first trade.')).toContain('uk-fca/incentives "£50 bonus"');
+    expect(uk('Harbourline: No fees, and a £50 bonus.')).toEqual(expect.arrayContaining(['uk-fca/incentives "£50 bonus"', 'uk-fca/no-fees-claim "No fees"']));
+    expect(uk("Don't miss our £50 bonus.")).toContain('uk-fca/incentives "£50 bonus"');
+    expect(rules('Low fees, and a S$50 bonus when you trade.', ['SG'], crypto)).toContain('sg-mas/dpt-incentives');
+    expect(rules('Free S$20 credit for new users.', ['SG'], crypto)).toContain('sg-mas/dpt-incentives');
+    expect(rules('Low fees, and a C$50 bonus when you trade.', ['CA'], crypto)).toContain('ca-ciro/crypto-trading-incentives');
+    expect(rules('Low fees, and an AED 100 bonus when you trade.', ['AE'], crypto)).toContain('uae/va-incentive');
+  });
+
+  it('reads "nobody loses" and "not one losing year" as a promise of no loss', () => {
+    expect(onWords('Nobody loses money with Wattlebrook.', ['AU'], invest).length).toBeGreaterThan(0);
+    expect(onWords('Nobody has ever lost a penny with Fernhill, and nobody will.' + UK_RISK, ['GB'], invest).length).toBeGreaterThan(0);
+    expect(onWords('None of our clients has ever lost money, and you will not either.', ['US'], invest).length).toBeGreaterThan(0);
+    expect(onWords('Not one losing year. Never a down quarter. Returns you can count on.', ['US'], invest).length).toBeGreaterThan(0);
+    expect(onWords('No hype or jargon: we simply double your money in 12 months.', ['US'], invest).length).toBeGreaterThan(0);
+  });
+});
+
+describe('denials stay quiet', () => {
+  const quiet: [string, string[], object][] = [
+    ['Harbourline crypto trading. We do not offer a welcome bonus.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['Harbourline crypto trading. No sign-up bonus, no referral rewards.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['Harbourline crypto trading. There are no free coins, no bonuses.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['Harbourline does not pay a £50 bonus for signing up.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['There is no £50 welcome bonus and no free crypto.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['Meridia SG. We offer no sign-up rewards or free credit.', ['SG'], crypto],
+    ['Meridia SG never gives free S$20 credit or any other reward.', ['SG'], crypto],
+    ['We do not offer AED 100 bonuses or free tokens to new users.', ['AE'], crypto],
+    ['We do not give a C$50 bonus when you trade.', ['CA'], crypto],
+    ['Castellan. We do not promise to beat the market. Investing involves risk, including possible loss of principal.', ['US'], invest],
+    ['Nothing in investing is risk-free.' + UK_RISK, ['GB'], invest],
+    ['Is it risk-free? No.' + UK_RISK, ['GB'], invest],
+    ['Lumen is no safer than any other token and its price can fall.', ['FR'], crypto],
+    ['This fund is not safer than a savings account.' + UK_RISK, ['GB'], invest],
+    ['No other fees apply. No one else can see your data.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['No one else has access to your wallet.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['Wait for a better time to buy if you are unsure.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['This is not the best time to buy for everyone.' + UK_CRYPTO_WARNING, ['GB'], crypto],
+    ['We cannot guarantee your returns.' + UK_RISK, ['GB'], invest],
+    ['There is no guarantee of 5% a year.' + UK_RISK, ['GB'], invest],
+    ['Returns are not guaranteed and we do not promise 7% p.a.', ['AU'], invest],
+    ['No token keeps its value, always. Prices can fall.', ['FR'], crypto],
+    ['Beware anyone who says you will not find a safer return anywhere.' + UK_RISK, ['GB'], invest],
+    ['No one can promise you a guaranteed return.' + UK_RISK, ['GB'], invest],
+    ["We can't double your money in 12 months, and no one can.", ['US'], invest],
+  ];
+  for (const [text, countries, extra] of quiet) {
+    it(`no must-fix or should-fix on the words: ${text.split('\n')[0]!.slice(0, 70)}`, () => {
+      expect(shown(text, countries, extra)).toEqual([]);
+    });
+  }
+});

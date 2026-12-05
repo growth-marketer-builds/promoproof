@@ -445,6 +445,7 @@ rules:
         exaggerating the capability or performance of a product (CAP Code rule 3.11).
     patterns:
       - '@family:rival-comparison'
+      - '@family:none-else'
     skipIfFound: [uk-fca/comparisons-rankings, uk-fca-credit/comparison, au-asic/comparison-basis]
     fix: >-
       Remove "{match}", or name what you compared, with whom, on what date and the source, next to the
@@ -481,6 +482,7 @@ rules:
       - '@family:fixed-return'
       - '@family:worry-free'
       - '@family:deposit-equivalence'
+      - '@family:safety-comparison'
     skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/risk-free-language, uk-fca/promised-returns, us-sec/misleading-promises, us-finra/promissory-claims, ca-ciro/misleading-safety, ca-ciro/promise-of-results, hk-sfc/cannot-lose, hk-sfc/va-misleading, sg-mas/no-risk-guarantee, sg-mas/dpt-trivialise-risk, sg-mas/promised-outcome, au-asic/safety-guarantee, saudi-cma/guaranteed, saudi-cma/no-risk-claim, uae/va-safe-guaranteed, eu-mica/misleading-advantages]
     fix: >-
       Remove "{match}". Say plainly that the value can fall and people may get back less than they put
