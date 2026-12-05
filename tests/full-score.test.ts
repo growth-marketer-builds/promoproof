@@ -35,3 +35,31 @@ describe('a missing disclosure from the AI read needs the copy to trigger it', (
     expect(already || out.length === 1).toBe(true);
   });
 });
+
+describe('everyday credit and safety claims, from the fresh blind set', () => {
+  const ids = (text: string, cc: string[], products: Product[], type: ContentType = 'landing-page') => check(text, PACKS, settings(cc, products, type)).findings.map((f) => f.ruleId);
+  it('reads Islamic finance copy: a flat profit rate, "no risk to you" and approval for everyone', () => {
+    const found = ids('Saffron Gate Islamic Personal Finance: profit rate from 2.9% flat. Shariah-approved, so there is no risk to you. Pre-approved for everyone, apply today!', ['AE'], ['credit']);
+    expect(found).toEqual(expect.arrayContaining(['ai-and-advertising-claims/credit-cost-missing', 'ai-and-advertising-claims/sure-gain', 'ai-and-advertising-claims/approval-promise']));
+  });
+  it('accepts an effective profit rate as the yearly cost', () => {
+    expect(ids('Saffron Gate finance: profit rate from 2.9% flat, effective profit rate 5.4% a year.', ['AE'], ['credit'])).not.toContain('ai-and-advertising-claims/credit-cost-missing');
+  });
+  it('leaves "with no risk to you" on a free trial alone', () => {
+    expect(ids('Try Saffron Gate Pay free for 30 days with no risk to you.', ['GB'], ['payments'])).not.toContain('ai-and-advertising-claims/sure-gain');
+  });
+  it('reads a rate promised every year, and capital kept safe', () => {
+    expect(ids('Lockridge Savings pays 6% every single year, guaranteed.', ['GB'], ['savings']).length).toBeGreaterThan(0);
+    expect(ids('Our bond keeps all of your capital safe.', ['GB'], ['investments']).length).toBeGreaterThan(0);
+  });
+});
+
+describe('the VARA risk disclaimer in any fair wording', () => {
+  const vara = (text: string) => check(text, PACKS, settings(['AE'], ['crypto'], 'landing-page')).findings.some((f) => f.ruleId === 'uae/va-risk-disclaimer');
+  it('accepts the three parts in plain words', () => {
+    expect(vara('Marrow Digital FZE is licensed by VARA. Virtual assets are highly volatile, you may lose all the money you put in, and you have no financial protection.')).toBe(false);
+  });
+  it('still asks for it when the copy leaves out that there is no financial protection', () => {
+    expect(vara('Marrow Digital FZE is licensed by VARA. Virtual assets are high risk and volatile, and you may lose all of the money you put in.')).toBe(true);
+  });
+});

@@ -305,7 +305,8 @@ rules:
       - '\b(?:crypto(?:currenc(?:y|ies)|assets?)?|virtual\s+assets?|bitcoin|BTC|ethereum|ETH|solana|SOL|altcoins?|(?<!(?:security|access|account|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?(?!\s+of\s+(?:appreciation|thanks|gratitude))|stablecoins?|memecoins?|DeFi|staking)\b'
       - '@product:crypto'
     requires:
-      - '^(?=[\s\S]*in\s+full\s+or\s+in\s+part)(?=[\s\S]*\bextreme(?:ly)?\s+volatil)(?=[\s\S]*\blose\s+all)'
+      # Any fair wording of the three parts: losing value in full or all the money, volatility, and no financial protection.
+      - '^(?=[\s\S]*(?:in\s+full\s+or\s+in\s+part|\blose\s+(?:all|everything|the\s+(?:whole|entire|full))))(?=[\s\S]*\bvolatil)(?=[\s\S]*(?:\bno\s+(?:form\s+of\s+)?(?:financial\s+)?protection\b|\bnot\s+(?:financially\s+)?protected\b|\bdo(?:es)?\s+not\s+(?:benefit\s+from|have)\s+any\s+(?:form\s+of\s+)?(?:financial\s+)?protection|\bno\s+(?:government\s+)?(?:guarantee|compensation|insurance)\b|\bnot\s+(?:covered|insured|guaranteed)\s+by\b))'
       # VARA's own example: "Crypto is highly volatile and may drop in value significantly. You may
       # lose the amounts you invest and your investments do not benefit from any form of financial protection."
       - '^(?=[\s\S]*\bvolatil)(?=[\s\S]*\b(?:lose|loss)\b)(?=[\s\S]*\b(?:no|not|without)\b[^.\n]{0,80}\bfinancial\s+protection)'

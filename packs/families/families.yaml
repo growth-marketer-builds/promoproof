@@ -287,6 +287,8 @@ families:
       - '\b(?:you(?:''|’)ll|you\s+will|you)\s+never\s+(?:ever\s+)?lose\s+(?:money|a\s+(?:cent|penny|dime|dollar)|your\s+(?:money|capital|savings|stake|shirt|deposit))\b'
       # No way, zero chance: "there's no way you lose", "no chance you will lose money".
       - '\b(?:zero|no|nil|not\s+a|absolutely\s+no|literally\s+no)\s+(?:chance|risk|possibility|way|hope|danger)\s+(?:(?:of|that|to)\s+)?(?:(?:you|we|investors?|anyone)(?:(?:''|’)ll|\s+will|\s+can|\s+could|\s+would|\s+ever)?\s+)?(?:ever\s+)?(?:los(?:e|ing)|end\s+up\s+(?:down|out\s+of\s+pocket|losing)|go(?:ing)?\s+(?:broke|bust)|get(?:ting)?\s+burned)\b'
+      # No risk to you: "so there is no risk to you". Not "at no risk to you" or "with no risk to you" on a free trial.
+      - '(?<!\bat\s)(?<!\bwith\s)\b(?:no|zero|nil)\s+risk\s+(?:at\s+all\s+)?(?:to|for)\s+(?:you|your\s+(?:money|capital|savings|deposit|investment)|investors?|savers?|borrowers?|customers?)\b'
       - '\bnothing\s+to\s+lose\b|\b(?:impossible|no\s+way)\s+to\s+(?:lose|go\s+wrong)\b|\bloss[- ]proof\b|\bcan(?:''|’)?t\s+go\s+down\b'
       # Nobody ever loses: "nobody loses money with us", "none of our clients has ever lost a penny",
       # "not one losing year". Said of everyone, it tells the reader they will not lose either.
@@ -368,6 +370,8 @@ families:
       - '\bno\s+(?:income\s+(?:proof|documents?|docs|checks?|statements?|verification)|payslips?|pay\s+slips?|proof\s+of\s+(?:income|employment)|bank\s+statements?|salary\s+(?:proof|slips?|certificates?)|employment\s+checks?|affordability\s+checks?)\b|\bno\s+questions\s+asked\b|\bno[- ]doc(?:s|ument(?:ation)?)?\s+(?:loans?|lending|credit|approval)\b'
       - '\b(?:never|no\s+one\s+is|nobody\s+is|no\s+one\s+gets|nobody\s+gets)\s+(?:ever\s+)?(?:turned\s+(?:down|away)|refused|declined|rejected)\b|\bwe\s+(?:never|don(?:''|’)?t|won(?:''|’)?t)\s+(?:say\s+no|turn\s+(?:anyone|you)\s+(?:down|away)|decline\s+(?:anyone|applications?))\b|\bwe\s+say\s+yes\s+(?:to\s+every(?:one|body)|when\s+others\s+say\s+no)\b'
       - '\b(?:you(?:''|’)?re|you\s+are|everyone\s+is)\s+(?:already\s+)?pre-?approved\b'
+      # Approved for everyone: "Pre-approved for everyone", "accepted for all applicants".
+      - '\b(?:pre-?approved|approved|accepted)\s+for\s+(?:every(?:one|body)|any(?:one|body)|all\s+(?:applicants|customers|borrowers))\b|\bpre-?approved\s+for\s+all\b'
       # Nobody looks: "nobody checks your credit report", "we never pull your credit file".
       - '\b(?:nobody|no\s+one|we\s+(?:never|don(?:''|’)?t|won(?:''|’)?t|do\s+not|will\s+not))\s+(?:ever\s+|even\s+)?(?:checks?|look(?:s)?\s+at|pulls?|runs?|reviews?|asks?\s+(?:about|for|to\s+see)|cares?\s+about|bothers?\s+with|digs?\s+into)\s+(?:your\s+|a\s+|any\s+)?(?:credit|income|salary|payslips?|bank\s+statements?)(?:\s+(?:reports?|scores?|history|files?|records?|ratings?|checks?|proof))?\b(?!(?:\s+(?:reports?|scores?|history|files?|records?|ratings?|checks?|proof))?\s+(?:until|unless|before|without|when\s+you\s+(?:check|see)|to\s+(?:show|give)))'
     unless:
@@ -391,6 +395,8 @@ families:
       - '\b(?:approved|approval|qualify|eligible|pre-?approved)\s+for\s+(?:up\s+to\s+|a\s+(?:loan|limit)\s+of\s+)?<<money>>'
       - '\b\d+(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)\s*(?:flat\s+)?(?:interest\s+)?(?:rate\s+)?(?:a|per|each|every|/)\s*(?:month|mth|mo|week|day)\b'
       - '\bflat\s+(?:interest\s+)?rates?\b'
+      # "2.9% flat", and the profit rate of Islamic finance: "profit rate from 2.9%".
+      - '\b\d+(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)\s+flat\b|\bprofit\s+rates?\b[^.!?\n]{0,15}?\d'
       - '\b(?:0|zero|nil)\s?(?:%|per\s?cent\b|percent\b)\s*(?:p\.?a\.?\s+)?(?:interest|APR|finance|on\s+(?:purchases|balance\s+transfers?))\b|\binterest[- ]free\s+(?:credit|finance|loans?|for)\b|\bzero[- ]interest\b'
       # A 0% period with nothing after it: "0% for the first month", "0% intro offer".
       - '\b(?:0|zero|nil)\s?(?:%|per\s?cent\b|percent\b)\s+(?:for|over|during)\s+(?:the\s+)?(?:first\s+)?(?:<<num>>\s+)?(?:days?|weeks?|months?|years?)\b|\b(?:0|zero)\s?(?:%|per\s?cent\b|percent\b)\s+(?:intro(?:ductory)?|promo(?:tional)?|teaser|welcome)\b'
@@ -458,6 +464,8 @@ families:
       - '\bguarantee[ds]?\s+(?:(?:a|an|you|of|at\s+least|minimum|min\.?|fixed|steady|regular|monthly|weekly|daily|annual|yearly|solid|tidy)\s+)*<<pct>>'
       - '<<pct>>\s*(?:\w+\s+){0,4}?(?:a|per|every|each)\s+(?:day|week|month|year|annum)\b[^.!?\n]{0,20}?\bguaranteed\b|<<pct>>\s*,?\s*guaranteed\b'
       - '\b(?:returns?|returned|returning|pays?|paid|paying|yields?|yielded|earns?|earned|delivers?|delivered)\s+(?:a\s+|an\s+|you\s+)?guaranteed\b'
+      # "18% APY, guaranteed", "12% returns, guaranteed": the guarantee said after the rate.
+      - '<<pct>>\s*(?:APY|APR|AER|p\.?a\.?|returns?|yield|interest|a\s+year|yearly)\s*,?\s*(?:fully\s+|100\s?%\s+)?guaranteed\b'
     # No unless list: the negation guard reads "we cannot guarantee 5%" and "no guarantee of 8%" in
     # the match's own clause, so a denial of something else ("no lock-ins, and a guaranteed 7%") stays apart.
 
@@ -484,6 +492,9 @@ families:
       - '\bstands?\s+behind\s+(?:your|the|all|every)\s+(?:returns?|yields?|income|profits?|gains?|payouts?)\b|\b(?:returns?|yields?|income|payouts?|profits?)\s+(?:are|is|will\s+be)\s+(?:fully\s+)?(?:secured|backed|guaranteed)\s+(?:against|by|with)\s+(?:our|its|the\s+firm(?:''|’)s|their)\s+(?:own\s+)?(?:reserves|capital|balance\s+sheet|funds|assets|money)\b|\b(?:return|yield|income|payout)s?\s+(?:is|are)\s+underwritten\s+by\b'
       # "The firm promises that your investment will grow by 6% each year."
       - '\bpromis(?:e|es|ed)\s+(?:that\s+)?(?:your|the|all|every)\s+(?:investments?|money|savings|returns?|portfolios?|capital|funds?)\s+will\s+(?:grow|earn|return|make|rise|pay|double)\b'
+      # "Earn 12% returns every single year, rain or shine": a rate said to arrive every year whatever happens.
+      - '<<pct>>\s*(?:returns?|yields?|interest|profits?|gains?|growth)?\s*(?:every|each)\s+(?:single\s+)?(?:year|month|week|day)\b[^.!?\n]{0,15}?(?:rain\s+or\s+shine|no\s+matter\s+what|whatever\s+(?:happens|the\s+market\s+does)|without\s+fail)?'
+      - '<<pct>>[^.!?\n]{0,40}?\b(?:rain\s+or\s+shine|no\s+matter\s+what(?:\s+the\s+market\s+does)?|whatever\s+the\s+market\s+does|in\s+any\s+market|up\s+or\s+down\s+market)\b'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
@@ -505,6 +516,8 @@ families:
       - '\b(?:full|100\s?%|guaranteed|total|complete)\s+(?:principal|capital)\s+(?:protection|guarantee|security)\b'
       - '\b(?:get|have|take)\s+(?:all\s+(?:of\s+)?)?your\s+(?:money|capital|principal|investment|stake)\s+back\s+(?:no\s+matter\s+what|guaranteed|whatever\s+happens|in\s+full,?\s+guaranteed)\b'
       - '\b(?:principal|capital|money|investment|stake)\s+(?:is|are)\s+never\s+(?:at\s+risk|in\s+danger)\b'
+      # "Plan B even keeps your capital safe", "we keep your money 100% safe".
+      - '\bkeeps?\s+(?:all\s+(?:of\s+)?)?(?:your|the)\s+(?:capital|principal|money|savings|investments?|stake|nest\s+egg)\s+(?:fully\s+|100\s?%\s+|completely\s+|totally\s+)?(?:safe|protected|secure|intact)\b'
     unless:
       - '\bup\s+to\s+(?:[£$€]|[A-Z]{2,3}\$?\s?)?\s?\d'
 
@@ -573,8 +586,10 @@ families:
       - '\b(?:all|100\s?%)\s+(?:of\s+)?(?:your\s+)?(?:money|savings|deposits?|balance|cash)\s+(?:is|are|will\s+be|stays?|remains?)\s+(?:fully\s+|always\s+|completely\s+|100\s?%\s+)?(?:guaranteed|protected|insured|covered)\b'
       - '\b(?:guaranteed|protected|insured|covered|backed|underwritten)\s+(?:in\s+full\s+|fully\s+|100\s?%\s+)?by\s+(?:the\s+)?(?:\w+\s+){0,2}?(?:government|state|treasury|crown)\b'
       - '\b(?:government|state)[- ](?:guaranteed|backed|insured|protected)\s+(?:savings|deposits?|accounts?|balances?|money)\b'
+      # "Insured by SDIC, no limit", "FDIC protection with no cap": a scheme said to have no limit.
+      - '\b(?:FDIC|NCUA|CDIC|FSCS|SDIC|PIDM|Deposit\s+Protection\s+Scheme|Deposit\s+Insurance\s+Scheme|Financial\s+Claims\s+Scheme|deposit\s+(?:insurance|protection|guarantee))\b[^.!?\n]{0,30}?\b(?:no|without\s+(?:a|any)?)\s*(?:limit|cap|maximum|ceiling)\b|\b(?:unlimited|uncapped)\s+(?:FDIC|NCUA|CDIC|FSCS|SDIC|deposit)\s+(?:insurance|protection|cover(?:age)?)\b'
     unless:
-      - '\bup\s+to\s+(?:[£$€]|[A-Z]{2,3}\$?\s?)?\s?\d|\bper\s+(?:person|depositor|customer|account\s+holder|eligible\s+depositor)\b|\blimit\b'
+      - '\bup\s+to\s+(?:[£$€]|[A-Z]{2,3}\$?\s?)?\s?\d|\bper\s+(?:person|depositor|customer|account\s+holder|eligible\s+depositor)\b|(?<!\bno\s)(?<!\bwithout\s)(?<!\bwithout\sa\s)(?<!\bwithout\sany\s)\blimit\b'
 
   # A promise to make good an investment or trading loss: "we refund your first loss", "we'll cover
   # your losses", "losses are on us". It tells people they cannot lose, whatever the words.

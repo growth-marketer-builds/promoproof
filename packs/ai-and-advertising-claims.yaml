@@ -251,7 +251,7 @@ rules:
     when:
       - '@family:credit-cost-cue'
     requires:
-      - '\bAPR\b|\bannual\s+percentage\s+rates?\b|\beffective\s+(?:annual\s+)?(?:interest\s+)?rates?\b|\bEIR\b|\bcomparison\s+rates?\b|\btotal\s+(?:amount\s+)?(?:payable|repayable|to\s+(?:re)?pay|cost\s+of\s+(?:the\s+)?credit)\b|\brepresentative\s+example\b'
+      - '\bAPR\b|\bannual\s+percentage\s+rates?\b|\beffective\s+(?:annual\s+)?(?:interest\s+|profit\s+)?rates?\b|\bEIR\b|\bcomparison\s+rates?\b|\btotal\s+(?:amount\s+)?(?:payable|repayable|to\s+(?:re)?pay|cost\s+of\s+(?:the\s+)?credit)\b|\brepresentative\s+example\b'
     skipIfFound: [uk-fca-credit/bnpl-risks, uk-fca-credit/representative-example, uk-fca-credit/apr-trigger, uk-fca-credit/promo-rate-end, us-credit/trigger-terms, us-credit/apr-term, au-asic/comparison-rate, au-asic/discount-period]
     insert: 'Representative example: [amount] over [term] at [rate]% APR. Total amount payable [total]. [For a 0% offer: 0% for [X] months, then [Y]% APR.]'
     fix: >-
