@@ -490,6 +490,35 @@ rules:
       Remove "{match}". Say plainly that the value can fall and people may get back less than they put
       in. If part of the money really is protected, say by whom, up to what limit and on what terms.
 
+  - id: ai-and-advertising-claims/money-shape-promise
+    title: A money promise in a shape no provider can keep
+    plain: 'Don''t promise a sum back, a daily rate, a future price or a new life.'
+    check: promissory-language
+    severity: high
+    skipNegated: true
+    explanation: >-
+      "Hand us £10,000 and we will hand you back £20,000", "1% a day", "the price will be ten times
+      higher by next year", "you are certain to come out on top" and "stake and collect a paycheck every
+      Friday" promise an outcome no provider can stand behind, whatever the product is called. FairPromo
+      reads these shapes the same way in every market. It has no local rule for this in every market, so
+      it cites the US FTC Act and the UK CAP Code as examples of the general rule against misleading ads.
+      Check the rule where the ad will run.
+    source:
+      citation: FTC Act section 5, 15 U.S.C. 45(a)(1) (US) and CAP Code rules 3.1 and 3.11 (UK), cited as examples of the general rule against misleading ads, not as the law in every market
+      url: https://www.asa.org.uk/advice-online/exaggeration.html
+      checked: '2026-12-02'
+      basis: >-
+        Statute: unfair or deceptive acts or practices in or affecting commerce are hereby declared
+        unlawful (FTC Act section 5). Marketing communications must not materially mislead or be
+        likely to do so (CAP Code rule 3.1). Marketing communications must not mislead consumers by
+        exaggerating the capability or performance of a product (CAP Code rule 3.11).
+    patterns:
+      - '@family:money-shapes'
+    skipIfFound: [uk-fca/guaranteed-protected-secure, uk-fca/risk-free-language, uk-fca/promised-returns, us-sec/misleading-promises, us-finra/promissory-claims, ca-ciro/misleading-safety, ca-ciro/promise-of-results, hk-sfc/cannot-lose, hk-sfc/va-misleading, sg-mas/no-risk-guarantee, sg-mas/dpt-trivialise-risk, sg-mas/promised-outcome, au-asic/safety-guarantee, saudi-cma/guaranteed, saudi-cma/no-risk-claim, uae/va-safe-guaranteed, eu-mica/misleading-advantages, ai-and-advertising-claims/sure-gain, ai-and-advertising-claims/investment-sure-gain]
+    fix: >-
+      Remove "{match}". Say what people can expect in measured words, that the value can fall and that
+      they may get back less than they put in.
+
   - id: ai-and-advertising-claims/past-returns-as-promise
     title: Past returns presented as what people will get
     plain: 'Don''t present past returns as what people will get.'

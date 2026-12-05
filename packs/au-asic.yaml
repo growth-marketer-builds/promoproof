@@ -73,7 +73,7 @@ rules:
     patterns:
       - '\brisk[- ]free\b'
       - '\b(?:no|zero|nil)\s+risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - '\b(?:100%|completely|totally|perfectly)\s+(?:safe|secure)\b'
       - '\bfully\s+(?:insured|protected|guaranteed)\b'
       - '\bguaranteed?\s+(?:[\w%.$-]+\s+){0,3}(?:returns?|income|profits?|gains?|growth|yields?|capital|approvals?|acceptance)\b'

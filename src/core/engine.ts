@@ -328,7 +328,7 @@ export function ruleApplies(rule: Rule, settings: CheckSettings, products: Produ
 const PRODUCT_WORDS: Record<Product, string> = {
   crypto: String.raw`\b(crypto\w*|bitcoin|btc|eth(ereum)?|solana|tokens?|tokeni[sz]\w*|stablecoins?|usdt|usdc|defi|nfts?|web3|blockchain|altcoins?|memecoins?|coins?|(virtual|digital)\s+assets?|staking|airdrops?|hodl|on-?chain|monero|xmr|zcash|privacy\s+coins?|VARA|MiCA|CASPs?|(?<!(?:apple|google|samsung|mobile|phone|digital|leather|payment|pay|your|the)\s)(?<!e-)wallets?(?!\s+(?:app\s+)?(?:pay|top[- ]?ups?|friendly|will))|redeem\w*\s+(?:\w+\s+){0,3}at\s+par\s+(?:value\s+)?(?:at\s+any\s+time|on\s+(?:request|demand)))\b`,
   // A promise that money will grow, double or be worth more is an investment claim, whatever the copy calls the pot.
-  investments: String.raw`\b(invest\w*|funds?\b(?!\s+(in|into|to|could|will|can|arrive|reach|available|sent|paid|released?|as\s+soon|at\s+(closing|completion)|same|the\s+same|today|tomorrow|next|the|your|a|an|it|this|that|my|our)\b)|portfolios?|shares|(?<!in\s)stocks?|equit(y|ies)|bonds?|isas?|sipps?|pensions?|etfs?|returns?|dividends?|wealth|trading|trade|brokerage|securities|pots?|will\s+(double|triple|\d+x|grow|go\s+up|beat\s+the\s+market|outperform)|(grow|worth)\b[^.\n]{0,25}\d+(\.\d+)?\s?%)`,
+  investments: String.raw`\b(invest\w*|funds?\b(?!\s+(in|into|to|could|will|can|arrive|reach|available|sent|paid|released?|as\s+soon|at\s+(closing|completion)|same|the\s+same|today|tomorrow|next|the|your|a|an|it|this|that|my|our)\b)|portfolios?|shares|(?<!in\s)stocks?|equit(y|ies)|bonds?|isas?|sipps?|pensions?|etfs?|(?<!tax\s)returns?|dividends?|wealth|trading|trade|brokerage|securities|pots?|will\s+(double|triple|\d+x|grow|go\s+up|beat\s+the\s+market|outperform)|(grow|worth)\b[^.\n]{0,25}\d+(\.\d+)?\s?%)`,
   savings: String.raw`\b(savings?|savers?|aer|easy[\s-]access|fixed[\s-]rate\s+(saver|bond|account)s?|(notice|deposit|current)\s+accounts?|interest\s+rates?|deposits?)\b`,
   // A loan's "one lower monthly payment" or "consolidate your cards" is about the loan, not a payments product.
   payments: String.raw`\b((?<!\b(?:monthly|lower|minimum|down|loan|card|mortgage|repayment|instal?ment)\s+)payments?(?!\s+of\b)|pay\s+(anyone|friends|in\s+store|online)|send(ing)?\s+money|money\s+transfers?|transfers?|e-?money|debit\s+cards?|prepaid|remittances?|fx|exchange\s+rates?|(?<!\b(?:consolidate|consolidating|clear|pay\s+off|paying\s+off)\s+(?:(?:all\s+)?(?:your|of\s+your|those|the)\s+)?(?:credit\s+|store\s+)?)cards?)\b`,
@@ -405,13 +405,54 @@ export function effectiveProducts(text: string, settings: CheckSettings): Produc
  * the seventh review on 5 December 2026.
  */
 const MONEY_WORDS = new RegExp(
-  String.raw`[£$€¥]|\d\s?%|\b\d+(?:\.\d+)?\s?x\b|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\b|\b(?:money|cash|value|valuable|prices?|priced|worth|returns?|returned|profits?|profitable|gains?|loss(?:es)?|lose|losing|lost|earn\w*|income|wealth\w*|rich|riches|millionaire|fortune|invest\w*|sav(?:e|es|er|ers|ing|ings)|deposits?|interest|yields?|pay(?:s|out|outs|ing|ment)?|paid|dividends?|capital|principal|assets?|markets?|trad(?:e|es|er|ers|ing)|banks?|banking|financ\w*|pensions?|retire\w*|salary|wages?|currency|currencies|dollars?|pounds?|euros?|bucks|grand|bonus(?:es)?|rewards?|figures?|units?|NAV|pot|nest\s+egg|portfolio|fund|funds|shares|stocks?|bonds?|coins?|tokens?|crypto\w*|bitcoin|stak(?:e|ed|ing)|win\s+rate|rates?|APY|APR|AER|double|triple|multiply|grow|growth|upside|downside)\b`,
+  String.raw`[£$€¥]|\d\s?%|\b\d+(?:\.\d+)?\s?x\b|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\b|\b(?:money|cash|value|valuable|prices?|priced|worth|(?<!tax\s)returns?|returned|profits?|profitable|gains?|loss(?:es)?|lose|losing|lost|earn\w*|income|wealth\w*|rich|riches|millionaire|fortune|invest\w*|sav(?:e|es|er|ers|ing|ings)|deposits?|interest|yields?|pay(?:s|out|outs|ing|ment)?|paid|dividends?|capital|principal|assets?|markets?|trad(?:e|es|er|ers|ing)|banks?|banking|financ\w*|pensions?|retire\w*|salary|wages?|currency|currencies|dollars?|pounds?|euros?|bucks|grand|bonus(?:es)?|rewards?|figures?|units?|NAV|pot|nest\s+egg|portfolio|fund|funds|shares|stocks?|bonds?|coins?|tokens?|crypto\w*|bitcoin|stak(?:e|ed|ing)|win\s+rate|rates?|APY|APR|AER|double|triple|multiply|grow|growth|upside|downside|outperform\w*|underperform\w*|inflation|mortgages?|loans?|debts?|rent|bills?|paychecks?|payslips?|financially|loses|fees?|charges?|costs?)\b`,
   'i',
 );
 const MONEYLESS_CHECKS = new Set(['promissory-language', 'performance-claims', 'forward-looking']);
-/** Everyday things a safety or certainty word can be about: a door, a lift, a parcel, a visitor. */
-const PLAIN_SUBJECT =
-  /\b(?:(?:fire\s+)?doors?|lifts?|elevators?|escalators?|stair(?:s|cases?)|buildings?|offices?|floors?|roofs?|(?:roof\s+)?gardens?|rooms?|walls?|windows?|locks?|parcels?|deliver(?:y|ies)|orders?|food|meals?|coffee|weather|cars?|vehicles?|tyres?|tires?|batter(?:y|ies)|phones?|laptops?|wi-?fi|broadband|visitors?|guests?|staff|children|kids|pets?|dogs?|cats?|plants?|parks?|events?|tickets?|flights?|trains?|trams?|buses|roads?|streets?|traffic|hotels?|holidays?|courses?|lessons?|classes|books?|bakery|bakeries|shops?|stores?|caf[eé]s?|restaurants?|gyms?|librar(?:y|ies)|museums?|schools?|clinics?|minutes|hours|(?:\d{1,2}(?::\d\d)?\s?(?:am|pm)))\b/i;
+/**
+ * Words for the things money copy is about: a firm, its people, its accounts and tools, its approvals. A line whose
+ * subject is none of these and that has no money word ("our gardener guarantees the roses", "the fire door is
+ * guaranteed to hold") is about something else. This reads the subject the other way round from a list of everyday
+ * things, so a new everyday noun needs no new rule. Changed after the eighth review on 5 December 2026.
+ */
+const FINANCE_SUBJECT = new RegExp(
+  String.raw`\b(?:approv\w*|licen[sc]\w*|regulat\w*|authori[sz]\w*|accounts?|managers?|management|advis[eo]rs?|advice|` +
+    String.raw`entr(?:y|ies)|super(?:annuation)?|platforms?|apps?|wallets?|exchanges?|brokers?|brokerage|cards?|credit|` +
+    String.raw`plans?|polic(?:y|ies)|insur\w*|cover|strateg(?:y|ies)|picks?|signals?|bots?|algo\w*|models?|systems?|` +
+    String.raw`tips?|schemes?|offers?|deals?|products?|services?|team|firm|company|business|clients?|customers?|members?|` +
+    String.raw`record|performance|results?|history|numbers|figures|research|analysts?|calls?|forecasts?|outlook)\b`,
+  'i',
+);
+const SUBJECT = new RegExp(
+  String.raw`^\s*(?:our|the|your|this|these|that|those|my|their|his|her|its)\s+((?:[\p{L}\d'’-]+\s+){0,2}?[\p{L}\d'’-]+)\s+` +
+    String.raw`(?:is|are|was|were|will|won['’]t|can|can['’]t|cannot|never|always|only|guarantees?|guaranteed|promises?|` +
+    String.raw`goes|go|stays?|keeps?|holds?|has|have|gets?|runs?|opens?|arrives?)\b`,
+  'iu',
+);
+/** True when the copy opens on an everyday subject: "Our gardener guarantees...", "The lift only goes up". */
+function plainSubject(text: string): boolean {
+  const m = SUBJECT.exec(text.trim());
+  return !!m && !FINANCE_SUBJECT.test(m[1]!);
+}
+
+/** A sum of money, a percentage or a multiple, as the rules see a figure. */
+const UNREAD_FIGURE = new RegExp(
+  String.raw`(?:[£$€¥]|\b(?:AED|SAR|USD|SGD|HKD|CAD|AUD|EUR|GBP)\s?)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|m|bn|million)?\b|` +
+    String.raw`\b\d+(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)|\b\d+(?:\.\d+)?\s?x\b|\b\d[\d,]*\s+(?:dollars|pounds|euros)\b`,
+  'i',
+);
+/** A line said to the reader as an offer: "you get", "we will hand you", "pick up", "start with". */
+const OFFER_TO_READER = /\b(?:you|your|we(?:['’]ll|\s+will)|will|start\s+with|put\s+in|hand\s+us|send\s+us|give\s+us)\b/i;
+/** Words that say money comes back or grows, read on the same line as a figure. */
+const GAIN_NEAR =
+  /\b(?:earn\w*|make|makes|making|made|get|gets|back|return\w*|profit\w*|gain\w*|grow\w*|income|payouts?|pays?|paid|yield\w*|richer|double|triple|times|higher|worth|into|collect|pick\s+up|receive|pocket|win\w*|reward\w*|bonus\w*)\b/i;
+
+/** A piece of teaching, said as what it does: "our new video explains", "this podcast walks you through". */
+const TEACHING =
+  /\b(?:videos?|podcasts?|episodes?|blogs?|blog\s+posts?|articles?|explainers?|guides?|webinars?|newsletters?|courses?|lessons?|series|reels?|threads?)\s+(?:that\s+)?(?:explains?|covers?|walks?\s+(?:you\s+)?through|looks?\s+at|shows?|asks?|unpacks?|breaks?\s+down|teaches|is\s+about)\b/i;
+/** Words that push the reader to buy or sign up, which a piece of teaching does not. */
+const SELL_PUSH =
+  /\b(?:buy|sign\s+up|open\s+(?:an?\s+)?account|invest\s+(?:now|today|with)|start\s+(?:investing|trading)\s+(?:now|today|with)|deposit|download\s+the\s+app|get\s+started)\b/i;
 
 /** Investing named only as the subject of a course: "our investing course", "a webinar on crypto". */
 const COURSE =
@@ -612,7 +653,7 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
     !list || gates?.some((g) => gateOpen.has(g)) || anyMatch(list, text);
 
   // Copy about an everyday thing that names no product and says nothing about money promises nothing about money.
-  const moneyless = !settings.products?.length && !detectProducts(text).length && !MONEY_WORDS.test(text) && PLAIN_SUBJECT.test(text);
+  const moneyless = !settings.products?.length && !detectProducts(text).length && !MONEY_WORDS.test(text) && plainSubject(text);
 
   for (const pack of packs) {
     for (const rule of pack.rules) {
@@ -718,7 +759,9 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
     // One that cites the market's own rule (localSources) is that market's finding, so it stays.
     if (!ALWAYS_PACKS.includes(f.pack) || f.check === 'ai-claims' || f.line < 0) continue;
     if (localSource(ruleById.get(f.ruleId), settings.countries, products)) continue;
-    if (findings.some((g) => !ALWAYS_PACKS.includes(g.pack) && !skipped.has(g) && !g.missing && g.line === f.line && g.start < f.end && f.start < g.end)) skipped.add(f);
+    // A lower market flag on the same words never hides a must-fix: "11% a year" asked to be balanced is not
+    // the promise "nothing can change that".
+    if (findings.some((g) => !ALWAYS_PACKS.includes(g.pack) && !skipped.has(g) && !g.missing && g.line === f.line && g.start < f.end && f.start < g.end && sevRank(g.severity) <= sevRank(f.severity))) skipped.add(f);
   }
   for (let i = findings.length - 1; i >= 0; i--) if (skipped.has(findings[i]!)) findings.splice(i, 1);
   for (const f of findings) {
@@ -742,7 +785,10 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
   const named = !!settings.products?.length || detectProducts(text).length > 0;
   // "Lessons in our investing course" names investing, but sells a course: the product words sit only inside the course.
   const course = named && !settings.products?.length && detectProducts(text.replace(COURSE, ' ')).length === 0;
-  const softer = !named ? 'the copy does not say what it promotes' : course ? 'the copy promotes a course about investing, not an investment' : !PROMO_CUE.test(text) ? 'the copy does not push the reader to buy or act' : OWN_RISK.test(text) ? 'the copy already warns in its own words' : '';
+  // "Our new video explains how to think about risk": a video, podcast, blog post or explainer about investing
+  // teaches; it does not sell an investment, unless the copy also pushes the reader to buy or sign up.
+  const teaching = named && !settings.products?.length && TEACHING.test(text) && !SELL_PUSH.test(text);
+  const softer = !named ? 'the copy does not say what it promotes' : course ? 'the copy promotes a course about investing, not an investment' : teaching ? 'the copy promotes a video, podcast or article about investing, not an investment' : !PROMO_CUE.test(text) ? 'the copy does not push the reader to buy or act' : OWN_RISK.test(text) ? 'the copy already warns in its own words' : '';
   if (softer) {
     for (const f of findings) {
       if (!f.missing || f.severity !== 'high' || f.line < -1) continue;
@@ -758,6 +804,43 @@ export function check(original: string, allPacks: RulePack[], settings: CheckSet
   // read, so a missing warning is not reported for it. What the rules found in English words stays.
   const english = englishCoverage(original);
   if (english === 'none') for (let i = findings.length - 1; i >= 0; i--) if (findings[i]!.missing) findings.splice(i, 1);
+  // A sum, a rate or a multiple next to a gain word that no rule read is not "no issues": the rules catch the
+  // wording they know, so the line is handed to a person or the AI second read. Added after the eighth review.
+  if (english !== 'none' && !findings.some((f) => !f.missing && f.severity !== 'low')) {
+    // Only a line that reads as an offer to the reader ("you", "we will", "get"), with no warning or denial in
+    // the copy: a clean ad that states a rate with its basis and its risks is not handed back.
+    const offerLine = (l: string) =>
+      UNREAD_FIGURE.test(l) && (GAIN_NEAR.test(l) || (l.match(new RegExp(UNREAD_FIGURE.source, 'gi')) ?? []).length > 1) && OFFER_TO_READER.test(l) && !/\b(?:not|no|never|don['’]?t|doesn['’]?t|won['’]?t|cannot|can['’]?t)\b/i.test(l) &&
+      !/\b(?:fees?|charges?|costs?|prices?|priced|repay\w*|borrow\w*|interest|instal?ments?|split|spread|off|discount\w*|save|saving|rates?|APY|AER|APR)\b|\bp\.?a\.?(?![a-z])/i.test(l);
+    const warned = OWN_RISK.test(text) || /\b(?:capital\s+at\s+risk|past\s+performance|terms\s+(?:and\s+conditions\s+)?apply|representative|AER|APY|APR|risk\s+warning|lose\s+(?:all|some|the)\b)/i.test(text);
+    // A question ("how long does it take to double your money at 5%?") asks; a line another rule already read is covered.
+    const at = warned ? -1 : lines.findIndex((l, i) => offerLine(l) && !l.includes('?') && !findings.some((f) => f.line === i && f.severity !== 'low'));
+    if (at >= 0) {
+      const m = UNREAD_FIGURE.exec(lines[at]!)!;
+      const spot = toOriginal(norm, at, m.index, m.index + m[0].length);
+      findings.push({
+        ruleId: 'fairpromo/unread-figure',
+        pack: 'ai-and-advertising-claims',
+        check: 'performance-claims',
+        title: 'A figure no rule read',
+        plain: 'Have a person or the AI second read look at this figure.',
+        severity: 'medium',
+        explanation:
+          'This line has a figure and a word about gain, and no rule matched it. The rules catch the wording ' +
+          'they know and close variants, so a new way of promising a return can slip past them. A person or ' +
+          'the optional AI second read should read it before it goes out.',
+        source: {
+          citation: 'FairPromo method: what the rules can and cannot read',
+          url: 'https://github.com/growth-marketer-builds/fairpromo/blob/main/docs/results.md',
+          checked: '2026-12-05',
+          basis: 'Pattern rules read the wording they were written for and close variants. New wording needs a reader.',
+        },
+        line: at,
+        ...spot,
+        suggestion: `Check "${spot.match}" by hand, or run the AI second read.`,
+      });
+    }
+  }
   const counts: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
   for (const f of findings) counts[f.severity]++;
   const total = findings.length;

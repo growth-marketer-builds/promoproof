@@ -55,7 +55,7 @@ rules:
       - '\bsafe\s+(?:way|place|bet|investment|haven|option|choice|home)\b'
       - '\b(?:100%|completely|totally|fully)\s+(?:safe|secure|protected)\b'
       - '\b(?:money|funds|crypto(?:assets?)?|bitcoin|BTC|coins?|assets|investments?|savings)\s+(?:is|are)\s+(?:always\s+)?(?:safe|protected)\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - "\\byou(?:'|’)?ll\\s+never\\s+lose\\b|\\bnever\\s+lose\\s+(?:money|a\\s+(?:dirham|cent)|value)\\b"
       - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+(?:go\\s+down|fall|drop|crash|lose\\s+(?:its\\s+)?value)\\b"
       - "\\bcan(?:'|’)?t\\s+go\\s+wrong\\b|\\bsure\\s+(?:thing|bet|win)\\b"

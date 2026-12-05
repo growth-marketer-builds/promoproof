@@ -22,8 +22,9 @@ Before sign-off, up to five readers (your compliance reviewer, the regulator, a 
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every rule traced to the regulator's text:** 288 rules across nine markets plus AI claims, each linked to the official text and the date it was checked, though no compliance professional has reviewed them yet.
+- **Every rule traced to the regulator's text:** 289 rules across nine markets plus AI claims, each linked to the official text and the date it was checked, though no compliance professional has reviewed them yet.
 - **Fixes as well as flags:** add a missing warning or swap the wording in one click, then send legal a Word file with tracked changes and keep a record of who signed off.
+- **Rules first, then a reader:** the rules catch the classic wording and close variants, such as "guaranteed returns" or "you can't lose", and five shapes of money promise in every market. New ways of saying the same thing can still slip past, so an offer with a figure that no rule read is handed back for a person or the optional AI second read, never called clean.
 - **Regression-tested in every market:** 256 ads with 462 planted problems and 76 clean ads run on every change, and because the rules were tuned on them they say nothing about copy nobody has seen ([how it was tested](docs/results.md)).
 
 It never says copy is "compliant". It says "no issues found by FairPromo", because the final call is
@@ -122,7 +123,7 @@ the rule packs for those places.
 | [`au-asic`](packs/au-asic.yaml) | Australia: ASIC RG 234 and the finfluencer information sheet | 23 | Ready |
 | [`uae`](packs/uae.yaml) | UAE: VARA virtual asset marketing, and DFSA and FSRA promotion rules | 28 | Ready |
 | [`saudi-cma`](packs/saudi-cma.yaml) | Saudi Arabia: CMA rules for firms, funds and real estate funds | 25 | Ready |
-| [`ai-and-advertising-claims`](packs/ai-and-advertising-claims.yaml) | AI claims and general checks, run in every market | 20 | Ready |
+| [`ai-and-advertising-claims`](packs/ai-and-advertising-claims.yaml) | AI claims and general checks, run in every market | 21 | Ready |
 
 The full list of what each pack checks is in [docs/packs.md](docs/packs.md).
 
@@ -250,16 +251,15 @@ annotation on the exact line, with the rule and its source.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: growth-marketer-builds/fairpromo@1d3a1aa4c9c541fa5e6c49eb960724f4413bfb75  # main, 5 Dec 2026
+- uses: growth-marketer-builds/fairpromo@v0.2.1
   with:
     files: copy/launch-email.md copy/landing.md
     type: email
     country: GB
 ```
 
-The snippet pins a full commit, the rules on main on 5 December 2026, so the rules in your workflow change
-only when you move the pin. The newest tagged release is v0.2.0; `package.json` already says 0.2.1 for the
-next one, which is not tagged yet.
+The snippet pins the v0.2.1 release, so the rules in your workflow change only when you move the pin. For
+the strictest pin, use the full commit the tag points to.
 
 ## Privacy
 

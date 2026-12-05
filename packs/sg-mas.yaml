@@ -112,7 +112,7 @@ rules:
     patterns:
       - '\brisk[- ]free\b'
       - '\b(?:no|zero|low|minimal|little)[- ]risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never|never)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never|never)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - '\b(?:only|always)\s+(?:ever\s+)?(?:goes?|go|went)\s+up\b|\b(?:can|will)\s+only\s+go\s+up\b|\bnever\s+(?:goes?|go)\s+down\b|\bnumber\s+go\s+up\b'
       - '\bas\s+safe\s+as\s+(?:a\s+)?(?:bank|cash|savings|deposits?)\b'
       - '\b(?:100%|completely|totally|fully|perfectly)\s+(?:safe|secure)\b'
@@ -348,7 +348,7 @@ rules:
       - '\b(?:capital|principal|initial\s+investment)\s+(?:is\s+|are\s+|stays\s+|remains\s+|will\s+be\s+)?(?:fully\s+|100%\s+|completely\s+|totally\s+|always\s+)(?:protected|safe|secure|guaranteed)\b'
       - '\brisk[- ]free\b'
       - '\b(?:no|zero|nil)\s+risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+never|can\\s+never)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - '\b(?:no|zero|nil|little|minimal|almost\s+no|virtually\s+no)\s+(?:risk|chance)\s+of\s+(?:losing|loss|any\s+loss)\b'
       - '\bguaranteed?\s+(?:[\w%.$-]+\s+){0,3}(?:returns?|income|profits?|gains?|growth|yields?|payouts?|capital|principal)\b'
       - '\b(?:returns?|income|profits?|gains?|yields?|APY|rewards?|payouts?|dividends?)\b[^.\n]{0,25}\bguaranteed\b'

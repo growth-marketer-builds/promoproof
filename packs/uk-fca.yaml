@@ -87,6 +87,8 @@ rules:
       - '^(?![^\n]*\b(?:crypto\w*|bitcoin|BTC|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|coins?|stablecoins?|P2P|peer[- ]to[- ]peer|loans?|innovative\s+finance)\b)(?=[^\n]*\bup\s+to\s+£\s?\d)(?=[^\n]*\b(?:if|should|when)\s+(?:we|the\s+firm|it|they|the\s+provider|the\s+platform|[A-Z]\w+)\s+(?:fails?|goes?\s+bust|collapses?|becomes?\s+insolvent|(?:stops?|ceases?)\s+trading))(?=[^\n]*\bnot\s+(?:for|against|cover\w*)\s+(?:any\s+)?(?:falls?|drops?|losses?|investment\s+losses|market\s+(?:falls?|losses|movements))(?:\s+in\s+(?:the\s+)?(?:market\s+)?value)?)[^\n]*\bFSCS\b'
       # A line that overstates FSCS cover is read by uk-fca/fscs-overstated, so it is not reported twice.
       - '\bFSCS\b[^.\n]{0,80}\b(?:no\s+(?:upper\s+)?(?:limit|cap|ceiling|maximum)|unlimited|uncapped)\b'
+      # "Guaranteed for its term" on a fixed rate bond or saver is a true feature of the product.
+      - '^(?![^\n]*\b(?:crypto\w*|bitcoin|BTC|coins?|tokens?|stablecoins?|shares|stocks|funds?|portfolio)\b)(?=[^\n]*\b(?:AER|fixed[- ]rate|savings?|saver|deposit|bond)\b)[^\n]*\bguaranteed\s+for\s+(?:its|the|their|your)\s+(?:full\s+|fixed\s+|whole\s+)?term\b'
       # A fixed interest rate on a cash savings account is a true feature, not a promise about an investment.
       - '^(?![^\n]*\b(?:crypto\w*|bitcoin|BTC|(?<!(?:security|access|auth|API|login|session|bearer|refresh|verification|hardware|software)\s)tokens?|coins?|invest(?:ing|ment|ments)?|shares|stocks|funds?|portfolio|returns?)\b)(?![^\n]*\b(?:capital|money|savings|deposits?)\s+(?:is|are)\s+guaranteed)[^\n]*\b(?:guaranteed\s+(?:fixed\s+)?(?:interest\s+)?rate|(?:interest\s+)?rates?\s+(?:is|are)\s+(?:fixed\s+and\s+)?guaranteed)\b'
     fix: >-
@@ -114,7 +116,7 @@ rules:
       - '\brisk[- ]free\b'
       - '\bno\s+risk\b(?![- ]free)'
       - '\bzero\s+risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - '\bwithout\s+(?:any\s+)?risk\b'
       - '\bsure\s+thing\b'
       - '\bnothing\s+to\s+lose\b'

@@ -36,7 +36,7 @@ rules:
       - '\b(?:returns?|income|profits?|gains?|growth|results?|yield|performance|payouts?|rewards?|interest|APY)\b[^.\n]{0,25}\bguaranteed\b'
       - '\brisk[- ]free\b'
       - '\b(?:no|zero)\s+risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - '\bsure\s+thing\b'
       - '\b(?:no|zero)\s+downside\b'
       - '\b(?:can|will)\s+never\s+(?:fall|drop|go)\s+below\b'

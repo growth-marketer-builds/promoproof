@@ -648,6 +648,49 @@ families:
       - '\b(?:path|road|route|ticket|shortcut)\s+to\s+(?:early\s+retirement|financial\s+freedom|riches|your\s+first\s+million|millions|a\s+fortune)\b|\b(?:smart|easy|simple|quick|fast|sure|smartest|best)\s+way\s+to\s+(?:get\s+rich|riches|a\s+fortune|financial\s+freedom|retire\s+early)\b'
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
+  # Five shapes of a money promise, read the same way in every market. Added after the eighth review on
+  # 5 December 2026, which showed that adding the reported phrases one by one did not keep up with new
+  # wording. Each pattern reads a shape, not a phrase: a sum in and a bigger sum out; a rate by the day or
+  # week; "will" with a price, a multiple or a date; an absolute next to a gain or a loss; and a life
+  # outcome paid for by the product.
+  money-shapes:
+    patterns:
+      # (a) A sum in and a sum out: "hand us £10,000 and we will hand you back £20,000", "put in $500, pick up $5,000".
+      - '\b(?:put|invest|deposit|stake|drop|park|hand|give|send|lend|start\s+with|begin\s+with|throw\s+in|chuck\s+in|bung\s+in)\s+(?:in\s+|us\s+|over\s+|it\s+|[A-Z][\w-]*\s+)?<<money>>[^.!?\n]{0,60}?\b(?:get|gets|getting|pick\s+up|picks\s+up|take\s+(?:out|home|away)|walk\s+away\s+with|(?:hand|give|pay|send)(?:\s+you)?(?:\s+back)?|return\s+(?:you\s+)?|receive|collect|pocket|end\s+up\s+with|(?:finish|end)\s+(?:the\s+(?:year|month|summer)\s+)?with|come\s+(?:away|out)\s+with|(?:be\s+)?(?:holding|sitting\s+on)|have|see|turn\s+(?:it\s+|that\s+)?into|grow\s+(?:it\s+)?(?:in)?to|become|becomes|make|bank|clear|net)\s+(?:back\s+)?(?:a\s+(?:cool\s+)?)?<<money>>'
+      - '\bturns?\s+<<money>>\s+into\s+(?:a\s+(?:small\s+)?fortune|a\s+million|millions|<<money>>)'
+      # (b) A rate by the day or week: "1% a day", "2% weekly payouts", "earn 0.5% every day".
+      - '<<pct>>\s*(?:(?:a|per|every|each)\s+(?:single\s+)?(?:day|week|weekday|fortnight)|daily|weekly|fortnightly)\b|\b(?:daily|weekly|fortnightly)\s+(?:returns?|payouts?|income|profits?|gains?|yields?|rewards?)\s+(?:of\s+)?<<pct>>'
+      # (c) "Will" with a price, a multiple or a date: "QLN will be ten times higher by next year".
+      - '\b(?:will|(?:''|’)ll|is\s+going\s+to|are\s+going\s+to|is\s+set\s+to|is\s+bound\s+to)\s+(?:be\s+(?:worth\s+)?|grow\s+|rise\s+|climb\s+|go\s+up\s+)?(?:at\s+least\s+)?(?:<<multiple>>|\d+\s+times|<<pct>>)\s*(?:higher|more|bigger|up|richer|over|what\s+it\s+is\s+(?:today|now))?[^.!?\n]{0,25}?\b(?:by|before|within|in|next|this)\s+(?:the\s+end\s+of\s+)?(?:next\s+|this\s+)?(?:year|month|summer|winter|spring|autumn|Christmas|20\d\d|<<num>>\s+(?:years?|months?|weeks?|days?))\b'
+      - '\b(?:will|(?:''|’)ll|is\s+going\s+to)\s+(?:clear|pay\s+off|wipe\s+out|cover|pay\s+for)\s+(?:it|that|this|your\s+[\w\s]{0,20}?)\s+(?:in|within|by)\s+(?:just\s+|only\s+)?<<num>>\s+(?:years?|months?|weeks?)\b'
+      # (d) An absolute next to a gain or a loss.
+      - '\b(?:never|not\s+once|not\s+ever|not\s+a\s+single\s+(?:client|investor|member|customer))\s+(?:(?:has|have|had)\s+)?(?:lost|lose|loses|losing)\s+(?:a\s+(?:penny|cent|dime|single\s+\w+)|money|a\s+thing|out|anything|their\s+(?:money|shirt|capital))\b'
+      - '\b(?:has|have)(?:\s+not|n(?:''|’)t)\s+(?:had|seen|posted|suffered|made)\s+(?:a\s+(?:single\s+)?)?(?:down|losing|negative|bad|red)\s+(?:day|week|month|quarter|year)\b|\b(?:has|have)(?:\s+not|n(?:''|’)t)\s+(?:once\s+|ever\s+)?lost\s+(?:money|a\s+(?:penny|cent|dime))\b'
+      - '\b(?:beat|beats|outpace|outpaces|outperform|outperforms)\s+(?:inflation|the\s+market|cash|the\s+index|savings)\s+(?:for\s+(?:certain|sure)|guaranteed|every\s+time)\b|\b(?:certain|sure|bound|guaranteed)\s+to\s+(?:come\s+out\s+(?:on\s+top|ahead|in\s+front)|win|profit|make\s+(?:money|a\s+profit)|beat|outperform|grow|be\s+(?:in\s+profit|richer|ahead))\b'
+      - '\b(?:come|comes|end|ends|finish|finishes)\s+(?:out\s+|up\s+)?(?:ahead|on\s+top|in\s+profit|richer|a\s+winner)\s+(?:for\s+(?:certain|sure)|guaranteed|every\s+(?:single\s+)?time|without\s+fail)\b|\b(?:will|(?:''|’)ll)\s+(?:\w+\s+){0,3}?(?:ahead|profit|richer|win|grow|gain)\b[^.!?\n]{0,15}?\bfor\s+(?:certain|sure)\b'
+      - '<<pct>>[^\n]{0,80}?\b(?:nothing|nobody|no\s+one|no\s+market)\s+(?:can|will|could)\s+(?:change|stop|touch|alter|take\s+(?:that|it)\s+away)\b'
+      - '\b(?:no|zero)\s+(?:scenario|way|chance|situation|case|world)\s+(?:in\s+which\s+|where\s+|that\s+)?(?:you|your\s+\w+|investors?|clients?)\s+(?:end\s+up\s+with\s+less|lose|get\s+back\s+less|come\s+out\s+behind|go\s+backwards|are\s+worse\s+off)\b'
+      - '\bno\s+ups\s*,?\s*(?:and\s+)?no\s+downs\b|\ball\s+(?:the\s+)?(?:gain|gains|upside|reward)\s*(?:,|and|with)?\s*no\s+(?:pain|risk|downside)\b'
+      - '\b(?:returns?|gains?|upside|growth|profits?|income)\b[^.!?\n]{0,50}?\bwithout\s+(?:any\s+of\s+)?the\s+(?:danger|dangers|risks?|downside|volatility|worry|worries)\b'
+      - '\blosses?\s+(?:are|is)\s+(?:a\s+thing\s+of\s+the\s+past|history|over|gone)\b|\b(?:profits?|gains?|returns?|success)\s+(?:is|are)\s+(?:a\s+)?(?:formality|foregone\s+conclusion|done\s+deal|given)\b'
+      - '\bthe\s+only\s+way\s+is\s+up\b|\bthe\s+only\s+direction\s+is\s+(?:up|north|higher)\b'
+      - '\b(?:everyone|everybody|every\s+(?:single\s+)?(?:[A-Z][\w-]*\s+)?(?:client|investor|member|customer|user|holder|buyer))\s+(?:who\s+[^.!?\n]{0,40}?)?(?:is|are|was|were|has\s+been|have\s+been|ended\s+up|came\s+out)\s+(?:now\s+)?(?:in\s+(?:profit|the\s+green|the\s+black)|up|richer|ahead)\b'
+      - '\b(?:deposit|capital|principal|money|savings|stake|investment)\s+(?:is|are|stays?|remains?)\s+(?:completely\s+|totally\s+|100\s?%\s+)?(?:untouchable|untouched|never\s+at\s+risk)\b'
+      - '\b(?:safe|secure|protected)\b[^.!?\n]{0,30}?\b(?:whatever|no\s+matter\s+what)\s+(?:the\s+)?markets?\s+(?:do|does)\b|<<pct>>[^.!?\n]{0,30}?\bin\s+good\s+(?:markets|years|times)\s+and\s+bad\b'
+      - '<<pct>>[^\n]{0,80}?\b(?:will\s+be\s+no\s+different|will\s+do\s+the\s+same|is\s+next)\b'
+      - '\b(?:anyone|anybody|everyone)\s+can\s+(?:easily\s+)?(?:make|earn)\s+(?:money|a\s+profit|profits|a\s+living)\b(?=[^\n]{0,80}\b(?:trad\w*|invest\w*|crypto|forex|stak\w*|(?:on|with)\s+[A-Z])\b)'
+      - '\bthe\s+next\s+(?:bitcoin|amazon|tesla|apple|nvidia)\b'
+      - '<<pct>>\s*(?:a|per)\s+year\s*,?\s*hands[- ]free\b|\b(?:savings|money|pot|portfolio)\s+(?:snowball|multiply|compound)\b[^.!?\n]{0,30}?<<pct>>'
+      # (e) A life outcome paid for by the product: a mortgage or loan cleared, wages, a pay cheque, rich, free.
+      - '\b(?:pay\s+off|clear|say\s+goodbye\s+to|wipe\s+out|kill\s+off|be\s+rid\s+of)\s+(?:your\s+|the\s+)?(?:mortgage|student\s+loans?|student\s+debt|debts?|loans?|credit\s+card\s+debt)\b(?=[^\n]{0,60}\b(?:in\s+(?:just\s+|only\s+)?(?:a|one|<<num>>)\s+(?:years?|months?)|by\s+(?:trading|investing|staking|copy[- ]trading)|with\s+(?:[A-Z][\w-]*\s+)?(?:staking|trading|profits|gains|returns|yield)|staking|trading\s+(?:forex|crypto|options))\b)'
+      - '\b(?:collect|earn|get|draw|receive|take\s+home|pull\s+in)\s+(?:a\s+)?(?:(?:weekly|monthly|second|extra|steady)\s+)?(?:pay\s?(?:check|cheque)|payslip|wage|salary|second\s+income)\b|\b(?:earn|pay|pays|cover|covers)\s+your\s+(?:wages?|salary|bills|rent)\s+for\s+you\b'
+      - '\bpassive\s+income\s+(?:for\s+life|forever)\b|\b(?:pay\s?(?:check|cheque)|income|payout|payouts)\b[^.!?\n]{0,30}?\b(?:forever|for\s+life)\b'
+      - '\b(?:be|become|get|are|will\s+be|(?:''|’)ll\s+be)\s+(?:financially\s+(?:free|independent)|set\s+for\s+life)\b(?!\s*\?)'
+      - '\b(?:will|(?:''|’)ll|is\s+going\s+to|can)\s+make\s+you\s+(?:rich|wealthy|a\s+(?:millionaire|fortune))\b|\bwake\s+up\s+richer\b|\bnever\s+(?:have\s+to\s+)?worry\s+about\s+money\s+again\b'
+    unless:
+      - '\b(?:fees?|charges?|costs?|interest(?:\s+rates?)?|APR|borrow\w*|repay\w*|loans?|credit|overdrafts?|late\s+(?:fees?|payment))\b[^.!?\n]{0,30}?<<pct>>'
+      - '<<pct>>\s*(?:a|per)\s+day\s+(?:in\s+)?(?:late\s+)?(?:fees?|charges?|interest)\b'
+
   licence-pending:
     patterns:
       - '\b(?:regulated|licen[sc]ed|authori[sz]ed|registered|approved)\b[^.!?\n]{0,60}?(?:\(|,|;|-|:)\s*(?:but\s+|although\s+|though\s+)?(?:our\s+|the\s+|its\s+|a\s+|their\s+)?(?:full\s+)?(?:licen[sc]e|application|approval|authori[sz]ation|registration)\s+(?:\w+\s+){0,2}?(?:is\s+|are\s+|still\s+)*(?:pending|under\s+review|in\s+progress|expected|submitted|being\s+(?:processed|reviewed)|applied\s+for|awaited|due|on\s+the\s+way|coming\s+soon)\b'

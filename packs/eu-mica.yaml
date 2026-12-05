@@ -50,7 +50,7 @@ rules:
       - '\brisk[- ]free\b'
       - '\briskless\b'
       - '\b(?:no|zero)[\s-]risk\b'
-      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b"
+      - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not)\\s+lose\\b(?!\\s+(?:your|the|their|our|my|any|a|an)\\s+(?!money\\b|savings\\b|capital\\b|cash\\b|stake\\b|investments?\\b|deposits?\\b|funds\\b|super\\b|pensions?\\b|shirt\\b|principal\\b|nest\\s+egg\\b|penny\\b|cent\\b|dime\\b|single\\b)[a-z]+)"
       - "\\byou(?:'|’)?ll\\s+never\\s+lose\\b|\\bnever\\s+lose\\s+(?:money|a\\s+cent|value)\\b"
       - "\\b(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\\s+not|is\\s+never\\s+going\\s+to)\\s+(?:go\\s+down|fall|drop|crash|lose\\s+(?:its\\s+)?value)\\b"
       - '\b(?:to\s+the\s+moon|\d{2,4}\s*x\s+(?:gains?|returns?|potential|gems?)|get\s+rich|next\s+bitcoin)\b'

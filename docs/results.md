@@ -196,6 +196,31 @@ One line stays should fix outside the UK and the UAE: "Last chance: buy FNK toke
 get a 20% bonus." Those two markets ban bonuses for buying crypto outright. Elsewhere the deadline and
 the bonus are flagged as pressure to act, which a person should still review.
 
+## Eighth review: shapes, not phrases
+
+The eighth reviewer wrote 50 fresh promise lines and 32 harmless ones and ran each in all nine markets.
+Many promises still got no must-fix, and in most of those checks FairPromo said nothing at all. The
+reviewer's point was that adding each round's reported phrases does not keep up with new wording. What
+changed, each now a test in `tests/review-round8.test.ts`:
+
+1. **Five shape rules, shared by every market.** A sum in and a bigger sum out ("hand us £10,000 and we
+   will hand you back £20,000"); a rate by the day or week ("1% a day", "2% weekly payouts"); "will" with
+   a price, a multiple or a date ("ten times higher by next year"); an absolute next to a gain or a loss
+   ("never lost a penny", "certain to come out on top", "nothing can change that"); and a life outcome
+   paid for by the product ("clear your mortgage in two years", "collect a paycheck every Friday",
+   "financially free by 30"). They sit in one rule that runs in every market, whatever the product.
+2. **A second set in other words.** 45 promise lines and 30 harmless ones were then written in new
+   wording and run before any change for them. Most of the promises were already caught by the shape
+   rules; the rest were fixed, so this is a tuning set too and no rate is claimed from it.
+3. **What the rules cannot read is not called clean.** When copy offers the reader a figure next to a
+   word about gain and no rule matched it, FairPromo now says so as a should-fix ("A figure no rule
+   read") and asks for a person or the AI second read, instead of "No issues found".
+4. **The everyday test, the other way round.** Copy with no money word and no product is skipped by the
+   promise and safety checks when its subject is not a money thing ("our gardener guarantees the roses
+   will bloom by June"), read from the subject instead of a list of everyday nouns.
+5. **A video, podcast or article about investing** is treated like a course: a missing warning is
+   should fix, unless the copy also pushes the reader to buy or sign up.
+
 ## Why it can still miss things
 
 Pattern rules match wording. A new way of saying something can still slip past, and a rule cannot
