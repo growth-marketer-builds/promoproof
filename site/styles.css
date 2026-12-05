@@ -2169,7 +2169,7 @@ section.panel[aria-labelledby='log-h'] {
   margin-top: 6px;
 }
 
-/* Rewrite it right: suggested rewrites, each already run through the rules. */
+/* Suggest rewrites: suggested rewrites, each already run through the rules. */
 .suggest {
   margin-top: 12px;
 }

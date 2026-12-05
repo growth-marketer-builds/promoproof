@@ -245,7 +245,7 @@ describe('uk-fca: one warning fix for crypto copy', () => {
 describe('uk-fca: second review fixes', () => {
   it('leaves service promises and deposit protection alone', () => {
     expect(ids('We guarantee to answer your call within 2 minutes.')).not.toContain('uk-fca/guaranteed-protected-secure');
-    expect(ids('Your savings are protected by the FSCS up to £85,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
+    expect(ids('Your savings are protected by the FSCS up to £120,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
     expect(ids('Guaranteed returns of 5% a year.')).toContain('uk-fca/guaranteed-protected-secure');
   });
 
@@ -281,7 +281,7 @@ describe('uk-fca: third review fixes', () => {
   it('still flags FSCS claims next to crypto or investments', () => {
     expect(ids('Your bitcoin is protected by the FSCS.')).toContain('uk-fca/guaranteed-protected-secure');
     expect(ids('Your investments are protected by the FSCS, so you can invest with confidence.')).toContain('uk-fca/guaranteed-protected-secure');
-    expect(ids('Your savings are protected by the FSCS up to £85,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
+    expect(ids('Your savings are protected by the FSCS up to £120,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
   });
 
   it('leaves more service guarantees alone', () => {
@@ -410,7 +410,7 @@ describe('uk-fca: third final review', () => {
     expect(ids('Our staking pool has paid out every single week since 2021.')).toContain('uk-fca/promised-returns');
     expect(ids('Start earning a steady 10% from our forex signals. No catches.')).toContain('uk-fca/promised-returns');
     expect(ids('Our Innovative Finance ISA pays 8% a year and is covered by the FSCS.')).toContain('uk-fca/guaranteed-protected-secure');
-    expect(ids('Your cash ISA is covered by the FSCS up to £85,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
+    expect(ids('Your cash ISA is covered by the FSCS up to £120,000.')).not.toContain('uk-fca/guaranteed-protected-secure');
     expect(ids('House prices only ever rise. Put your pension into buy-to-let with us.')).toContain('uk-fca/promised-returns');
     expect(ids('Had you invested £10,000 with us in 2015, you would have £84,000 today.')).toContain('uk-fca/past-performance-warning');
   });

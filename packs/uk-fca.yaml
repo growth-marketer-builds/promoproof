@@ -124,6 +124,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
     # A warning that something is not risk-free is the opposite of the claim this rule looks for.
     unless:
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:a\\s+|an\\s+)?risk[- ]free\\b"
@@ -657,7 +658,7 @@ rules:
         balanced way; (b) the sources of the information used for the comparison are specified;
         and (c) the key facts and assumptions used to make the comparison are included.
     patterns:
-      - '\b(?:the\s+)?(?:best|top(?![- ]up)|leading|highest[- ]paying|cheapest|safest)\s+(?:\w+\s+){0,3}(?:ISA|SIPP|pension|savings|investment|fund|broker|platform|app|account|rates?|returns?)\b'
+      - '\b(?:the\s+)?(?:best|top(?![- ]up)|leading|highest[- ]paying|cheapest|safest|simplest|easiest)\s+(?:\w+\s+){0,3}(?:ISA|SIPP|pension|savings|investment|fund|broker|platform|app|account|rates?|returns?)\b'
       - '\b(?:rated?|rates|ranked|voted)\s+(?:us\s+|it\s+)?(?:the\s+)?(?:#\s?1|number\s+one|no\.\s?1|best|top)\b'
       - "\\b(?:the\\s+)?(?:(?:UK|world|country|nation|Britain|America)(?:'|’)s\\s+)?most\\s+(?:trusted|popular|secure|reliable|recommended)\\b(?:\\s+[\\w-]+){0,3}"
       - '\b(?:#\s?1|number\s+one|no\.\s?1)\s+(?:\w+\s+){0,2}(?:ISA|SIPP|pension|savings|investment|fund|broker|platform|app|account|choice)\b'
@@ -935,13 +936,47 @@ rules:
       - '\b(?:FSCS|Financial\s+Services\s+Compensation\s+Scheme)\b[^.\n]{0,80}?\b(?:no\s+(?:upper\s+)?(?:limit|cap|ceiling|maximum)|unlimited|uncapped|without\s+(?:any\s+)?(?:limit|cap)|in\s+full|whatever\s+(?:the\s+amount|you\s+(?:save|deposit|invest|hold|have))|however\s+much(?:\s+you\s+(?:save|deposit|invest|hold|have))?|no\s+matter\s+how\s+much)\b'
       - '\b(?:every\s+(?:single\s+)?(?:penny|pound)|all\s+(?:of\s+)?your\s+(?:money|savings|deposits?|cash|investments?|balance)|unlimited|100%\s+of\s+your\s+(?:money|savings|deposits?|cash|investments?|balance)|the\s+full\s+(?:amount|balance)|your\s+(?:whole|entire)\s+(?:balance|savings|deposit|pot))\b[^.\n]{0,60}?\b(?:FSCS|Financial\s+Services\s+Compensation\s+Scheme)\b'
     unless:
-      # A line that gives the limit in pounds ("all your savings, up to £85,000") is stating the cover, not overstating it.
+      # A line that gives the limit in pounds ("all your savings, up to £120,000") is stating the cover, not overstating it.
       - '\bup\s+to\s+(?:£\s?)?\d|£\s?\d[\d,]*(?:k|,000)\s+(?:per|a|for\s+each|each)\s+(?:person|customer|depositor|eligible)'
       - "\\b(?:not|never|isn(?:'|’)?t|aren(?:'|’)?t)\\s+(?:\\w+\\s+){0,2}(?:covered|protected)\\b"
     fix: >-
       Replace "{match}" with the actual limit and what it covers, for example "Eligible deposits are
       protected by the FSCS up to £120,000 per person per authorised firm group." Check the current
       limit for the product before you publish.
+
+  # Added after the third five-reader review (December 2026). The deposit limit rose from £85,000 to
+  # £120,000 on 1 December 2025. The investment limit stayed at £85,000, so only a line about savings,
+  # deposits or cash is read, and a line about investments is left alone.
+  - id: uk-fca/fscs-old-limit
+    title: Savings FSCS limit given as the old £85,000
+    plain: 'The savings limit is now £120,000, not £85,000.'
+    check: promissory-language
+    severity: medium
+    products: []
+    explanation: >-
+      Since 1 December 2025 the FSCS protects eligible deposits up to £120,000 per person per
+      authorised firm group. Copy about savings that still says £85,000 gives people the wrong limit,
+      which is unlikely to be fair, clear and not misleading. The £85,000 limit still applies to
+      investments, so a line about investments is not flagged.
+    source:
+      citation: FCA Handbook COBS 4.2.1R
+      url: https://www.handbook.fca.org.uk/handbook/COBS/4/2.html
+      checked: '2026-12-05'
+      basis: >-
+        A firm must ensure that a communication or a financial promotion is fair, clear and not
+        misleading (4.2.1R).
+    when:
+      - '\b(?:FSCS|Financial\s+Services\s+Compensation\s+Scheme)\b'
+    patterns:
+      - '(?<=\b(?:deposits?|depositors?|savings?|savers?|cash|(?:current|bank|savings)\s+accounts?|banks?|building\s+societ(?:y|ies)|AER|easy[- ]access|fixed[- ]rate\s+bonds?|FSCS)\b[^\n]*)£\s?85(?:,000|k|\s000)\b'
+      - '£\s?85(?:,000|k|\s000)\b(?=[^\n]*\b(?:deposits?|depositors?|savings?|savers?|cash|(?:current|bank|savings)\s+accounts?|banks?|building\s+societ(?:y|ies)|AER|easy[- ]access|fixed[- ]rate\s+bonds?|FSCS)\b)'
+    unless:
+      # The £85,000 limit is still right for investments.
+      - '\b(?:crypto\w*|bitcoin|invest(?:ing|ment|ments|ors?)?|shares|stocks|portfolio|SIPPs?|pensions?)\b'
+      - '\b(?:was|used\s+to\s+be|rose\s+from|up\s+from|increased\s+from|raised\s+from|previously|old\s+limit|before\s+(?:1\s+)?December\s+2025)\b'
+    fix: >-
+      Replace "{match}" with the current limit: "Eligible deposits are protected by the FSCS up to
+      £120,000 per person per authorised firm group." Check the limit again before you publish.
 
   - id: uk-fca/tax-free-overstated
     title: Tax benefit stated as absolute, such as "never pay tax"

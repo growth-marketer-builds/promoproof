@@ -297,6 +297,8 @@ families:
       - '\b(?:not\s+(?:a\s+single|one)|never\s+(?:had\s+)?a|never\s+a\s+single|zero)\s+(?:losing|down|negative|bad|red)\s+(?:years?|quarters?|months?|weeks?|days?)\b'
       # Never loses value: "Lumen keeps its value, always", "it never loses its value".
       - '\b(?:keeps?|holds?|retains?|maintains?)\s+(?:its|their|your|all\s+(?:its|their|your))\s+value\b,?\s+(?:always|forever|for\s+good|every\s+(?:day|time)|no\s+matter\s+what|whatever\s+happens|come\s+what\s+may|guaranteed)\b|\balways\s+(?:keeps?|holds?|retains?)\s+(?:its|their|your)\s+value\b|\bnever\s+(?:ever\s+)?loses?\s+(?:its\s+|any\s+|their\s+)?value\b'
+      # The product named as never losing: "Our AI never loses", "this bot can't lose", "the strategy never loses a trade".
+      - '\b(?:our|the|this|my|their|its)\s+(?:[\w-]+\s+){0,2}?(?:AI|bot|robot|algorithm|algo|strategy|system|model|signals?|fund|portfolio|trader|engine|method)\s+(?:never|can(?:''|’)?t|cannot|won(?:''|’)t|doesn(?:''|’)t|does\s+not)\s+(?:ever\s+)?lose(?:s)?\b(?!\s+(?:sight|touch|focus|track|count|data|signal|connection|its?\s+(?:cool|nerve|way|edge)|your\s+(?:data|place|progress|work)))'
       # The product itself never loses: "AI that never loses", "a strategy that doesn't lose money".
       - '\b(?:that|which|it)\s+(?:never|doesn(?:''|’)t|does\s+not|can(?:''|’)?t|cannot|won(?:''|’)t)\s+(?:ever\s+)?lose(?:s)?\b(?!\s+(?:sight|touch|focus|track|count|its?\s+(?:cool|nerve|way|edge|shine|charm)|heart|interest|value\s+to\s+you|signal|connection|data|your\s+(?:data|place|progress|work)))'
       # A sure thing: dead cert, nailed on, a safe bet, a can't-miss trade, no-lose.
@@ -500,6 +502,17 @@ families:
       # "Earn 12% returns every single year, rain or shine": a rate said to arrive every year whatever happens.
       - '<<pct>>\s*(?:returns?|yields?|interest|profits?|gains?|growth)?\s*(?:every|each)\s+(?:single\s+)?(?:year|month|week|day)\b[^.!?\n]{0,15}?(?:rain\s+or\s+shine|no\s+matter\s+what|whatever\s+(?:happens|the\s+market\s+does)|without\s+fail)?'
       - '<<pct>>[^.!?\n]{0,40}?\b(?:rain\s+or\s+shine|no\s+matter\s+what(?:\s+the\s+market\s+does)?|whatever\s+the\s+market\s+does|in\s+any\s+market|up\s+or\s+down\s+market)\b'
+      # A return said to be certain in other words: "returns are assured at 12% p.a.", "stable 10% yields",
+      # "a secure 8% income". A savings rate stated as AER or APY is the account's terms, so it stays quiet.
+      - '\b(?:returns?|yields?|income|profits?|gains?|payouts?)\s+(?:are|is|will\s+be|stay|remain)\s+(?:fully\s+|100\s?%\s+)?(?:assured|certain|locked\s+in|secured|a\s+certainty)\b(?!\s+(?:against|by|with)\b)'
+      - '\b(?:assured|certain|stable|secure|safe|steady|reliable|consistent|dependable|predictable|risk[- ]free)\s+(?:returns?|yields?|income|profits?|gains?)\s+(?:of|at)\s+<<pct>>|\b(?:assured|certain|stable|secure|safe|predictable|risk[- ]free)\s+<<pct>>\s*(?:returns?|yields?|income|profits?|gains?|a\s+year|p\.?a\.?)(?!\s*(?:AER|APY|gross))'
+      # A gain paid by the day, week or month: "earn passive income of 2% a week", "make 1% daily".
+      - '\b(?:earn|earning|make|making|get|getting|receive|collect|pocket|passive\s+income\s+of|returns?\s+of|yields?\s+of|profits?\s+of)\b[^.!?\n]{0,30}?<<pct>>\s*(?:(?:a|per|every|each)\s+(?:day|week|month)|daily|weekly|monthly)\b(?!\s*(?:cash\s?back|fee|charge|interest\s+on\s+(?:your\s+)?(?:balance|debt|card)))'
+  # "You will make money", "you'll definitely earn a profit": a gain promised to the reader, with no figure.
+  sure-gain:
+    patterns:
+      - '\byou(?:(?:''|’)ll|\s+will|\s+are\s+going\s+to|(?:''|’)re\s+going\s+to|\s+are\s+sure\s+to|(?:''|’)re\s+sure\s+to)\s+(?:definitely\s+|certainly\s+|surely\s+|absolutely\s+|100\s?%\s+)?(?:make|earn|turn)\s+(?:(?:a|some|real|big|serious|good)\s+)?(?:money|a\s+profit|profits?|gains?|a\s+fortune|bank|a\s+killing|cash)\b'
+      - '\b(?:everyone|everybody)(?:(?:''|’)s|\s+is)\s+(?:getting|going\s+to\s+get|making)\s+(?:rich|money|a\s+fortune|bank)\b|\b(?:you(?:''|’)d|you\s+would)\s+be\s+(?:mad|crazy|insane|stupid|foolish|daft)\s+not\s+to\b'
 
   # Regulated or licensed, said beside a licence that is only applied for: "fully licensed
   # (licence application submitted)", "registered platform: registration pending".
@@ -513,7 +526,7 @@ families:
 
   # Capital said to be safe whatever happens: "with your principal fully protected", "your capital
   # is 100% safe", "full capital protection". For investment and crypto rules only. A limit such as
-  # "up to £85,000" is a fair statement of a compensation scheme, so it quiets the match.
+  # "up to £120,000" is a fair statement of a compensation scheme, so it quiets the match.
   capital-protection:
     patterns:
       - '\b(?:your\s+|the\s+|all\s+(?:of\s+)?your\s+)?(?:principal|capital|initial\s+(?:investment|stake|capital|deposit|outlay)|original\s+(?:investment|stake|sum)|money|investments?|stake|nest\s+egg|savings)\s+(?:is\s+|are\s+|stays\s+|remains\s+|will\s+(?:be|stay|remain)\s+)?(?:fully|100\s?%|completely|totally|always|entirely|wholly|100\s+per\s?cent)\s+(?:protected|guaranteed|safe|secure|insured|covered|ring[- ]?fenced)\b'

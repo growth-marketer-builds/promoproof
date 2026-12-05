@@ -6,7 +6,7 @@
  *   "GUARANTEED" and a non-breaking space as a space.
  * - Zero-width characters and soft hyphens are dropped, so "guaran", a zero-width space and "teed" read as one word.
  * - Hyphen look-alikes (U+2010, U+2011, U+2012, U+2043, U+2212, U+FE63) become "-".
- * - Letters spaced out one by one ("G U A R A N T E E D") are joined.
+ * - Letters spaced out one by one ("G U A R A N T E E D", "G-U-A-R-A-N-T-E-E-D") are joined.
  * - Common misspellings of "guarantee" ("guarenteed", "garanteed", "garunteed") are read as the word.
  * - Percentages in words ("twenty-two percent", "nineteen point nine per cent") become figures.
  * - HTML tags are dropped and entities decoded, when the copy is HTML.
@@ -117,8 +117,9 @@ function normaliseLine(original: string, html: boolean): Track {
       return HYPHENS.test(ch) ? '-' : ZERO_WIDTH.test(ch) ? '' : ch.normalize('NFKC');
     });
   }
-  // Letters spaced out one by one, five or more: "G U A R A N T E E D".
-  cur = rewrite(cur, /\b(?:[A-Za-z] ){4,}[A-Za-z]\b/g, (m) => m[0].replace(/ /g, ''));
+  // Letters spaced out one by one, five or more, with spaces, hyphens, dots or underscores: "G U A R A N T E E D",
+  // "G-U-A-R-A-N-T-E-E-D". The same mark between every pair, so "U.S." or "e-mail" is left alone.
+  cur = rewrite(cur, /\b[A-Za-z]([ .\-_])(?:[A-Za-z]\1){3,}[A-Za-z]\b/g, (m) => m[0].replace(/[ .\-_]/g, ''));
   cur = rewrite(cur, MISSPELT_GUARANTEE, (m) => {
     const word = `guarantee${(m[1] ?? '').toLowerCase()}`;
     return m[0] === m[0].toUpperCase() ? word.toUpperCase() : /^[A-Z]/.test(m[0]) ? `G${word.slice(1)}` : word;

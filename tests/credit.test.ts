@@ -101,7 +101,7 @@ describe('UK consumer credit (CONC 3)', () => {
 
   it('leaves investment and savings copy alone', () => {
     const inv = ids('Our Global Growth Fund returned 14% this year. Capital at risk.');
-    const sav = ids('Easy access savings at 4.5% AER. Your savings are protected by the FSCS up to £85,000.');
+    const sav = ids('Easy access savings at 4.5% AER. Your savings are protected by the FSCS up to £120,000.');
     for (const list of [inv, sav]) expect(list.filter((x) => x.startsWith('uk-fca-credit/'))).toEqual([]);
   });
 

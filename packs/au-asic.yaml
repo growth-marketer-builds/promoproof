@@ -99,6 +99,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
       - '@family:deposit-comparison'
       # "It's safe, simple and..." said of the product, not of data, logins or a payment.
       - '\b(?:it(?:''|’)?s|it\s+is|this\s+is|trading\s+is|investing\s+is|(?:CFDs?|forex|FX|crypto|options|trading)\s+(?:is|are))\s+(?:totally\s+|completely\s+|perfectly\s+|super\s+|really\s+|very\s+|so\s+)?safe\b(?!\s+to\s+(?:say|assume|share|use\s+(?:your|our)\s+(?:card|app|login)))'

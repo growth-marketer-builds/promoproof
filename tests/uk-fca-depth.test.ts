@@ -94,7 +94,7 @@ describe('uk-fca depth: FSCS claims', () => {
   });
   it('does not flag FSCS lines that give the limit or say what is not covered', () => {
     expect(ids('Eligible deposits are protected by the FSCS up to £120,000 per person per authorised firm group.')).not.toContain('uk-fca/fscs-overstated');
-    expect(ids('All your savings, up to £85,000, are protected by the FSCS.')).not.toContain('uk-fca/fscs-overstated');
+    expect(ids('All your savings, up to £120,000, are protected by the FSCS.')).not.toContain('uk-fca/fscs-overstated');
     const invest =
       'Larkspur Stocks and Shares ISA. ' + CAPITAL + '\nInvestments with us are covered by the FSCS up to £85,000 if we fail and you lose money as a result, but not for falls in market value.';
     expect(ids(invest)).not.toContain('uk-fca/guaranteed-protected-secure');

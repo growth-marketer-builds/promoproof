@@ -6,7 +6,7 @@ See what compliance would likely flag in your financial marketing copy, before y
 
 1. **The copy.** "The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year."
 2. **FairPromo.** Must fix: "guaranteed" describes an investment, a return is promised, and there is no capital at risk warning. Each flag links to the FCA rule it comes from.
-3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for long-term growth." Each rewrite is checked by the rules before you see it.
+3. **The fix.** Add the warning in one click, or take a rewrite such as "The new Growth Pot from Moorvane is here, built for long-term growth." Each rewrite is checked by the rules before you see it. The three examples show sample rewrites with no key; rewrites for your own copy use your own AI key.
 
 Before sign-off, up to five readers (your compliance reviewer, the regulator, a first-time customer, your head of marketing and a consumer journalist) push on what is left. Every point quotes your copy or a rule, and the page labels which points came from the checks and which from the optional AI.
 
@@ -18,7 +18,7 @@ Before sign-off, up to five readers (your compliance reviewer, the regulator, a 
 (Singapore) · SFC (Hong Kong) · CIRO and CSA (Canada) · CMA (Saudi Arabia) · VARA, DFSA and FSRA
 (UAE) · AI claims (every market). [See every rule and its source](#what-it-checks).
 
-- **Every rule traced to the regulator's text, not yet reviewed by a compliance professional:** 287 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
+- **Every rule traced to the regulator's text, not yet reviewed by a compliance professional:** 288 rules across the UK, the US, the EU, Canada, Singapore, Hong Kong, Australia, the UAE and Saudi Arabia, plus AI claims in every market. Each flag links to the official text and the date it was checked, and the page says plainly what it could not check.
 - **Fixes, not just flags:** add a missing warning or swap in the right wording with one click, copy one numbered list of every change for the writer, export a Word file with tracked changes for legal, and keep a record of who signed off.
 - **Regression-tested in every market, not a blind score:** 256 ads, posts, emails and scripts, a set for every market, originally written by AI reviewers who had not seen the rules, with 462 problems planted in them. The rules were then built and tuned against these sets, so the sets now run on every change as regression tests, alongside 76 clean ads that must stay free of must-fix and should-fix flags. They show the rules still catch what they were tuned to catch. They do not measure accuracy on copy nobody has seen. [How it was tested](docs/results.md).
 
@@ -118,7 +118,7 @@ the rule packs for those places.
 
 | Pack | Covers | Rules | Status |
 | --- | --- | --- | --- |
-| [`uk-fca`](packs/uk-fca.yaml) | FCA Handbook COBS 4 (fair, clear and not misleading; comparisons; tax; deposit protection claims; access to money; past and future performance; cryptoassets and other high-risk investments, including the 24-hour cooling-off period and incentives), COBS 22.6 (no crypto derivatives for retail) and FCA guidance FG24/1 on social media and influencers | 36 | Ready |
+| [`uk-fca`](packs/uk-fca.yaml) | FCA Handbook COBS 4 (fair, clear and not misleading; comparisons; tax; deposit protection claims; access to money; past and future performance; cryptoassets and other high-risk investments, including the 24-hour cooling-off period and incentives), COBS 22.6 (no crypto derivatives for retail) and FCA guidance FG24/1 on social media and influencers | 37 | Ready |
 | [`uk-fca-credit`](packs/uk-fca-credit.yaml) | FCA Handbook CONC 3 for consumer credit: credit "regardless of status" (guaranteed, pre-approved, no credit checks), the representative example and representative APR, writing the APR as "%APR", the high-cost short-term credit warning, lower monthly repayments, buy now pay later risks, promotional rates, the security a loan needs, claims of FCA approval, "no fees" and "free" claims that don't hold, worry-free and debt-free promises, comparisons with other lenders, saying a loan is secured on a home, and a monthly cost or rate shown far from its representative example | 19 | Ready |
 | [`us-credit`](packs/us-credit.yaml) | Regulation Z (12 CFR 1026.24) for loan ads: trigger terms such as a monthly payment, number of payments or down payment that need the full terms, rates stated as an "annual percentage rate", only terms actually offered, approval for everyone and "no fees" claims that don't hold. Not credit cards, mortgages or state laws | 6 | Ready |
 | [`us-sec`](packs/us-sec.yaml) | SEC Marketing Rule (17 CFR 275.206(4)-1) and Investment Advisers Act section 208(a): guarantees and no-risk claims, benefits with no risks, one-, five- and ten-year performance, gross and hypothetical performance, cherry-picked picks, best accounts shown alone, track records from a previous firm, testimonials and endorsements, ratings without their date and source, and claims of SEC or government approval, and market calls stated as what will happen | 14 | Ready |
@@ -160,8 +160,10 @@ the copy. Anything else it says is dropped. Its findings are marked "AI read" an
 them, because an AI can be wrong. Your copy goes from your browser to that company and nowhere else,
 and your key is not saved.
 
-With a key in, each problem also gets **Suggest rewrites**. The AI writes a few ways to say the same
-thing in the brand's voice, and none of them is trusted on its own word:
+Each problem also gets **Suggest rewrites**. With no key, the rules offer the writer's own words with
+the promise taken out ("guaranteed returns" loses "guaranteed", "you will make" becomes "you could
+make"), where they can. With a key in, the AI writes a few ways to say the same thing in the brand's
+voice. None of them is trusted on its own word:
 
 1. Each option goes back through every rule. It is offered only when nothing is flagged in the new
    words and no rule fires anywhere that was quiet before, so a rewrite cannot quietly drop a risk
@@ -174,9 +176,9 @@ thing in the brand's voice, and none of them is trusted on its own word:
    so you can see whether the punch survived. The options that were held back are listed with the
    reason.
 
-## Five readers push back
+## Up to five readers push back
 
-Before sign-off, five readers push on the copy: your compliance reviewer, the regulator, a first-time
+Before sign-off, up to five readers push on the copy: your compliance reviewer, the regulator, a first-time
 customer, your head of marketing and a consumer journalist. With no key, their points are built from
 the findings, so each one is tied to a flagged line, a missing warning, a long sentence or a number a
 rewrite took out. With your own key an AI writes the points and you can answer back, and the same
@@ -270,7 +272,7 @@ AI second read. The sign-off record is kept in your browser's local storage unti
 
 FairPromo is a pre-check, not legal advice. It can miss issues and can flag lines that are fine. A
 qualified compliance or legal professional must review and approve every communication before it is
-published. “No issues found by FairPromo” does not mean a communication is compliant. The software is
+published. "No issues found by FairPromo" does not mean a communication is compliant. The software is
 provided as is, without warranty, under the PolyForm Shield License 1.0.0.
 
 ## Licence
@@ -293,7 +295,7 @@ The full list, and what was cut, is in [next steps](docs/next-steps.md).
 
 ## More about the project
 
-FairPromo was called PromoProof until December 2026. It was renamed so it is not confused with an unrelated product of that name, and old links still work.
+FairPromo was called PromoProof until December 2026. It was renamed so it is not confused with an unrelated product of that name. Links to the old repository redirect here, but the old demo page address no longer works, so use the demo link above.
 
 - [Design decisions](docs/design-decisions.md): why it works the way it does
 - [Personas](docs/personas.md): who it is for and what they need

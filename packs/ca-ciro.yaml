@@ -122,6 +122,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
       - '@family:worry-free'
       - '@family:deposit-equivalence'
       - '@family:capital-protection'

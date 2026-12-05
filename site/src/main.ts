@@ -6,9 +6,9 @@ import { addApproval, formatWhen, LOG_LIMITS, logToCsv, nextStage, normalise, sh
 import type { ApprovalEntry, Decision, Stage } from '../../src/core/approval.js';
 import { SAMPLES, SAMPLE_REWRITES } from './samples.js';
 import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, askModel, rulesInPlay, secondRead } from '../../src/core/second-read.js';
-import { REWRITE_SCHEMA, findingsIn, parseRewrites, rewritePrompt, rewriteTarget, vetRewrite } from '../../src/core/rewrite.js';
+import { REWRITE_SCHEMA, findingsIn, parseRewrites, rewritePrompt, rewriteTarget, ruleRewrites, vetRewrite } from '../../src/core/rewrite.js';
 import type { Vetted } from '../../src/core/rewrite.js';
-import { ROOM, ROOM_SCHEMA, fixedChallenges, parseRoom, replyPrompt, roomPrompt, verifyChallenge } from '../../src/core/room.js';
+import { ROOM, ROOM_SCHEMA, fixedChallenges, parseRoom, replyPrompt, roomPrompt, runOnEnd, verifyChallenge } from '../../src/core/room.js';
 import type { Challenge, Checked, RoomContext } from '../../src/core/room.js';
 import type { SecondReadProvider } from '../../src/core/second-read.js';
 import type { TextImage } from '../../src/export/approval-pdf.js';
@@ -725,7 +725,12 @@ function renderShow(i: number, focusTab = false) {
   // A mark that stops inside a word such as "AI-driven" runs on to the end of the word, so a pin never splits it.
   const found = all_
     .filter((f) => !f.missing && show.lines.includes(f.line) && f.end > f.start)
-    .map((f) => ({ ...f, end: f.end + (/^[-\w]+/.exec((all[f.line] ?? '').slice(f.end))?.[0].length ?? 0) }));
+    .map((f) => {
+      const line = all[f.line] ?? '';
+      const end = f.end + (/^[-\w]+/.exec(line.slice(f.end))?.[0].length ?? 0);
+      // A mark that stops on "last" or "the" runs on to the end of the phrase, as the readers quote it.
+      return { ...f, end: runOnEnd(line, f.start, end) };
+    });
   // One mark per phrase: the longest span wins, then the most serious finding on it.
   const marks: Finding[] = [];
   for (const f of [...found].sort((a, b) => a.line - b.line || a.start - b.start || b.end - a.end || sevRank(b.severity) - sevRank(a.severity))) {
@@ -1527,6 +1532,17 @@ function looksEnglish(text: string): boolean {
   return true;
 }
 
+/**
+ * A return figure or a "will earn" line that is still in the copy after every flag is fixed. The rules
+ * passed it, but a warning added next to a promise does not make the promise fair, so the page does not
+ * say "Ready for review" while one is there.
+ */
+function promiseLeft(text: string): string {
+  if (/\b(?:will|shall|is\s+going\s+to|are\s+going\s+to)\s+(?:earn|make|grow|double|triple|return|pay\s+you|beat)\b/i.test(text)) return '"will" line';
+  if (/\d+(?:\.\d+)?\s?%[^.\n]{0,40}?\b(?:returns?|yields?|growth|gains?|a\s+year|per\s+year|p\.?a\.?|a\s+month|a\s+week)\b|\b(?:returns?|yields?|gains?)\s+of\s+(?:up\s+to\s+)?\d+(?:\.\d+)?\s?%/i.test(text)) return 'return figure';
+  return '';
+}
+
 // The character limit for a LinkedIn post. A standard post on X allows 280.
 const LINKEDIN_POST = 3000;
 function renderHead() {
@@ -1556,7 +1572,9 @@ function renderHead() {
           ? `All ${n} fixed, but not fully checked`
           : byHand
             ? `All ${n} fixed. Check ${byHand} by hand, then send for review.`
-            : `All ${n} fixed. Ready for review.`
+            : promiseLeft(fixed.text)
+              ? `All ${n} fixed. Read the ${promiseLeft(fixed.text)} once more, then send for review.`
+              : `All ${n} fixed. Ready for review.`
         : done || left !== n
           ? `${left} left to fix`
           : serious === 0
@@ -1675,7 +1693,7 @@ function renderDoc() {
     // Strongest severity per character, so overlapping findings show as one mark.
     const owner: (Finding | undefined)[] = Array.from({ length: text.length }, () => undefined);
     for (const f of onLine) {
-      for (let c = f.start; c < Math.min(f.end, text.length); c++) {
+      for (let c = f.start; c < Math.min(runOnEnd(text, f.start, f.end), text.length); c++) {
         const cur = owner[c];
         if (!cur || sevRank(f.severity) > sevRank(cur.severity)) owner[c] = f;
       }
@@ -2170,7 +2188,7 @@ function useSpan(f: Finding, start: number, end: number) {
   rewriteEnds[keyOf(f)] = end;
 }
 
-// Rewrite it right: the AI suggests, every rule checks each suggestion, and only what passes is offered.
+// Suggest rewrites: the AI suggests, every rule checks each suggestion, and only what passes is offered.
 async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, members: Finding[], button: HTMLButtonElement) {
   body.querySelector('.suggest')?.remove();
   const panel = h('div', { class: 'suggest', role: 'region', 'aria-label': 'Suggested rewrites' });
@@ -2180,13 +2198,18 @@ async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, 
   const key = ($('ai-key') as HTMLInputElement).value;
   const phraseMode = members.length > 1;
   const sample = SAMPLE_REWRITES[state.docId]?.[rewriteTarget(state.text, f, phraseMode).original];
-  if (!key.trim() && !sample) {
-    status.textContent = 'Suggested rewrites use your own AI key, the same one as the AI second read. Add it there, then press Suggest rewrites again.';
+  // With no key, rewrites written by the rules stand in: they take the promise out of the writer's own words.
+  const byRules = !key.trim() && !sample ? ruleRewrites(rewriteTarget(state.text, f, phraseMode).original) : [];
+  const keyNote = (): void => {
     panel.append(h('button', { type: 'button', class: 'button secondary small', onclick: () => {
       const d = document.querySelector<HTMLDetailsElement>('details.ai-read');
       if (d) d.open = true;
       $('ai-key').focus();
     } }, 'Go to the key box'));
+  };
+  if (!key.trim() && !sample && !byRules.length) {
+    status.textContent = 'Suggested rewrites use your own AI key, the same one as the AI second read. Add it there, then press Suggest rewrites again.';
+    keyNote();
     return;
   }
   const phrase = members.length > 1;
@@ -2203,6 +2226,15 @@ async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, 
     vetted = sample.map((o) => vetRewrite(state.text, target, o, runCheck, base, problems.map((p) => p.match)));
     button.disabled = false;
     panel.append(h('p', { class: 'note' }, 'These sample rewrites were written for this example, so you can see how it works with no key. Each one was run through the rules just now. With your own key, the AI writes new ones for your copy.'));
+  } else if (!key.trim()) {
+    vetted = byRules.map((o) => vetRewrite(state.text, target, o, runCheck, base, problems.map((p) => p.match)));
+    button.disabled = false;
+    if (vetted.every((v) => v.status === 'held')) {
+      status.textContent = 'The rules could not take the problem out of these words on their own. Suggested rewrites that keep your selling point use your own AI key, the same one as the AI second read.';
+      keyNote();
+      return;
+    }
+    panel.append(h('p', { class: 'note' }, 'These rewrites come from the rules, not an AI: they take the promise out of your own words, and each one was run through every rule just now. With your own AI key, you get rewrites that keep more of your selling point.'));
   } else try {
     const provider = ($('ai-provider') as HTMLSelectElement).value as SecondReadProvider['id'];
     const raw = await askModel(provider, key, ($('ai-model') as HTMLInputElement).value, system, user, REWRITE_SCHEMA, 'rewrites');

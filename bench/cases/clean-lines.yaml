@@ -41,7 +41,7 @@ cases:
     clean: true
     settings: {contentType: landing-page, audience: retail, countries: [GB], excludedCountries: [], channels: [website]}
     text: |
-      Your eligible deposits with Marlowe Bank are protected up to £85,000 by the Financial Services Compensation Scheme.
+      Your eligible deposits with Marlowe Bank are protected up to £120,000 by the Financial Services Compensation Scheme.
     expect: []
   - id: clean-line-gb-07
     clean: true

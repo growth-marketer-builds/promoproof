@@ -32,15 +32,15 @@ runs:
       shell: bash
       # Inputs go through environment variables, never straight into the script.
       env:
-        PP_FILES: ${{ inputs.files }}
-        PP_COUNTRY: ${{ inputs.country }}
-        PP_AUDIENCE: ${{ inputs.audience }}
-        PP_TYPE: ${{ inputs.type }}
-        PP_FAIL_ON: ${{ inputs.fail-on }}
-        PP_CLI: ${{ github.action_path }}/dist/cli.js
+        FP_FILES: ${{ inputs.files }}
+        FP_COUNTRY: ${{ inputs.country }}
+        FP_AUDIENCE: ${{ inputs.audience }}
+        FP_TYPE: ${{ inputs.type }}
+        FP_FAIL_ON: ${{ inputs.fail-on }}
+        FP_CLI: ${{ github.action_path }}/dist/cli.js
       run: |
         status=0
-        for f in $PP_FILES; do
-          node "$PP_CLI" check "$f" --country "$PP_COUNTRY" --audience "$PP_AUDIENCE" --type "$PP_TYPE" --fail-on "$PP_FAIL_ON" --format github || status=$?
+        for f in $FP_FILES; do
+          node "$FP_CLI" check "$f" --country "$FP_COUNTRY" --audience "$FP_AUDIENCE" --type "$FP_TYPE" --fail-on "$FP_FAIL_ON" --format github || status=$?
         done
         exit $status

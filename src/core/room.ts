@@ -136,7 +136,29 @@ export function verifyChallenge(c: Challenge, ctx: RoomContext): Checked {
   }
 }
 
+// The flagged words, run on when they stop mid-phrase, so a reader never quotes half a thought and a mark
+// never cuts one: "returned 11% last" reads as "returned 11% last year". Up to three more words, never past
+// punctuation.
+const DANGLING = /\b(?:last|first|next|your|our|my|the|a|an|of|for|to|in|on|with|by|per|over|than|and|or|at|from|every|each|this|that|its|their)$/i;
+/** Where a flagged span should end so it does not stop on a word like "last" or "the". */
+export function runOnEnd(line: string, start: number, end: number): number {
+  let stop = end;
+  const rest = line.slice(end).match(/^(?:\s+[^\s.,;:!?"“”()]+){1,3}/)?.[0] ?? '';
+  const words = [...rest.matchAll(/\s+[^\s.,;:!?"“”()]+/g)];
+  let i = 0;
+  while (DANGLING.test(line.slice(start, stop).trim()) && i < words.length) stop += words[i++]![0].length;
+  return stop;
+}
+
 const SAFE = new Set(['promissory-language', 'tax-guaranteed-income']);
+/**
+ * Words that read as a promise. Some rules in the promise checks catch other things (urgency, "suitable for
+ * everyone", credit "regardless of status", "free"), so a reader only calls a line a promise, or says it sounds
+ * like they can't lose, when its own words do.
+ */
+const PROMISE_WORDS = /\b(?:guarantee\w*|assured|certain(?:ty)?|risk[- ]free|no[- ]risk|can(?:'|’)?t\s+lose|never\s+lose\w*|won(?:'|’)?t\s+lose|(?:will|shall)\s+(?:earn|make|grow|double|triple|pay|return|beat)|promis\w*|safe(?:st)?|secure[ds]?|protected|sure|locked[- ]in\s+(?:returns?|gains?|profits?)|returns?\s+of|yields?\s+of|getting\s+rich|tax[- ]free)\b|\d+(?:\.\d+)?\s?%/i;
+/** Lower-cases the first letter of a title to run it into a sentence, but leaves "SFC" or "FCA" as written. */
+const runOn = (t: string) => (/^[A-Z][A-Z0-9]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 const PAST = new Set(['performance-claims', 'forward-looking']);
 
 /**
@@ -151,15 +173,7 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   const inline = open.filter((f) => !f.missing && f.line >= 0 && f.end > f.start);
   const missing = open.filter((f) => f.missing);
   const at = (f: Finding) => `line ${lineOf(lines, f.line)}`;
-  // The flagged words, run on when they stop mid-phrase, so a reader never quotes half a thought:
-  // "returned 11% last" reads as "returned 11% last year". Up to three more words, never past punctuation.
-  const DANGLING = /\b(?:last|first|next|your|our|my|the|a|an|of|for|to|in|on|with|by|per|over|than|and|or|at|from|every|each|this|that|its|their)$/i;
-  const quoted = (f: Finding) => {
-    let run = f.match.trim();
-    const after = (lines[f.line] ?? '').slice(f.end).match(/^(?:\s+[^\s.,;:!?"“”()]+){1,3}/)?.[0]?.trim().split(/\s+/) ?? [];
-    while (DANGLING.test(run) && after.length) run = `${run} ${after.shift()}`;
-    return run;
-  };
+  const quoted = (f: Finding) => (lines[f.line] ?? f.match).slice(f.start, runOnEnd(lines[f.line] ?? '', f.start, f.end)).trim() || f.match.trim();
   // What a reader can fairly say depends on the kind of problem: only a claim can be asked for its evidence.
   const EVIDENCE = new Set(['comparisons-rankings', 'performance-claims', 'ai-claims', 'testimonials-endorsements', 'forward-looking']);
   const CLAIM = new Set([...EVIDENCE, 'promissory-language', 'tax-guaranteed-income', 'incentives']);
@@ -172,15 +186,15 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
       ? `On ${at(first)} you say "${q}". What is that based on, and where would I find it?`
       : first.check === 'incentives'
         ? `${at(first).replace(/^l/, 'L')} offers "${q}". The rules do not allow that reward here, so I can't sign it off.`
-        : first.check === 'promissory-language' || first.check === 'tax-guaranteed-income'
+        : SAFE.has(first.check) && PROMISE_WORDS.test(q)
           ? `On ${at(first)} you say "${q}". I can't sign off a promise like that.`
-          : `I can't sign off "${q}" on ${at(first)} as it stands: ${first.title.charAt(0).toLowerCase()}${first.title.slice(1)}.`;
+          : `I can't sign off "${q}" on ${at(first)} as it stands: ${runOn(first.title)}.`;
     out.push({ persona: 'compliance', says, ask: first.plain, evidence: { kind: 'finding', ruleId: first.ruleId, quote: q } });
   }
   // The customer takes a risk warning where there is one, so the compliance reviewer names a different gap.
   const risk = missing.find((f) => f.check === 'missing-disclosure' && /risk|lose|loss|capital/i.test(`${f.title} ${f.plain}`));
   const m = missing.find((f) => f !== risk) ?? (risk && !missing.some((f) => f !== risk) ? risk : undefined);
-  if (m) out.push({ persona: 'compliance', says: `I can't sign this off yet: ${m.title.charAt(0).toLowerCase()}${m.title.slice(1)}.`, ask: m.plain, evidence: { kind: 'missing', ruleId: m.ruleId } });
+  if (m) out.push({ persona: 'compliance', says: `I can't sign this off yet: ${runOn(m.title)}.`, ask: m.plain, evidence: { kind: 'missing', ruleId: m.ruleId } });
 
   // Each reader takes different words where there are any, so the room does not repeat itself: two findings on
   // overlapping words ("guaranteed" and "guaranteed returns of 7%") count as the same words.
@@ -203,7 +217,7 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
     out.push({ persona: 'regulator', says, ask, evidence: { kind: 'finding', ruleId: top.ruleId, quote: q } });
   }
 
-  const promise = pick(...inline.filter((f) => SAFE.has(f.check)));
+  const promise = pick(...inline.filter((f) => SAFE.has(f.check) && PROMISE_WORDS.test(quoted(f))));
   const past = promise ? undefined : pick(...inline.filter((f) => PAST.has(f.check)));
   if (promise) out.push({ persona: 'customer', says: `"${quoted(promise)}" sounds like I can't lose. Is that what you're telling me?`, ask: 'Say plainly what could go wrong, in the same place as the claim.', evidence: { kind: 'finding', ruleId: promise.ruleId, quote: quoted(promise) } });
   else if (past) out.push({ persona: 'customer', says: `You say "${quoted(past)}". So that is what I will get?`, ask: 'Say over what period and from what source, and that past results are no promise of future ones.', evidence: { kind: 'finding', ruleId: past.ruleId, quote: quoted(past) } });
@@ -231,7 +245,8 @@ export function fixedChallenges(ctx: RoomContext): Challenge[] {
   if (hard) out.push({ persona: 'marketing', says: `Line ${lineOf(lines, hard.line)} runs to ${hard.words} words in one sentence. Most people will stop reading before the end.`, ask: 'Split it into two or three short sentences.', evidence: { kind: 'readability', line: hard.line } });
 
   // The journalist quotes a claim, never a warning that is in the wrong place or a missing legend.
-  const claims = inline.filter((f) => CLAIM.has(f.check));
+  // A one-word quote ("cashback") is not a line anyone would print, so the journalist needs two words or more.
+  const claims = inline.filter((f) => CLAIM.has(f.check) && quoted(f).split(/\s+/).length >= 2);
   const head = pick(...claims.filter((f) => f.line === lines.findIndex((l) => l.trim())), ...claims);
   if (head) out.push({ persona: 'journalist', says: `If I were writing about misleading money ads, "${quoted(head)}" is the line I would quote.`, ask: 'Change it so the claim would stand up if it were quoted on its own.', evidence: { kind: 'finding', ruleId: head.ruleId, quote: quoted(head) } });
   return out;

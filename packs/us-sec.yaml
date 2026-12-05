@@ -66,6 +66,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
       - '@family:ease'
       - '@family:deposit-comparison'
       - '@family:outcome-promise'

@@ -1,4 +1,4 @@
-// Rewrite it right: the AI suggests, the rules decide. Nothing is offered that a rule still flags, that sets
+// Suggest rewrites: the AI suggests, the rules decide. Nothing is offered that a rule still flags, that sets
 // off a new rule, or that makes up a number.
 import { describe, expect, it } from 'vitest';
 import { check, PACKS } from '../src/core/index.js';
@@ -16,7 +16,7 @@ const guaranteed = before.findings.find((f) => f.ruleId === 'uk-fca/guaranteed-p
 const target = rewriteTarget(text, guaranteed);
 const flagged = findingsIn(target, before.findings).map((f) => f.match);
 
-describe('Rewrite it right', () => {
+describe('Suggest rewrites', () => {
   it('targets the whole sentence the problem sits in, and every problem inside it', () => {
     expect(target.original).toBe('Our funds have returned 9% a year, guaranteed, so you can relax.');
     expect(findingsIn(target, before.findings).map((f) => f.ruleId).sort()).toEqual(['uk-fca/guaranteed-protected-secure', 'uk-fca/past-performance-period-source']);

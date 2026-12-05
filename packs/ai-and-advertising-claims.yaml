@@ -478,6 +478,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
       - '@family:guaranteed-return'
       - '@family:capital-protection'
       - '@family:fixed-return'

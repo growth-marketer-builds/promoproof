@@ -72,6 +72,7 @@ rules:
       - '@family:loss-denial'
       - '@family:loss-refund'
       - '@family:promised-rate'
+      - '@family:sure-gain'
     unless:
       - '\bguarantee(?:d)?\s+by\s+(?!us\b|our\b)[A-Z]'
       - '\bguarantor\b'

@@ -1,4 +1,4 @@
-// Rewrite it right. With the user's own key, the AI suggests a few ways to say the same thing that keep
+// Suggest rewrites. With the user's own key, the AI suggests a few ways to say the same thing that keep
 // the selling point. None of them is trusted: each one goes back through every FairPromo rule, and it is
 // only offered when the rules pass it, nothing new fires anywhere in the copy, and it brings in no
 // number the copy did not already have. The page then shows what changed word by word and how much of
@@ -335,4 +335,45 @@ export function vetRewrite(
   if (placeholders.length) return { ...base, status: 'fill', still };
   if (still.length) return { ...held(`The rules still flag it: ${[...new Set(still.map((f) => f.title))].join('; ')}.`), still };
   return { ...base, status: 'pass' };
+}
+
+/**
+ * Rewrites written by rules, not an AI, so a first visit with no key still gets something to take. Each takes
+ * the promise out of the writer's own words: the promise words go, "will earn" becomes "could earn", and a
+ * return figure asks for its period and source. They go through vetRewrite like any other option, so only
+ * what every rule passes is offered.
+ */
+export function ruleRewrites(original: string): RewriteOption[] {
+  const tidy = (t: string) =>
+    t
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s+([,.;!?])/g, '$1')
+      .replace(/,\s*([,.;!?])/g, '$1')
+      .replace(/^\s*,\s*/, '')
+      .replace(/^([a-z])/, (c) => c.toUpperCase())
+      .trim();
+  const PROMISE = String.raw`(?:guaranteed|assured|certain|risk[- ]free|riskless|sure[- ]?fire|locked[- ]in|safe|secure|fixed|stable|steady)`;
+  const NOUN = String.raw`(?:returns?|profits?|gains?|income|yields?|growth|interest|payouts?)`;
+  const strip = (t: string) =>
+    t
+      .replace(new RegExp(String.raw`\b${PROMISE}\s+(?=(?:(?:[\w%.£$€]+\s+){0,2})${NOUN}\b)`, 'gi'), '')
+      .replace(/,?\s*\b(?:fully\s+|100%\s+)?(?:guaranteed|assured|risk[- ]free)\b,?/gi, ',')
+      .replace(/,?\s*\b(?:so\s+)?(?:and\s+)?(?:you\s+)?(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will\s+never)\s+lose(?:\s+(?:money|a\s+penny|out))?\b/gi, '')
+      .replace(/,?\s*\b(?:with\s+)?(?:no|zero)\s+risk\b(?:\s+at\s+all)?/gi, '')
+      .replace(/,?\s*\bso\s+you\s+can\s+relax\b/gi, '');
+  const could = (t: string) => t.replace(/\b(you|it|your\s+money|your\s+savings|your\s+investment)\s+(?:will|shall)\s+(earn|make|grow|double|triple|return|beat)\b/gi, '$1 could $2');
+  const figure = (t: string) =>
+    t.replace(/([.!?]?)\s*$/, (_m, stop: string) => ` [over what period, and from what source]${stop || '.'}`);
+  const seen = new Set<string>([original.trim().toLowerCase()]);
+  const out: RewriteOption[] = [];
+  const add = (text: string, keeps: string) => {
+    const t = tidy(text);
+    if (!t || seen.has(t.toLowerCase())) return;
+    seen.add(t.toLowerCase());
+    out.push({ text: t, keeps });
+  };
+  add(strip(original), 'Your own words, with the promise taken out.');
+  add(could(strip(original)), 'Your own words, saying what could happen, not what will.');
+  if (/\d\s?%/.test(original)) add(figure(could(strip(original))), 'Your figure, once you say what period it covers and where it comes from.');
+  return out;
 }
