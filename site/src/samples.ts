@@ -300,3 +300,46 @@ You will learn how the Global Income Fund beat the market in 2025, and why our m
 Every attendee gets a free copy of our 2026 income outlook. Register now. Seats are limited.`,
   },
 ];
+
+/**
+ * Sample rewrites for the examples, so a first visit shows Suggest rewrites working with no key. They were
+ * written for this demo, are labelled that way on the page, and go through every rule live like any AI option.
+ * Keyed by sample, then by the sentence they replace.
+ */
+export const SAMPLE_REWRITES: Record<string, Record<string, { text: string; keeps: string }[]>> = {
+  'priya-email': {
+    'The new Growth Pot from Moorvane is here, with guaranteed returns of 7% a year.': [
+      { text: 'The new Growth Pot from Moorvane is here, built for growth over five years or more.', keeps: 'Keeps the launch and the growth story, without promising a return.' },
+      { text: 'Meet the new Growth Pot from Moorvane, a simple way to put your money to work for the long term.', keeps: 'Keeps the launch news and the simple, friendly tone.' },
+      { text: 'The new Growth Pot from Moorvane is here, with guaranteed growth every year.', keeps: 'Keeps the confident promise.' },
+    ],
+    'It is the simplest place for your savings, with zero risk and no lock-in.': [
+      { text: 'It is a simple way to invest, and the value can go down as well as up, so you could get back less than you put in.', keeps: 'Keeps the simple pitch and says the risk in the same breath.' },
+      { text: 'It is a simple way to start investing, with no lock-in, though your capital is at risk.', keeps: 'Keeps simple and no lock-in, with the risk next to them.' },
+    ],
+    'Our hand-picked funds returned 18% last year, so now is the time to invest.': [
+      { text: 'Our hand-picked funds returned 18% over [period] (source: [source]). Past performance is not a reliable indicator of future results.', keeps: 'Keeps the 18% figure, with the period, source and warning it needs.' },
+      { text: 'Our funds are hand-picked for the long term, so take your time and invest when you are ready.', keeps: 'Keeps hand-picked and the nudge to invest, without the pressure.' },
+    ],
+  },
+  'lena-post': {
+    'Bitcoin just hit a new high, and Kestrova is the easiest place to buy it.': [
+      { text: 'Bitcoin just hit a new high, and Kestrova makes it simple to buy.', keeps: 'Keeps the news hook and the ease of buying, without claiming to be the easiest.' },
+      { text: 'Bitcoin just hit a new high. Here is how to buy it on Kestrova in a few taps.', keeps: 'Keeps the news hook and turns the claim into a how-to.' },
+    ],
+    "Offer ends Sunday, so don't miss out.": [
+      { text: 'The offer runs until Sunday.', keeps: 'Keeps the end date, without the push.' },
+    ],
+    'Get £25 in free BTC when you sign up.': [
+      { text: 'Sign up to see how Kestrova works before you buy anything.', keeps: 'Keeps the sign-up call to action, without a reward for investing.' },
+    ],
+  },
+  'marcus-ad': {
+    'Your investment is completely safe with us.': [
+      { text: 'Your investment can go down as well as up, so only invest money you can leave for five years or more.', keeps: 'Keeps the reassuring, plain voice and says what the risk is.' },
+    ],
+    'Our ready-made portfolios have grown by 9% a year on average over the past five years.': [
+      { text: 'Our ready-made portfolios have grown by 9% a year on average over the five years to [date] (source: [source]). Past performance is not a reliable indicator of future results.', keeps: 'Keeps the 9% figure, with the dates, source and warning it needs.' },
+    ],
+  },
+};

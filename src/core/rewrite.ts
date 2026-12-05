@@ -163,11 +163,31 @@ export function wordDiff(a: string, b: string): DiffPart[] {
   }
   while (i < n) push('del', x[i++]!);
   while (j < m) push('ins', y[j++]!);
-  return out;
+  // A lone small word kept between two changes ("a", "of") reads as noise, so it joins the change around it.
+  const tidy: DiffPart[] = [];
+  out.forEach((d, k) => {
+    const lone = d.kind === 'same' && !d.text.includes(' ') && STOP.has(d.text.toLowerCase().replace(/[^\p{L}]/gu, '')) && k > 0 && k < out.length - 1;
+    if (!lone) return tidy.push({ ...d });
+    tidy.push({ kind: 'del', text: d.text }, { kind: 'ins', text: d.text });
+  });
+  // Within each run of changes, show everything removed first, then everything added.
+  const merged: DiffPart[] = [];
+  for (let k = 0; k < tidy.length; ) {
+    if (tidy[k]!.kind === 'same') {
+      merged.push(tidy[k++]!);
+      continue;
+    }
+    const del: string[] = [];
+    const ins: string[] = [];
+    while (k < tidy.length && tidy[k]!.kind !== 'same') (tidy[k]!.kind === 'del' ? del : ins).push(tidy[k++]!.text);
+    if (del.length) merged.push({ kind: 'del', text: del.join(' ') });
+    if (ins.length) merged.push({ kind: 'ins', text: ins.join(' ') });
+  }
+  return merged;
 }
 
 const STOP = new Set(
-  'a an and are as at be but by can for from has have how in into is it its of on or our so than that the their them then there these they this to up was we were what when which while who will with you your'.split(' '),
+  'a all also an and any are as at be but by can every for from has have here how in into is it its just more most now of on or our so some than that the their them then there these they this to up very was we were what when which while who will with you your'.split(' '),
 );
 
 /**

@@ -111,3 +111,21 @@ describe('Rewrite it right', () => {
     expect(vetRewrite(text, target, { text: target.original, keeps: '' }, run, before, flagged).status).toBe('held');
   });
 });
+
+describe('sample rewrites for the examples', () => {
+  it('each one replaces a flagged sentence, and each set offers at least one the rules pass', async () => {
+    const { SAMPLES, SAMPLE_REWRITES } = await import('../site/src/samples.js');
+    for (const [id, sets] of Object.entries(SAMPLE_REWRITES)) {
+      const sample = SAMPLES.find((x) => x.id === id)!;
+      const runS = (t: string) => check(t, PACKS, sample.settings);
+      const r = runS(sample.text);
+      for (const [sentence, opts] of Object.entries(sets)) {
+        const f = r.findings.find((x) => !x.missing && rewriteTarget(sample.text, x).original === sentence);
+        expect(f, `${id}: ${sentence}`).toBeDefined();
+        const t = rewriteTarget(sample.text, f!);
+        const v = opts.map((o) => vetRewrite(sample.text, t, o, runS, r, findingsIn(t, r.findings).map((x) => x.match)));
+        expect(v.some((x) => x.status !== 'held'), `${id}: ${sentence}`).toBe(true);
+      }
+    }
+  });
+});

@@ -4,7 +4,7 @@ import { CHANNEL_LABELS, CONTENT_TYPES, PRODUCT_LABELS, PRODUCTS } from '../../s
 import type { Audience, Channel, CheckSettings, ContentType, Finding, Product, Report, Severity } from '../../src/core/types.js';
 import { addApproval, formatWhen, LOG_LIMITS, logToCsv, nextStage, normalise, sha256, STAGES, verifyLog } from '../../src/core/approval.js';
 import type { ApprovalEntry, Decision, Stage } from '../../src/core/approval.js';
-import { SAMPLES } from './samples.js';
+import { SAMPLES, SAMPLE_REWRITES } from './samples.js';
 import { SECOND_READ_PROVIDERS, TOOK_TOO_LONG, askModel, rulesInPlay, secondRead } from '../../src/core/second-read.js';
 import { REWRITE_SCHEMA, findingsIn, parseRewrites, rewritePrompt, rewriteTarget, vetRewrite } from '../../src/core/rewrite.js';
 import type { Vetted } from '../../src/core/rewrite.js';
@@ -2143,7 +2143,9 @@ async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, 
   panel.append(status);
   body.querySelector(':scope > .item-actions')?.before(panel);
   const key = ($('ai-key') as HTMLInputElement).value;
-  if (!key.trim()) {
+  const phraseMode = members.length > 1;
+  const sample = SAMPLE_REWRITES[state.docId]?.[rewriteTarget(state.text, f, phraseMode).original];
+  if (!key.trim() && !sample) {
     status.textContent = 'Suggested rewrites use your own AI key, the same one as the AI second read. Add it there, then press Suggest rewrites again.';
     panel.append(h('button', { type: 'button', class: 'button secondary small', onclick: () => {
       const d = document.querySelector<HTMLDetailsElement>('details.ai-read');
@@ -2161,7 +2163,12 @@ async function suggestRewrites(body: HTMLElement, f: Finding, done: () => void, 
   button.disabled = true;
   status.textContent = 'Asking the AI for rewrites, then checking each one against every rule. This can take a minute.';
   let vetted: Vetted[];
-  try {
+  // On the examples with no key, sample rewrites written for this demo stand in for the AI. They still go through every rule.
+  if (!key.trim() && sample) {
+    vetted = sample.map((o) => vetRewrite(state.text, target, o, runCheck, base, problems.map((p) => p.match)));
+    button.disabled = false;
+    panel.append(h('p', { class: 'note' }, 'These sample rewrites were written for this example, so you can see how it works with no key. Each one was run through the rules just now. With your own key, the AI writes new ones for your copy.'));
+  } else try {
     const provider = ($('ai-provider') as HTMLSelectElement).value as SecondReadProvider['id'];
     const raw = await askModel(provider, key, ($('ai-model') as HTMLInputElement).value, system, user, REWRITE_SCHEMA, 'rewrites');
     vetted = parseRewrites(raw).slice(0, 5).map((o) => vetRewrite(state.text, target, o, runCheck, base, problems.map((p) => p.match)));
