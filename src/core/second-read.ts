@@ -5,7 +5,7 @@
 //
 // The AI can only point at rules FairPromo already has, and only at words that are really in the copy.
 // Anything else it says is dropped, so it cannot invent a rule or quote text that is not there.
-import { finding, ruleApplies, splitLines } from './engine.js';
+import { anyMatch, finding, ruleApplies, splitLines } from './engine.js';
 import type { Finding, Report, Rule, RulePack } from './types.js';
 
 export interface SecondReadProvider {
@@ -123,6 +123,9 @@ export function secondReadFindings(items: SecondReadItem[], text: string, report
     const already = (line: number) => [...report.findings, ...out].some((f) => f.ruleId === rule.id && (f.line === line || f.line < 0 || line < 0));
     if (!quote) {
       if (rule.kind !== 'requires' || already(-1)) continue;
+      // A missing disclosure the AI names without quoting anything must still be one the copy triggers: a rule for token
+      // listings is not missing from an email that only mentions white papers in general.
+      if (rule.when?.length && !rule.gates?.when?.some((g) => report.settings.products?.includes(g)) && !anyMatch(rule.when, text)) continue;
       out.push({ ...finding(rule, -1, 0, 0, ''), missing: true, ai: { why: it.why, provider } });
       continue;
     }

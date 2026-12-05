@@ -275,7 +275,7 @@ function liveMatch(pattern: string, lineText: string): boolean {
   return false;
 }
 
-function anyMatch(patterns: string[] | undefined, text: string): boolean {
+export function anyMatch(patterns: string[] | undefined, text: string): boolean {
   return (patterns ?? []).some((p) => re(p).test(text));
 }
 
@@ -317,6 +317,8 @@ const GATE_CUES: Partial<Record<Product, RegExp>> = {
 /** Words that name a product other than crypto on their own: a fund, shares, a pension, a deposit. */
 const OTHER_PRODUCT_CUE = /\b(?:fund|unit\s+trusts?|ETFs?|ISAs?|SIPPs?|pensions?|shares|stocks?|bonds?|annuit(?:y|ies)|(?:savings|deposit|current)\s+accounts?|fixed\s+deposits?|loans?|mortgages?|credit\s+cards?)\b/i;
 
+const CREDIT_ALWAYS = /\b(?:bnpl|buy\s+now,?\s+pay\s+later|pay\s+in\s+(?:3|4|three|four)\b|representative\s+(?:example|apr)|\d+(?:\.\d+)?\s?%\s+(?:representative\s+)?apr)\b/i;
+
 // "$0 down" starts with a currency sign, which a word boundary never matches after a space.
 const ZERO_DOWN = /(?:\$|£)0\s+down\b/i;
 
@@ -326,7 +328,8 @@ export function detectProducts(text: string): Product[] {
 
 /** What the rules run for: what the person chose, else what the words say, else everything. */
 export function effectiveProducts(text: string, settings: CheckSettings): Product[] {
-  if (settings.products?.length) return [...settings.products];
+  // Buy now, pay later is credit, whatever the person picked: "a payments app" selling pay-in-3 still gets the credit rules.
+  if (settings.products?.length) return [...new Set([...settings.products, ...(!settings.products.includes('credit') && CREDIT_ALWAYS.test(text) ? (['credit'] as Product[]) : [])])];
   const found = detectProducts(text);
   return found.length ? found : [...PRODUCTS];
 }
